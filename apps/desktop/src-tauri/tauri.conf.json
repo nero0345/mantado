@@ -32,6 +32,14 @@
     "targets": ["deb"],
     "category": "Productivity",
     "licenseFile": "../../../LICENSE",
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/doc/mantado/copyright": "../../../NOTICE",
+          "/usr/share/doc/mantado/LICENSE": "../../../LICENSE"
+        }
+      }
+    },
     "shortDescription": "Aufgaben für die Familie",
     "longDescription": "Mantado für Linux: Aufgaben, Kalender und Erinnerungen der Familie, auch offline. Braucht einen eigenen Mantado-Server.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"]

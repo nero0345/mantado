@@ -34,7 +34,13 @@ describe('licence', () => {
 
   it('the image and the Linux package ship the licence text', () => {
     expect(read('Dockerfile')).toMatch(/^COPY LICENSE /m);
-    const bundle = (JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')) as { bundle: { licenseFile?: string } }).bundle;
+    type Bundle = { licenseFile?: string; linux?: { deb?: { files?: Record<string, string> } } };
+    const bundle = (JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')) as { bundle: Bundle }).bundle;
     expect(bundle.licenseFile).toBe('../../../LICENSE');
+    // The deb bundler ignores licenseFile; Debian keeps the notice in /usr/share/doc/<package>/copyright.
+    expect(bundle.linux?.deb?.files).toEqual({
+      '/usr/share/doc/mantado/copyright': '../../../NOTICE',
+      '/usr/share/doc/mantado/LICENSE': '../../../LICENSE',
+    });
   });
 });
