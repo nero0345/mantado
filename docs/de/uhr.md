@@ -2,7 +2,7 @@
 
 [English](../en/watch.md) · [Zur Übersicht](../../README.de.md)
 
-Die Uhr-App zeigt „Heute“ (Überfälliges und heutige Aufgaben) zum Abhaken, nimmt neue Aufgaben per Diktat oder Tastatur in die Inbox auf und bringt eine Kachel fürs Zifferblatt mit. Nach jeder neuen Aufgabe kommt „Noch eine“ für die nächste.
+Die Uhr-App zeigt „Heute“ (Überfälliges und heutige Aufgaben) zum Abhaken, nimmt neue Aufgaben per Diktat oder Tastatur in die Inbox auf und bringt eine Kachel fürs Zifferblatt mit. Nach jeder neuen Aufgabe kommt „Noch eine“ für die nächste. Beim Diktat trennen „und“ oder ein Komma mehrere Aufgaben: „Milch und Brot holen“ ergibt „Milch“ und „Brot holen“. Getippter Text bleibt eine Aufgabe.
 
 Sie spricht nie selbst mit dem Server, sondern nur mit der Mantado-App auf dem gekoppelten Handy, über Bluetooth oder WLAN in der Nähe. Ohne Handy zeigt sie den letzten Stand. Abgehakte und neue Aufgaben warten auf der Uhr, bis das Handy wieder da ist („Wartet aufs Handy“). Anhänge zeigt sie nur als Anzahl.
 

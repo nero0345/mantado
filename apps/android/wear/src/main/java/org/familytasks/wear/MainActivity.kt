@@ -73,6 +73,7 @@ import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.familytasks.wearlink.Spoken
 import org.familytasks.wearlink.WatchTask
 import org.familytasks.wearlink.tr
 
@@ -161,8 +162,11 @@ private sealed interface Screen {
     data object Today : Screen
     data object Typing : Screen
     /** After a capture (D-085); [sent] is null while the phone is asked, then whether it took the task. */
-    data class Captured(val id: String, val title: String, val typed: Boolean, val sent: Boolean? = null) : Screen
+    data class Captured(val ids: List<String>, val titles: List<String>, val typed: Boolean, val sent: Boolean? = null) : Screen
 }
+
+/** Longest dictated title, as on the phone (SharedText.MAX_TITLE). */
+private const val MAX_TITLE = 120
 
 /** The confirmation goes back to the list by itself after this long. */
 private const val CAPTURED_MS = 10_000L
@@ -176,9 +180,10 @@ private fun TodayScreen(captureRequest: Int) {
     val scope = rememberCoroutineScope()
     var screen by remember { mutableStateOf<Screen>(Screen.Today) }
 
-    fun capture(title: String, typed: Boolean) {
-        val action = store.capture(title)
-        val captured = Screen.Captured(action.id, action.title, typed)
+    fun capture(titles: List<String>, typed: Boolean) {
+        if (titles.isEmpty()) return
+        val actions = titles.map(store::capture)
+        val captured = Screen.Captured(actions.map { it.id }, actions.map { it.title }, typed)
         screen = captured
         scope.launch {
             val sent = PhoneLink.sync(context)
@@ -187,7 +192,7 @@ private fun TodayScreen(captureRequest: Int) {
     }
 
     val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(it, typed = false) }
+        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(Spoken.items(it, MAX_TITLE), typed = false) }
     }
     fun dictate() {
         // Speech first; where it is missing, the system input (voice or keyboard), then our own field.
@@ -218,7 +223,8 @@ private fun TodayScreen(captureRequest: Int) {
                     else -> WatchUpdater.install(context, interactive = true)
                 }
             })
-            Screen.Typing -> TypingScreen(onSave = { capture(it, typed = true) })
+            // Typed text stays one task; only dictation is split at "und" (D-146).
+            Screen.Typing -> TypingScreen(onSave = { capture(listOf(it), typed = true) })
             is Screen.Captured -> CapturedScreen(
                 s,
                 onAnother = { if (s.typed) screen = Screen.Typing else dictate() },
@@ -357,7 +363,7 @@ private fun TypingScreen(onSave: (String) -> Unit) {
 @Composable
 private fun CapturedScreen(s: Screen.Captured, onAnother: () -> Unit, onDone: () -> Unit) {
     val listState = rememberTransformingLazyColumnState()
-    LaunchedEffect(s.id) {
+    LaunchedEffect(s.ids) {
         delay(CAPTURED_MS)
         onDone()
     }
@@ -372,10 +378,12 @@ private fun CapturedScreen(s: Screen.Captured, onAnother: () -> Unit, onDone: ()
                     modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            item {
+            // "Milch und Brot" became two tasks: each on its own line.
+            items(s.titles) { title ->
                 Text(
-                    s.title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = (if (s.titles.size > 1) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium).copy(hyphens = Hyphens.Auto),
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
             }
             item {

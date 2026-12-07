@@ -158,7 +158,10 @@ private fun MaterialScope.main(content: TileContent, open: Clickable): LayoutEle
     val more = if (content.more > 0) {
         listOf(text(tr("+{n} weitere", "n" to content.more).layoutString, typography = Typography.LABEL_SMALL, color = colorScheme.onSurfaceVariant))
     } else emptyList()
-    return column(*(cards + more).toTypedArray(), width = expand())
+    // A small gap between the cards, so they do not stick together.
+    val gap = LayoutElementBuilders.Spacer.Builder().setHeight(dp(4f)).build()
+    val spaced = cards.flatMapIndexed { i, card -> if (i == 0) listOf(card) else listOf(gap, card) }
+    return column(*(spaced + more).toTypedArray(), width = expand())
 }
 
 /** The topic's colour as a small dot in front of the title. */
