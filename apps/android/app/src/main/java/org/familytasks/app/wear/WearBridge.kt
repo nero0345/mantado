@@ -115,16 +115,20 @@ class WearBridge(
 
     /** A message from the watch: apply its actions, answer with a snapshot that confirms them. */
     suspend fun onActions(sourceNodeId: String, data: ByteArray) {
-        val actions = runCatching { decodeActions(data).actions }.getOrElse {
+        val message = runCatching { decodeActions(data) }.getOrElse {
             Log.w(TAG, "unreadable message from the watch", it)
-            emptyList()
+            WatchActions()
         }
         val applied = lock.withLock {
             if (session.current == null) return@withLock emptyList()
-            applyWatchActions(repo, actions, seen().toSet()).also(::remember)
+            applyWatchActions(repo, message.actions, seen().toSet()).also(::remember)
         }
         send(sourceNodeId, snapshot(applied).encode())
+        onWatchVersion?.invoke(sourceNodeId, message.appVersion)
     }
+
+    /** Gets each watch's app version after a sync (D-144); must return quickly. */
+    var onWatchVersion: ((nodeId: String, version: Long) -> Unit)? = null
 
     private suspend fun send(nodeId: String, bytes: ByteArray) {
         try {

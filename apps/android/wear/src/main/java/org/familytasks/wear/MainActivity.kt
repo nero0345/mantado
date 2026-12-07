@@ -96,8 +96,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        WatchUpdater.foreground = true
+        WatchUpdater.refresh(this)
         // Sends what waits and asks the phone for a fresh list.
         lifecycleScope.launch { PhoneLink.sync(this@MainActivity) }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A received update waits until Mantado is closed (D-144).
+        WatchUpdater.foreground = false
+        WatchUpdater.install(this, interactive = false)
     }
 
     companion object {
@@ -163,6 +172,7 @@ private fun TodayScreen(captureRequest: Int) {
     val context = LocalContext.current
     val store = WatchStore.get(context)
     val state by store.state.collectAsStateWithLifecycle()
+    val update by WatchUpdater.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var screen by remember { mutableStateOf<Screen>(Screen.Today) }
 
@@ -202,7 +212,12 @@ private fun TodayScreen(captureRequest: Int) {
     BackHandler(enabled = screen != Screen.Today) { screen = Screen.Today }
     AppScaffold {
         when (val s = screen) {
-            Screen.Today -> TodayList(state, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing })
+            Screen.Today -> TodayList(state, update, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing }, onUpdate = {
+                when (update) {
+                    is UpdateState.NeedsPermission -> context.startActivity(WatchUpdater.permissionIntent(context))
+                    else -> WatchUpdater.install(context, interactive = true)
+                }
+            })
             Screen.Typing -> TypingScreen(onSave = { capture(it, typed = true) })
             is Screen.Captured -> CapturedScreen(
                 s,
@@ -214,7 +229,14 @@ private fun TodayScreen(captureRequest: Int) {
 }
 
 @Composable
-private fun TodayList(state: WatchState, onToggle: (WatchTask, Boolean) -> Unit, onDictate: () -> Unit, onType: () -> Unit) {
+private fun TodayList(
+    state: WatchState,
+    update: UpdateState,
+    onToggle: (WatchTask, Boolean) -> Unit,
+    onDictate: () -> Unit,
+    onType: () -> Unit,
+    onUpdate: () -> Unit,
+) {
     val listState = rememberTransformingLazyColumnState()
     val shown = state.shown?.takeIf { it.loggedIn }
     val status = statusLine(state)
@@ -241,6 +263,9 @@ private fun TodayList(state: WatchState, onToggle: (WatchTask, Boolean) -> Unit,
                         Icon(painterResource(R.drawable.ic_keyboard), contentDescription = tr("Neue Aufgabe tippen"))
                     }
                 }
+            }
+            updateText(update)?.let { (text, button) ->
+                item { UpdateCard(text, button, onUpdate) }
             }
             if (shown != null) {
                 items(shown.tasks, key = { it.id }) { task ->
@@ -269,6 +294,21 @@ private fun TodayList(state: WatchState, onToggle: (WatchTask, Boolean) -> Unit,
                 }
             }
         }
+    }
+}
+
+/** A received watch update (D-144): what is going on and the one thing to tap. */
+@Composable
+private fun UpdateCard(text: String, button: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Column(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .background(colors.primaryContainer, RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer)
+        CompactButton(onClick = onClick, modifier = Modifier.padding(top = 6.dp)) { Text(button) }
     }
 }
 

@@ -91,8 +91,10 @@ jobs:
           WEAR="mantado-wear-$(name artifacts/mantado-wear/output-metadata.json).apk"
           cp artifacts/mantado-android/app-release.apk "out/$PHONE"
           cp artifacts/mantado-wear/wear-release.apk "out/$WEAR"
-          # deploy/publish-apk.sh reads the APK name from this file.
+          # deploy/publish-apk.sh and the server's GitHub check read the APK name from these files;
+          # the watch's own one came with D-144, so the server offers the watch app as well.
           sed "s/\"outputFile\": *\"[^\"]*\"/\"outputFile\": \"$PHONE\"/" artifacts/mantado-android/output-metadata.json > out/output-metadata.json
+          sed "s/\"outputFile\": *\"[^\"]*\"/\"outputFile\": \"$WEAR\"/" artifacts/mantado-wear/output-metadata.json > out/output-metadata-wear.json
           cp artifacts/mantado-linux/*.deb out/
           (cd out && sha256sum * > SHA256SUMS)
           ls -l out

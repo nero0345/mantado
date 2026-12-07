@@ -37,6 +37,15 @@ class WearLinkTest {
     }
 
     @Test
+    fun watchReportsItsAppVersion() {
+        // D-144: the phone hands a newer watch APK only to watches that say which version they run.
+        val actions = WatchActions(appVersion = 90071)
+        assertEquals(90071L, decodeActions(actions.encode()).appVersion)
+        // Watches without self-update send no version: 0 means "do not send an APK".
+        assertEquals(0L, decodeActions("""{"protocol":1,"actions":[]}""".toByteArray()).appVersion)
+    }
+
+    @Test
     fun pendingActionsAreShownUntilThePhoneConfirmsThem() {
         val pending = listOf(
             WatchAction.SetDone("1", "c", true),

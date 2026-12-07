@@ -51,6 +51,7 @@ import org.familytasks.app.notify.ReminderScheduler
 import org.familytasks.app.sync.SyncManager
 import org.familytasks.app.ui.LangChoice
 import org.familytasks.app.ui.systemLanguageTag
+import org.familytasks.app.wear.WatchUpdates
 import org.familytasks.app.wear.WearBridge
 import org.familytasks.wearlink.I18n
 
@@ -69,6 +70,7 @@ class MantadoApp : Application() {
     lateinit var inbox: MessageInbox
     lateinit var files: AttachmentStore
     lateinit var wear: WearBridge
+    lateinit var watchUpdates: WatchUpdates
     lateinit var updates: org.familytasks.app.data.AppUpdates
     lateinit var appearance: org.familytasks.app.ui.Appearance
 
@@ -148,6 +150,8 @@ class MantadoApp : Application() {
         sync.onRevoked = { scope.launch { logout(remote = false) } }
         updates = org.familytasks.app.data.AppUpdates(this, api, session)
         wear = WearBridge(this, repo, session)
+        watchUpdates = WatchUpdates(this, api, session)
+        wear.onWatchVersion = { node, version -> scope.launch { watchUpdates.offer(node, version) } }
         wear.start(scope)
         sync.onAppStart()
         scope.launch { reportLanguage() }

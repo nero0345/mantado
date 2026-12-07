@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { syncAndroidFromGitHub, type Fetch } from '../src/apps/github.ts';
+import { syncAndroidFromGitHub, syncAppFromGitHub, type Fetch } from '../src/apps/github.ts';
 import { loadConfig } from '../src/config.ts';
-import { findAndroidRelease } from '../src/routes/apps.ts';
+import { findAndroidRelease, findRelease } from '../src/routes/apps.ts';
 
 const REPO = 'nero0345/mantado';
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
@@ -27,6 +27,8 @@ interface FakeRelease {
   apk?: Buffer;
   sums?: string;
   downloadBase?: string;
+  /** Also a watch APK with its own metadata, as release.yml writes it since D-144. */
+  wear?: boolean;
 }
 
 /** A fake GitHub with one latest release; records every URL asked for. */
@@ -34,6 +36,8 @@ function github(release: FakeRelease | null, status = 200) {
   const urls: string[] = [];
   const apkName = `mantado-android-${release?.version}.apk`;
   const apk = release?.apk ?? Buffer.from(`PK apk ${release?.version}`);
+  const wearName = `mantado-wear-${release?.version}.apk`;
+  const wearApk = Buffer.from(`PK wear ${release?.version}`);
   const base = release?.downloadBase ?? `https://github.com/${REPO}/releases/download/v${release?.version}/`;
   const files: Record<string, Buffer> = release
     ? {
@@ -47,8 +51,23 @@ function github(release: FakeRelease | null, status = 200) {
           }),
         ),
         SHA256SUMS: Buffer.from(
-          release.sums ?? `${createHash('sha256').update(apk).digest('hex')}  ${apkName}\n${'0'.repeat(64)}  mantado-wear-${release.version}.apk\n`,
+          release.sums ??
+            `${createHash('sha256').update(apk).digest('hex')}  ${apkName}\n${createHash('sha256').update(wearApk).digest('hex')}  ${wearName}\n`,
         ),
+        // Without wear: an old release, whose watch APK has no metadata of its own.
+        [wearName]: wearApk,
+        ...(release.wear
+          ? {
+              'output-metadata-wear.json': Buffer.from(
+                JSON.stringify({
+                  version: 3,
+                  applicationId: 'org.mantado.app',
+                  variantName: 'release',
+                  elements: [{ type: 'SINGLE', versionCode: release.versionCode + 1, versionName: release.version, outputFile: wearName }],
+                }),
+              ),
+            }
+          : {}),
       }
     : {};
   const fetch: Fetch = async (url) => {
@@ -67,7 +86,7 @@ function github(release: FakeRelease | null, status = 200) {
     if (url.startsWith(base) && files[name]) return new Response(files[name]);
     return new Response('', { status: 404 });
   };
-  return { fetch, urls, apk, apkName };
+  return { fetch, urls, apk, apkName, wearApk, wearName };
 }
 
 function publishByHand(dir: string, versionCode: number) {
@@ -157,5 +176,33 @@ describe('android app from GitHub', () => {
     expect(loadConfig({ APP_UPDATE_REPO: '' }).appUpdateRepo).toBeNull();
     expect(loadConfig({ APP_UPDATE_REPO: ' someone/fork ' }).appUpdateRepo).toBe('someone/fork');
     expect(() => loadConfig({ APP_UPDATE_REPO: 'https://github.com/x/y' })).toThrow(/owner\/name/);
+  });
+});
+
+describe('watch app from GitHub (D-144)', () => {
+  it('installs the watch APK of a release into apps/wear, next to the phone app', async () => {
+    const dir = appsDir();
+    const gh = github({ version: '1.0.0', versionCode: 10000000, wear: true });
+
+    expect(await syncAppFromGitHub({ repo: REPO, appsDir: dir, fetch: gh.fetch, platform: 'wear' })).toEqual({
+      outcome: 'updated',
+      version_code: 10000001,
+      version_name: '1.0.0',
+    });
+    expect(await syncAndroidFromGitHub({ repo: REPO, appsDir: dir, fetch: gh.fetch })).toMatchObject({ outcome: 'updated' });
+
+    const wear = findRelease(dir, 'wear')!;
+    expect(wear.release).toMatchObject({ platform: 'wear', version_code: 10000001, url: '/apps/wear/download' });
+    expect(wear.release.sha256).toBe(createHash('sha256').update(gh.wearApk).digest('hex'));
+    expect(fs.readdirSync(path.join(dir, 'wear')).sort()).toEqual([gh.wearName, 'output-metadata.json']);
+    expect(findAndroidRelease(dir)!.release.version_code).toBe(10000000);
+  });
+
+  it('leaves the watch alone for releases from before D-144', async () => {
+    const dir = appsDir();
+    const gh = github({ version: '1.0.0', versionCode: 10000000 });
+    expect(await syncAppFromGitHub({ repo: REPO, appsDir: dir, fetch: gh.fetch, platform: 'wear' })).toEqual({ outcome: 'no-release' });
+    expect(findRelease(dir, 'wear')).toBeNull();
+    expect(gh.urls.some((u) => u.endsWith('.apk'))).toBe(false);
   });
 });

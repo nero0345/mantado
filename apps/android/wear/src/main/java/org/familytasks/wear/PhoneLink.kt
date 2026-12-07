@@ -42,7 +42,7 @@ object PhoneLink {
             return@withLock false
         }
         val ok = try {
-            Wearable.getMessageClient(context).sendMessage(node.id, WearPaths.ACTIONS, WatchActions(actions = store.state.value.pending).encode()).await()
+            Wearable.getMessageClient(context).sendMessage(node.id, WearPaths.ACTIONS, WatchActions(actions = store.state.value.pending, appVersion = WatchUpdater.installedCode(context)).encode()).await()
             true
         } catch (e: Exception) {
             Log.i(TAG, "sending failed: ${e.message}")

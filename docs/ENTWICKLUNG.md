@@ -111,6 +111,15 @@ cd apps/android && JAVA_HOME=$HOME/android-studio/jbr ./gradlew :app:assembleRel
 
 Das Uhr-APK liegt unter `apps/android/wear/build/outputs/apk/release/`. Die Capabilities, über die sich Handy und Uhr finden, hält `res/raw/keep.xml` im Release-Build fest; ohne die Datei entfernt der Resource Shrinker sie (D-132).
 
+Das Selbst-Update der Uhr (D-144) lässt sich ohne gekoppeltes Handy im Wear-Emulator prüfen. Debug-Builds haben dafür einen Empfänger, der so tut, als hätte das Handy gerade eine APK geschickt. Eine höhere Version entsteht mit `-PmantadoVersion`:
+
+```bash
+cd apps/android && JAVA_HOME=$HOME/android-studio/jbr ./gradlew :wear:assembleDebug -PmantadoVersion=0.9.9
+adb -s emulator-5556 push wear/build/outputs/apk/debug/wear-debug.apk /data/local/tmp/w.apk
+adb -s emulator-5556 shell run-as org.mantado.app sh -c 'mkdir -p files/update && cp /data/local/tmp/w.apk files/update/incoming.apk'
+adb -s emulator-5556 shell am broadcast -n org.mantado.app/org.familytasks.wear.DebugUpdateReceiver -a org.mantado.debug.UPDATE_RECEIVED
+```
+
 ```bash
 cd apps/android && JAVA_HOME=$HOME/android-studio/jbr ./gradlew :wearlink:testDebugUnitTest :wear:testDebugUnitTest :app:testDebugUnitTest
 ```
@@ -161,9 +170,9 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-3. `release.yml` baut die signierten APKs (über `android.yml`) und das `.deb` und legt einen Entwurf auf der Release-Seite an: `mantado-android-<version>.apk`, `mantado-wear-<version>.apk`, `Mantado_<version>_amd64.deb`, die `output-metadata.json` für `deploy/publish-apk.sh` und `SHA256SUMS`. Gleichzeitig baut `image.yml` das Image mit den Tags `1.0.0` und `1.0`; `latest` bleibt beim Stand von `master`.
+3. `release.yml` baut die signierten APKs (über `android.yml`) und das `.deb` und legt einen Entwurf auf der Release-Seite an: `mantado-android-<version>.apk`, `mantado-wear-<version>.apk`, `Mantado_<version>_amd64.deb`, die `output-metadata.json` (Handy) und `output-metadata-wear.json` (Uhr) für den Server und `deploy/publish-apk.sh` und `SHA256SUMS`. Gleichzeitig baut `image.yml` das Image mit den Tags `1.0.0` und `1.0`; `latest` bleibt beim Stand von `master`.
 4. Den Entwurf auf GitHub prüfen und veröffentlichen. Fehlt der Abschnitt im Changelog, stehen dort die von GitHub erzeugten Notizen.
-5. Ab dann läuft es von selbst: `apt.yml` legt das `.deb` in die Paketquelle, die Linux-Rechner bekommen es mit den Systemupdates. Die Server holen sich die Handy-APK innerhalb von sechs Stunden (`APP_UPDATE_REPO`), und die Handys bieten das Update an. Die Uhr-APK kommt weiter per adb auf die Uhr.
+5. Ab dann läuft es von selbst: `apt.yml` legt das `.deb` in die Paketquelle, die Linux-Rechner bekommen es mit den Systemupdates. Die Server holen sich Handy- und Uhr-APK innerhalb von sechs Stunden (`APP_UPDATE_REPO`). Die Handys bieten das Update an und bringen die neue Uhr-App selbst auf die Uhr (D-144).
 
 ### Einmalig: Signierschlüssel für die APKs
 

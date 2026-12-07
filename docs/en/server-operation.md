@@ -28,7 +28,7 @@ docker compose up -d
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | empty | Keys for browser notifications. Empty = the server creates them on first start and keeps them in the database. Changing them invalidates all browser subscriptions. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Contact for the push services (`https://` or `mailto:`). |
 | `WEBPUSH_EXTRA_HOSTS` | empty | Browser subscriptions may only point to the push services of Chrome, Firefox, Safari and Edge. Further hosts, comma-separated, e.g. for a self-hosted push server. Usually empty. |
-| `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub repository whose published releases the server offers as Android app update, see [below](#offering-the-android-app-for-download). Empty = off. |
+| `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub repository whose published releases the server offers as update of the phone and watch app, see [below](#offering-the-android-app-for-download). Empty = off. |
 | `CORS_ORIGINS` | empty | Extra web origins allowed to call the API. Only needed for development. |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` or `silent`. |
 | `MANTADO_TAG` | `latest` | Image version (only with the prebuilt image). |
@@ -167,19 +167,19 @@ The command prints a new random password and signs out all devices of that accou
 
 ## Offering the Android app for download
 
-The server can offer the Android app itself. The web app then shows "Download Android app" in the settings, and installed apps show a hint when a newer version is available (they check at most every six hours; installing is still confirmed by hand).
+The server can offer the Android app and the watch app itself. The web app then shows "Download Android app" and "Download watch app" in the settings. Installed phone apps show a hint when a newer version is available (they check at most every six hours; installing is still confirmed by hand) and bring a newer watch app to the paired watch by themselves (see [watch](watch.md#updates)).
 
-By default the server takes care of this itself. Half a minute after the start and then every six hours it looks at the latest published [release](https://github.com/nero0345/mantado/releases) on GitHub. If that has a newer phone APK than the one the server offers, the server downloads it, checks it against the `SHA256SUMS` of the release and offers it from then on. The log then shows `android app updated from GitHub`; if GitHub cannot be reached, a warning, and the server tries again later.
+By default the server takes care of this itself. Half a minute after the start and then every six hours it looks at the latest published [release](https://github.com/nero0345/mantado/releases) on GitHub. If that has a newer phone or watch APK than the one the server offers, the server downloads it, checks it against the `SHA256SUMS` of the release and offers it from then on. The log then shows `android app updated from GitHub` or `watch app updated from GitHub`; if GitHub cannot be reached, a warning, and the server tries again later.
 
-**By hand:** with an empty `APP_UPDATE_REPO`, or for an app you built yourself, publish the APK yourself. You need the phone APK and the `output-metadata.json` next to it. Both are attached to every release; download them into one folder. (A self-built app has them in `apps/android/app/build/outputs/apk/release/`.) `deploy/publish-apk.sh` copies both into the data volume, no restart needed:
+**By hand:** with an empty `APP_UPDATE_REPO`, or for an app you built yourself, publish the APKs yourself. You need the phone APK with `output-metadata.json` and the watch APK with `output-metadata-wear.json`. All four are attached to every release; download them into one folder. If the watch pair is missing, only the phone app is published, and the other way round. `deploy/publish-apk.sh` copies everything into the data volume, no restart needed:
 
 ```bash
 deploy/publish-apk.sh /path/to/folder-with-apk
 ```
 
-The script runs where Docker runs; get it like the backup scripts (`https://raw.githubusercontent.com/nero0345/mantado/master/deploy/publish-apk.sh`). For a server on another machine, set `DOCKER_HOST=ssh://user@host` in front.
+Without a folder the script takes the build output of the checkout (`apps/android/app/build/outputs/apk/release/` and `apps/android/wear/build/outputs/apk/release/`). It runs where Docker runs; get it like the backup scripts (`https://raw.githubusercontent.com/nero0345/mantado/master/deploy/publish-apk.sh`). For a server on another machine, set `DOCKER_HOST=ssh://user@host` in front.
 
-An APK published by hand stays until a release on GitHub has a higher version. If you build the app with your own signing key, set `APP_UPDATE_REPO` empty (or to your own fork): phones only accept updates signed with the same key. The watch app is not offered by the server; it is installed with adb (see [watch](watch.md)).
+An APK published by hand stays until a release on GitHub has a higher version. If you build the app with your own signing key, set `APP_UPDATE_REPO` empty (or to your own fork): phones and watches only accept updates signed with the same key.
 
 ## Security notes
 

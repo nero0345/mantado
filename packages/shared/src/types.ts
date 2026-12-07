@@ -101,9 +101,9 @@ export interface Attachment {
 }
 
 /** GET /attachments/usage: storage of the whole household. limit_bytes null = unlimited. */
-/** Android release offered by the own server (D-125). */
+/** Android release offered by the own server (D-125): the phone app, or the watch app (D-144). */
 export interface AppRelease {
-  platform: 'android';
+  platform: 'android' | 'wear';
   version_code: number;
   version_name: string;
   size_bytes: number;

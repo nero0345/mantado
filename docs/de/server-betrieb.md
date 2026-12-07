@@ -28,7 +28,7 @@ docker compose up -d
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leer | Schlüssel für Benachrichtigungen im Browser. Leer heißt: Der Server erzeugt sie beim ersten Start und speichert sie in der Datenbank. Neue Schlüssel machen alle Browser-Anmeldungen für Benachrichtigungen ungültig. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Kontakt für die Push-Dienste (`https://` oder `mailto:`). |
 | `WEBPUSH_EXTRA_HOSTS` | leer | Browser-Anmeldungen dürfen nur auf die Push-Dienste von Chrome, Firefox, Safari und Edge zeigen. Weitere Hosts mit Komma getrennt, etwa für einen eigenen Push-Server. Meist leer. |
-| `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub-Repository, dessen veröffentlichte Releases der Server als Update der Android-App anbietet, siehe [unten](#android-app-zum-herunterladen-anbieten). Leer = aus. |
+| `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub-Repository, dessen veröffentlichte Releases der Server als Update der Handy- und Uhr-App anbietet, siehe [unten](#android-app-zum-herunterladen-anbieten). Leer = aus. |
 | `CORS_ORIGINS` | leer | Weitere Web-Adressen, die die API aufrufen dürfen. Nur für die Entwicklung. |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` oder `silent`. |
 | `MANTADO_TAG` | `latest` | Version des Images (nur beim fertigen Image). |
@@ -167,19 +167,19 @@ Der Befehl gibt ein neues Zufallspasswort aus und meldet alle Geräte dieses Kon
 
 ## Android-App zum Herunterladen anbieten
 
-Der Server kann die Android-App selbst anbieten. Die Web-App zeigt dann in den Einstellungen „Android-App herunterladen“, und installierte Apps weisen auf eine neuere Version hin (sie fragen höchstens alle sechs Stunden; installiert wird weiter von Hand).
+Der Server kann die Android-App und die Uhr-App selbst anbieten. Die Web-App zeigt dann in den Einstellungen „Android-App herunterladen“ und „Uhr-App herunterladen“. Installierte Handy-Apps weisen auf eine neuere Version hin (sie fragen höchstens alle sechs Stunden; installiert wird weiter von Hand) und bringen eine neuere Uhr-App selbst auf die gekoppelte Uhr (siehe [Uhr](uhr.md#updates)).
 
-Von Haus aus kümmert sich der Server selbst darum. Eine halbe Minute nach dem Start und dann alle sechs Stunden schaut er sich das neueste veröffentlichte [Release](https://github.com/nero0345/mantado/releases) auf GitHub an. Hat es eine neuere Handy-APK als die, die der Server anbietet, lädt er sie herunter, prüft sie gegen die `SHA256SUMS` des Releases und bietet sie ab dann an. Im Log steht dann `android app updated from GitHub`; ist GitHub nicht erreichbar, eine Warnung, und der Server versucht es später wieder.
+Von Haus aus kümmert sich der Server selbst darum. Eine halbe Minute nach dem Start und dann alle sechs Stunden schaut er sich das neueste veröffentlichte [Release](https://github.com/nero0345/mantado/releases) auf GitHub an. Hat es eine neuere Handy- oder Uhr-APK als die, die der Server anbietet, lädt er sie herunter, prüft sie gegen die `SHA256SUMS` des Releases und bietet sie ab dann an. Im Log steht dann `android app updated from GitHub` bzw. `watch app updated from GitHub`; ist GitHub nicht erreichbar, eine Warnung, und der Server versucht es später wieder.
 
-**Von Hand:** Bei leerem `APP_UPDATE_REPO` oder für eine selbst gebaute App stellt man die APK selbst bereit. Gebraucht werden die Handy-APK und die `output-metadata.json` dazu. Beide hängen an jedem Release; in einen gemeinsamen Ordner herunterladen. (Bei einer selbst gebauten App liegen sie unter `apps/android/app/build/outputs/apk/release/`.) `deploy/publish-apk.sh` kopiert beides ins Daten-Volume, ein Neustart ist nicht nötig:
+**Von Hand:** Bei leerem `APP_UPDATE_REPO` oder für eine selbst gebaute App stellt man die APKs selbst bereit. Gebraucht werden die Handy-APK mit der `output-metadata.json` und die Uhr-APK mit der `output-metadata-wear.json`. Alle vier hängen an jedem Release; in einen gemeinsamen Ordner herunterladen. Fehlt das Paar der Uhr, wird nur die Handy-App bereitgestellt und umgekehrt. `deploy/publish-apk.sh` kopiert alles ins Daten-Volume, ein Neustart ist nicht nötig:
 
 ```bash
 deploy/publish-apk.sh /pfad/zum/ordner-mit-apk
 ```
 
-Das Skript läuft dort, wo Docker läuft; man holt es wie die Backup-Skripte (`https://raw.githubusercontent.com/nero0345/mantado/master/deploy/publish-apk.sh`). Läuft der Server auf einem anderen Rechner, vorne `DOCKER_HOST=ssh://benutzer@host` angeben.
+Ohne Ordner nimmt das Skript die Build-Ausgabe des Checkouts (`apps/android/app/build/outputs/apk/release/` und `apps/android/wear/build/outputs/apk/release/`). Es läuft dort, wo Docker läuft; man holt es wie die Backup-Skripte (`https://raw.githubusercontent.com/nero0345/mantado/master/deploy/publish-apk.sh`). Läuft der Server auf einem anderen Rechner, vorne `DOCKER_HOST=ssh://benutzer@host` angeben.
 
-Eine von Hand bereitgestellte APK bleibt, bis ein Release auf GitHub eine höhere Version hat. Wer die App mit einem eigenen Schlüssel baut, setzt `APP_UPDATE_REPO` leer (oder auf den eigenen Fork): Handys nehmen Updates nur mit demselben Schlüssel an. Die Uhr-App bietet der Server nicht an; sie kommt per adb auf die Uhr (siehe [Uhr](uhr.md)).
+Eine von Hand bereitgestellte APK bleibt, bis ein Release auf GitHub eine höhere Version hat. Wer die App mit einem eigenen Schlüssel baut, setzt `APP_UPDATE_REPO` leer (oder auf den eigenen Fork): Handys und Uhren nehmen Updates nur mit demselben Schlüssel an.
 
 ## Sicherheit
 

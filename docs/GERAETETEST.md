@@ -57,6 +57,7 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 
 - [ ] Uhr-App per `adb` installiert, Handy-App ist angemeldet: Die Uhr zeigt nach kurzer Zeit die Liste.
 - [ ] Abhaken auf der Uhr kommt am Handy und im Web an.
+- [ ] Selbst-Update (D-144): Server bietet eine neuere Uhr-App an. Uhr-App öffnen, die Karte „Uhr-App … ist vom Handy da“ erscheint; nach „Erlauben“ bzw. beim Schließen ist die neue Version installiert. Ein weiteres Update kommt später ohne Rückfrage.
 - [ ] Neue Aufgabe per Sprache und per Tastatur auf der Uhr.
 - [ ] Kachel auf der Uhr zeigt die nächsten Aufgaben.
 - [ ] Komplikation „Mantado: offen heute“ auf einem Zifferblatt: Zahl bzw. Ring stimmt und ändert sich nach dem Abhaken auf Uhr oder Handy (D-136).

@@ -11,6 +11,8 @@ class WatchApp : Application() {
     override fun onCreate() {
         super.onCreate()
         applyLanguage(resources.configuration)
+        // After an update, or when the waiting file is outdated: clean up (D-144).
+        WatchUpdater.refresh(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

@@ -1,13 +1,14 @@
-// The Android app from the GitHub releases (D-134). Every few hours the server asks GitHub for the
-// latest published release. If it carries a newer phone APK than the one in DATA_DIR/apps/android,
-// the server downloads it, checks it against SHA256SUMS of the same release and puts it where
-// deploy/publish-apk.sh would. The apps then offer it as usual (D-125). An APK put there by hand
-// with a higher version is never replaced. Drafts and pre-releases are not "latest" on GitHub, so
-// a release only reaches the phones once it is published.
+// The Android apps from the GitHub releases (D-134, D-144). Every few hours the server asks GitHub
+// for the latest published release. If it carries a newer phone APK than the one in
+// DATA_DIR/apps/android (or a newer watch APK than in DATA_DIR/apps/wear), the server downloads
+// it, checks it against SHA256SUMS of the same release and puts it where deploy/publish-apk.sh
+// would. The apps then offer it as usual (D-125). An APK put there by hand with a higher version
+// is never replaced. Drafts and pre-releases are not "latest" on GitHub, so a release only
+// reaches the devices once it is published.
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { findAndroidRelease } from '../routes/apps.ts';
+import { findRelease, type AppPlatform } from '../routes/apps.ts';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -16,6 +17,8 @@ export interface GitHubAppsOptions {
   repo: string;
   appsDir: string;
   fetch?: Fetch;
+  /** Phone app (default) or watch app. */
+  platform?: AppPlatform;
 }
 
 export type GitHubAppsResult =
@@ -29,7 +32,12 @@ interface Asset {
   size: number;
 }
 
-const APK_NAME = /^mantado-android-\d{1,3}\.\d{1,3}\.\d{1,3}\.apk$/;
+// The names release.yml gives the files. The watch's metadata came with D-144; older releases
+// have none, so their watch APK is not taken over.
+const ASSETS: Record<AppPlatform, { apk: RegExp; meta: string }> = {
+  android: { apk: /^mantado-android-\d{1,3}\.\d{1,3}\.\d{1,3}\.apk$/, meta: 'output-metadata.json' },
+  wear: { apk: /^mantado-wear-\d{1,3}\.\d{1,3}\.\d{1,3}\.apk$/, meta: 'output-metadata-wear.json' },
+};
 const MAX_SMALL_BYTES = 256 * 1024;
 const MAX_APK_BYTES = 200 * 1024 * 1024;
 const HEADERS = { 'User-Agent': 'mantado-server', Accept: 'application/vnd.github+json' };
@@ -48,8 +56,12 @@ async function readLimited(res: Response, max: number): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-export async function syncAndroidFromGitHub(options: GitHubAppsOptions): Promise<GitHubAppsResult> {
+export const syncAndroidFromGitHub = (options: GitHubAppsOptions) => syncAppFromGitHub({ ...options, platform: 'android' });
+
+export async function syncAppFromGitHub(options: GitHubAppsOptions): Promise<GitHubAppsResult> {
   const fetchFn = options.fetch ?? fetch;
+  const platform = options.platform ?? 'android';
+  const names = ASSETS[platform];
   const download = async (asset: Asset, max: number): Promise<Buffer> => {
     // Only files of this repository's releases, wherever GitHub then redirects to.
     if (!asset.browser_download_url.startsWith(`https://github.com/${options.repo}/releases/download/`)) {
@@ -67,8 +79,8 @@ export async function syncAndroidFromGitHub(options: GitHubAppsOptions): Promise
     if (!res.ok) throw new Error(`GitHub API: HTTP ${res.status}`);
     const release = JSON.parse((await readLimited(res, MAX_SMALL_BYTES)).toString('utf8')) as { assets?: Asset[] };
     const assets = release.assets ?? [];
-    const apk = assets.find((a) => APK_NAME.test(a.name));
-    const metaAsset = assets.find((a) => a.name === 'output-metadata.json');
+    const apk = assets.find((a) => names.apk.test(a.name));
+    const metaAsset = assets.find((a) => a.name === names.meta);
     const sumsAsset = assets.find((a) => a.name === 'SHA256SUMS');
     if (!apk || !metaAsset || !sumsAsset) return { outcome: 'no-release' };
 
@@ -79,7 +91,7 @@ export async function syncAndroidFromGitHub(options: GitHubAppsOptions): Promise
     if (!element || !Number.isInteger(element.versionCode) || !element.versionName) {
       throw new Error('output-metadata.json does not describe the APK of the release');
     }
-    const current = findAndroidRelease(options.appsDir);
+    const current = findRelease(options.appsDir, platform);
     if (current && current.release.version_code >= element.versionCode!) return { outcome: 'current' };
 
     const sums = (await download(sumsAsset, MAX_SMALL_BYTES)).toString('utf8');
@@ -95,7 +107,7 @@ export async function syncAndroidFromGitHub(options: GitHubAppsOptions): Promise
 
     // APK first, then the metadata naming it, each via rename: the server never points to a file
     // that is not complete yet (same order as deploy/publish-apk.sh).
-    const dir = path.join(options.appsDir, 'android');
+    const dir = path.join(options.appsDir, platform);
     fs.mkdirSync(dir, { recursive: true });
     const tmp = (name: string) => path.join(dir, `.${name}.${randomBytes(6).toString('hex')}`);
     const apkTmp = tmp(apk.name);

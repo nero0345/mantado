@@ -20,5 +20,9 @@ class WatchEnglishTest {
         assertEquals("Overdue, Wed 18/11", watchMeta(WatchTask("old", "Steuer", "2026-11-18"), today))
         assertEquals("1 attachment", watchMeta(WatchTask("x", "X", today, attachments = 1), today))
         assertEquals("Waiting for the phone", capturedStatus(false))
+        assertEquals(
+            "Watch app 0.9.7 has arrived from the phone. Allow Mantado once to install apps." to "Allow",
+            updateText(UpdateState.NeedsPermission("0.9.7")),
+        )
     }
 }

@@ -64,3 +64,14 @@ fun capturedStatus(sent: Boolean?): String = when (sent) {
     true -> tr("In der Inbox")
     false -> tr("Wartet aufs Handy")
 }
+
+/** Text and button label for a received watch update (D-144), or null when there is none. */
+fun updateText(state: UpdateState): Pair<String, String>? = when (state) {
+    UpdateState.None -> null
+    is UpdateState.NeedsPermission ->
+        tr("Uhr-App {version} ist vom Handy da. Erlaube Mantado einmalig, Apps zu installieren.", "version" to state.versionName) to tr("Erlauben")
+    is UpdateState.Ready ->
+        tr("Uhr-App {version} wird installiert, sobald du Mantado schließt.", "version" to state.versionName) to tr("Jetzt installieren")
+    is UpdateState.NeedsConfirm ->
+        tr("Uhr-App {version} wartet auf deine Bestätigung.", "version" to state.versionName) to tr("Installieren")
+}

@@ -81,6 +81,37 @@ paths:
               schema: { type: string, format: binary }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /apps/wear:
+    get:
+      tags: [system]
+      operationId: getWearRelease
+      summary: Wear OS app release offered by this server (D-144)
+      description: >
+        Like /apps/android, from DATA_DIR/apps/wear. The phone app downloads it and hands it to the
+        watch, which installs the update itself.
+      security: []
+      responses:
+        '200':
+          description: Current release
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppRelease' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /apps/wear/download:
+    get:
+      tags: [system]
+      operationId: downloadWearRelease
+      summary: The APK of the current Wear OS release
+      security: []
+      responses:
+        '200':
+          description: APK file
+          content:
+            application/vnd.android.package-archive:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /auth/login:
     post:
       tags: [auth]
@@ -956,7 +987,7 @@ components:
       type: object
       required: [platform, version_code, version_name, size_bytes, sha256, url]
       properties:
-        platform: { type: string, enum: [android] }
+        platform: { type: string, enum: [android, wear] }
         version_code: { type: integer }
         version_name: { type: string }
         size_bytes: { type: integer }

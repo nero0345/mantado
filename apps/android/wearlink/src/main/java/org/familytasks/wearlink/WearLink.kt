@@ -15,6 +15,9 @@ object WearPaths {
     /** Watch -> phone: WatchActions (possibly empty, then it only asks for a fresh snapshot). */
     const val ACTIONS = "/mantado/actions"
 
+    /** Phone -> watch: a newer watch APK through the ChannelClient (D-144). */
+    const val UPDATE = "/mantado/update"
+
     /** Capabilities declared in res/values/wear.xml of each app. */
     const val CAPABILITY_PHONE = "mantado_phone"
     const val CAPABILITY_WATCH = "mantado_watch"
@@ -85,7 +88,12 @@ sealed class WatchAction {
 }
 
 @Serializable
-data class WatchActions(val protocol: Int = WEAR_PROTOCOL, val actions: List<WatchAction> = emptyList())
+data class WatchActions(
+    val protocol: Int = WEAR_PROTOCOL,
+    val actions: List<WatchAction> = emptyList(),
+    /** versionCode of the watch app (D-144); 0 from older watches, which cannot update themselves. */
+    val appVersion: Long = 0,
+)
 
 val WearJson = Json {
     ignoreUnknownKeys = true

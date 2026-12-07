@@ -24,8 +24,8 @@ import { syncRoutes } from './routes/sync.ts';
 import { labelRoutes, taskRoutes, topicRoutes } from './routes/records.ts';
 import { healthRoutes } from './routes/health.ts';
 import { attachmentRoutes, removeAttachmentFiles } from './routes/attachments.ts';
-import { appRoutes } from './routes/apps.ts';
-import { syncAndroidFromGitHub } from './apps/github.ts';
+import { APP_PLATFORMS, appRoutes } from './routes/apps.ts';
+import { syncAppFromGitHub } from './apps/github.ts';
 
 const PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const APP_UPDATE_DELAY_MS = 30 * 1000;
@@ -240,9 +240,12 @@ export async function buildApp(
   if (options.scheduleAppUpdates && config.appUpdateRepo) {
     const repo = config.appUpdateRepo;
     const update = async () => {
-      const result = await syncAndroidFromGitHub({ repo, appsDir: config.appsDir });
-      if (result.outcome === 'updated') app.log.info({ repo, ...result }, 'android app updated from GitHub');
-      else if (result.outcome === 'failed') app.log.warn({ repo, error: result.error }, 'android app update from GitHub failed');
+      for (const platform of APP_PLATFORMS) {
+        const result = await syncAppFromGitHub({ repo, appsDir: config.appsDir, platform });
+        const what = platform === 'android' ? 'android app' : 'watch app';
+        if (result.outcome === 'updated') app.log.info({ repo, ...result }, `${what} updated from GitHub`);
+        else if (result.outcome === 'failed') app.log.warn({ repo, error: result.error }, `${what} update from GitHub failed`);
+      }
     };
     const first = setTimeout(() => void update(), APP_UPDATE_DELAY_MS);
     const timer = setInterval(() => void update(), APP_UPDATE_INTERVAL_MS);

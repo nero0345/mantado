@@ -15,7 +15,9 @@ It never talks to the server itself, only to the Mantado app on the paired phone
 
 ## Installing
 
-Wear OS has no simple way to open an APK on the watch. The usual way is `adb` over Wi-Fi from a computer. `adb` is part of the Android SDK Platform Tools; on Debian and Ubuntu it is in the package `adb`.
+The watch APK (`mantado-wear-<version>.apk`) is attached to every [release](https://github.com/nero0345/mantado/releases). If your own server offers the apps, the web app also has it under Settings → "Download watch app".
+
+Wear OS has no simple way to open an APK on the watch. For the first installation the usual way is `adb` over Wi-Fi from a computer; after that, updates come from the phone (see [below](#updates)). `adb` is part of the Android SDK Platform Tools; on Debian and Ubuntu it is in the package `adb`.
 
 1. On the watch, enable developer options: under Settings → System → About, tap "Build number" seven times. The exact path differs a little between watches.
 2. Settings → Developer options: switch on "ADB debugging" and "Wireless debugging". Watch and computer must be in the same Wi-Fi.
@@ -50,7 +52,13 @@ Watch faces with free slots (complications) can show two things from Mantado. Lo
 
 For the side button the watch's app list has its own entry **"Mantado dictate"**, which opens dictation directly. Assign it to a button in the watch settings; depending on the maker the menu is called something like "Customize keys" or "Buttons and gestures". To open the app instead, pick "Mantado" there.
 
-Updates are installed the same way. The data stays, as long as the signature is the same.
+## Updates
+
+The phone app brings new versions to the watch by itself. When the Mantado server offers a newer watch app (see [server operation](server-operation.md#offering-the-android-app-for-download)), the phone downloads it at the next sync with the watch, checks size and checksum and sends it over Bluetooth or Wi-Fi. The watch checks again that the file is a newer Mantado with the same signature and installs it itself.
+
+The first update needs a permission on the watch. Mantado then shows "Watch app … has arrived from the phone" with the button "Allow". It opens the setting "Install unknown apps" for Mantado; switch it on there and confirm the notice with OK. While Mantado is open, the update waits until you close the app, or you tap "Install now". After that, updates run in the background without asking. Sometimes Android still wants a confirmation, for example for two updates shortly after each other. Mantado then says "is waiting for your confirmation" with "Install".
+
+With a local account without a server there are no updates through the phone; use `adb install -r` as above. The data stays with every update, as long as the signature is the same.
 
 ## Reminders
 

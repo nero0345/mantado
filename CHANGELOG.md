@@ -31,6 +31,7 @@ The first release. Mantado has been in daily use by one family since November 20
 - Android app with sync, exact reminders, sharing into Mantado, shortcuts, a quick settings tile, voice capture and two home screen widgets (D-063, D-120 to D-122, D-128, D-135).
 - Android without a server: a local account on the phone, with backup and a later move to a server (D-113).
 - Wear OS app via the phone: today list, ticking off, dictation, tile, complications and the side button for dictation (D-080 to D-085, D-136).
+- The watch app updates itself: the phone fetches a newer version from the server and hands it to the watch; the web app offers it for download too (D-144).
 - English as a second language in every app and in the server's messages (D-115).
 - Ten colour schemes per device, a short introduction on first start and a help page in every app (D-114, D-118, D-137, D-139).
 

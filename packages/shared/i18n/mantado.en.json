@@ -800,5 +800,13 @@
   "Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.": "How Mantado works, in short, and what helps when something goes wrong.",
   "Hilfe öffnen": "Open help",
   "aufgeklappt": "expanded",
-  "zugeklappt": "collapsed"
+  "zugeklappt": "collapsed",
+  "Für Wear-OS-Uhren liegt Version {version} bereit ({size}).": "Version {version} for Wear OS watches is ready ({size}).",
+  "Uhr-App herunterladen": "Download watch app",
+  "Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber.": "The first time, the watch app goes onto the watch with adb or an installer app. After that, the phone app brings new versions over by itself.",
+  "Uhr-App {version} ist vom Handy da. Erlaube Mantado einmalig, Apps zu installieren.": "Watch app {version} has arrived from the phone. Allow Mantado once to install apps.",
+  "Uhr-App {version} wird installiert, sobald du Mantado schließt.": "Watch app {version} will be installed as soon as you close Mantado.",
+  "Jetzt installieren": "Install now",
+  "Uhr-App {version} wartet auf deine Bestätigung.": "Watch app {version} is waiting for your confirmation.",
+  "Installieren": "Install"
 }

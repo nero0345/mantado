@@ -8,6 +8,9 @@
     <!-- Own reminders while the phone is not connected (concept, D-082). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Updates itself with the APK the phone hands over (D-144); after the first update without a prompt. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:name=".WatchApp"
@@ -51,6 +54,10 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/mantado" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/mantado" />
             </intent-filter>
             <intent-filter>
@@ -101,5 +108,6 @@
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".DoneReceiver" android:exported="false" />
+        <receiver android:name=".InstallResultReceiver" android:exported="false" />
     </application>
 </manifest>

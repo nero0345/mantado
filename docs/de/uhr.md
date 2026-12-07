@@ -15,7 +15,9 @@ Sie spricht nie selbst mit dem Server, sondern nur mit der Mantado-App auf dem g
 
 ## Installieren
 
-Auf der Uhr lässt sich eine APK nicht einfach öffnen. Üblich ist `adb` über WLAN von einem Computer aus. `adb` gehört zu den Platform Tools des Android SDK; unter Debian und Ubuntu steckt es im Paket `adb`.
+Die Uhr-APK (`mantado-wear-<version>.apk`) hängt an jedem [Release](https://github.com/nero0345/mantado/releases). Bietet der eigene Server die Apps an, steht sie auch in der Web-App unter Einstellungen → „Uhr-App herunterladen“.
+
+Auf der Uhr lässt sich eine APK nicht einfach öffnen. Für die erste Installation ist `adb` über WLAN von einem Computer aus üblich, danach kommen Updates vom Handy (siehe [unten](#updates)). `adb` gehört zu den Platform Tools des Android SDK; unter Debian und Ubuntu steckt es im Paket `adb`.
 
 1. Auf der Uhr die Entwickleroptionen freischalten: unter Einstellungen → System → Info siebenmal auf „Build-Nummer“ tippen. Der genaue Weg unterscheidet sich etwas je nach Uhr.
 2. Einstellungen → Entwickleroptionen: „ADB-Debugging“ und „Debugging über WLAN“ einschalten. Uhr und Computer müssen im selben WLAN sein.
@@ -50,7 +52,13 @@ Zifferblätter mit freien Feldern (Komplikationen) können zwei Dinge von Mantad
 
 Für die Seitentaste gibt es in der App-Liste der Uhr einen eigenen Eintrag **„Mantado Diktat“**, der direkt das Diktat öffnet. Den legt man in den Einstellungen der Uhr auf eine Taste; der Menüpunkt heißt je nach Hersteller etwa „Tasten anpassen“ oder „Tasten und Gesten“. Soll die Taste die App öffnen, dort einfach „Mantado“ wählen.
 
-Updates kommen auf demselben Weg. Die Daten bleiben, solange die Signatur gleich ist.
+## Updates
+
+Neue Versionen bringt die Handy-App selbst auf die Uhr. Bietet der Mantado-Server eine neuere Uhr-App an (siehe [Server betreiben](server-betrieb.md#android-app-zum-herunterladen-anbieten)), lädt das Handy sie beim nächsten Abgleich mit der Uhr herunter, prüft Größe und Prüfsumme und schickt sie über Bluetooth oder WLAN hinüber. Die Uhr prüft noch einmal, ob die Datei eine neuere Mantado-Version mit derselben Signatur ist, und installiert sie selbst.
+
+Beim ersten Update braucht die Uhr eine Erlaubnis. In Mantado steht dann „Uhr-App … ist vom Handy da“ mit dem Knopf „Erlauben“. Er öffnet die Einstellung „Unbekannte Apps installieren“ für Mantado; dort den Schalter einschalten und den Hinweis mit OK bestätigen. Ist Mantado gerade offen, wartet das Update, bis man die App schließt, oder man tippt auf „Jetzt installieren“. Danach laufen Updates ohne Rückfrage im Hintergrund. Manchmal will Android trotzdem eine Bestätigung, etwa bei zwei Updates kurz hintereinander. Dann steht in Mantado „wartet auf deine Bestätigung“ mit „Installieren“.
+
+Mit einem lokalen Konto ohne Server gibt es keine Updates über das Handy, dann wie oben mit `adb install -r`. Die Daten bleiben bei jedem Update erhalten, solange die Signatur gleich ist.
 
 ## Erinnerungen
 

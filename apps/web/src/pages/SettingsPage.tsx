@@ -320,21 +320,38 @@ function Storage() {
   );
 }
 
-/** Download of the Android app, when the server offers one (D-125). */
+/** Download of the Android apps, when the server offers them: phone (D-125) and watch (D-144). */
 function AndroidApp() {
-  const [release, setRelease] = useState<AppRelease | null>(null);
+  const [phone, setPhone] = useState<AppRelease | null>(null);
+  const [watch, setWatch] = useState<AppRelease | null>(null);
   useEffect(() => {
-    api<AppRelease>('GET', '/apps/android').then(setRelease, () => setRelease(null));
+    api<AppRelease>('GET', '/apps/android').then(setPhone, () => setPhone(null));
+    api<AppRelease>('GET', '/apps/wear').then(setWatch, () => setWatch(null));
   }, []);
-  if (!release) return null;
+  if (!phone && !watch) return null;
   return (
     <section className="panel">
       <h2>{t('Android-App')}</h2>
-      <p>{t('Version {version} liegt auf diesem Server bereit ({size}).', { version: release.version_name, size: formatBytes(release.size_bytes) })}</p>
-      <a className="btn btn--secondary" href={apiUrl(release.url)} download>
-        {t('Android-App herunterladen')}
-      </a>
-      <p className="hint">{t('Auf dem Handy herunterladen und öffnen. Später meldet die App selbst, wenn eine neue Version bereitliegt.')}</p>
+      {phone && (
+        <>
+          <p>{t('Version {version} liegt auf diesem Server bereit ({size}).', { version: phone.version_name, size: formatBytes(phone.size_bytes) })}</p>
+          <a className="btn btn--secondary" href={apiUrl(phone.url)} download>
+            {t('Android-App herunterladen')}
+          </a>
+          <p className="hint">{t('Auf dem Handy herunterladen und öffnen. Später meldet die App selbst, wenn eine neue Version bereitliegt.')}</p>
+        </>
+      )}
+      {watch && (
+        <>
+          <p>{t('Für Wear-OS-Uhren liegt Version {version} bereit ({size}).', { version: watch.version_name, size: formatBytes(watch.size_bytes) })}</p>
+          <a className="btn btn--secondary" href={apiUrl(watch.url)} download>
+            {t('Uhr-App herunterladen')}
+          </a>
+          <p className="hint">
+            {t('Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber.')}
+          </p>
+        </>
+      )}
     </section>
   );
 }
