@@ -123,6 +123,7 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
 
     val update by app.updates.available.collectAsState()
     var checking by remember { mutableStateOf(false) }
+    var savingWatchApp by remember { mutableStateOf(false) }
     fun download(release: org.familytasks.app.core.AppRelease) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.updates.downloadUrl(release)))) }
             .onFailure { toast(tr("Kein Browser gefunden.")) }
@@ -301,6 +302,30 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
                 modifier = Modifier.padding(horizontal = 16.dp),
             ) { Text(tr("Nach Updates suchen")) }
             OutlinedButton(onClick = { open("intro") }, Modifier.padding(horizontal = 16.dp)) { Text(tr("Einführung ansehen")) }
+        }
+        // The first installation on a watch (D-144); later the phone hands updates over itself.
+        if (!local) {
+            SectionHeader(tr("Uhr"))
+            CardGroup {
+                Hint(tr("Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber."))
+                OutlinedButton(
+                    enabled = !savingWatchApp,
+                    onClick = {
+                        savingWatchApp = true
+                        scope.launch {
+                            val (result, release) = app.watchUpdates.saveToDownloads()
+                            savingWatchApp = false
+                            when (result) {
+                                org.familytasks.app.wear.WatchUpdates.Saved.OK ->
+                                    toast(tr("Uhr-App {version} liegt jetzt unter „Downloads“.", "version" to (release?.versionName ?: "")))
+                                org.familytasks.app.wear.WatchUpdates.Saved.NONE -> toast(tr("Der Server bietet keine Uhr-App an."))
+                                org.familytasks.app.wear.WatchUpdates.Saved.FAILED -> toast(tr("Das hat nicht geklappt. Bist du online?"))
+                            }
+                        }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                ) { Text(if (savingWatchApp) tr("Wird heruntergeladen …") else tr("Uhr-App herunterladen")) }
+            }
         }
     }
 

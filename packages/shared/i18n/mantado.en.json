@@ -808,5 +808,9 @@
   "Uhr-App {version} wird installiert, sobald du Mantado schließt.": "Watch app {version} will be installed as soon as you close Mantado.",
   "Jetzt installieren": "Install now",
   "Uhr-App {version} wartet auf deine Bestätigung.": "Watch app {version} is waiting for your confirmation.",
-  "Installieren": "Install"
+  "Installieren": "Install",
+  "Uhr": "Watch",
+  "Wird heruntergeladen …": "Downloading …",
+  "Der Server bietet keine Uhr-App an.": "The server does not offer a watch app.",
+  "Uhr-App {version} liegt jetzt unter „Downloads“.": "Watch app {version} is now in \"Downloads\"."
 }

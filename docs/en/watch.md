@@ -15,7 +15,7 @@ It never talks to the server itself, only to the Mantado app on the paired phone
 
 ## Installing
 
-The watch APK (`mantado-wear-<version>.apk`) is attached to every [release](https://github.com/nero0345/mantado/releases). If your own server offers the apps, the web app also has it under Settings → "Download watch app".
+The watch APK (`mantado-wear-<version>.apk`) is attached to every [release](https://github.com/nero0345/mantado/releases). If your own server offers the apps, you can get it there directly: in the Android app under More → Watch → "Download watch app" (the file goes to "Downloads" on the phone) and in the web app under Settings → "Download watch app".
 
 Wear OS has no simple way to open an APK on the watch. For the first installation the usual way is `adb` over Wi-Fi from a computer; after that, updates come from the phone (see [below](#updates)). `adb` is part of the Android SDK Platform Tools; on Debian and Ubuntu it is in the package `adb`.
 
@@ -40,6 +40,8 @@ adb -s <watch-ip>:<port> install mantado-wear.apk
 ```
 
 Afterwards switch "Wireless debugging" off again; it drains the battery.
+
+Without a computer, use an installer app on the phone that speaks adb over Wi-Fi; the Play Store has several, for example when searching for "install APK on Wear OS". Steps 1 to 3 stay the same. Enter address, pairing port and code in the installer app and pick the watch APK from "Downloads".
 
 Open Mantado on the watch once. It asks for permission to show notifications. Add the tile by long-pressing the watch face or through the tile list.
 

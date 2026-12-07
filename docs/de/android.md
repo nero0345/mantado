@@ -65,7 +65,7 @@ Die APKs auf GitHub sind mit dem Schlüssel des Projekts signiert. Eine selbst g
 
 ## Uhr
 
-Wer eine Wear-OS-Uhr hat, findet alles unter [Uhr](uhr.md). Die Uhr braucht diese App auf dem gekoppelten Handy.
+Wer eine Wear-OS-Uhr hat, findet alles unter [Uhr](uhr.md). Die Uhr braucht diese App auf dem gekoppelten Handy. Bietet der Server die Uhr-App an, speichert Mehr → Uhr → „Uhr-App herunterladen“ sie für die erste Installation in „Downloads“. Neuere Versionen bringt die App danach selbst auf die Uhr.
 
 ## Abmelden
 

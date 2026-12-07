@@ -65,7 +65,7 @@ The APKs on GitHub are signed with the project key. An app you built yourself ca
 
 ## Watch
 
-If you have a Wear OS watch, see [watch](watch.md). The watch needs this app on the paired phone.
+If you have a Wear OS watch, see [watch](watch.md). The watch needs this app on the paired phone. If the server offers the watch app, More → Watch → "Download watch app" saves it to "Downloads" for the first installation. After that, the app brings newer versions to the watch by itself.
 
 ## Signing out
 

@@ -4,8 +4,11 @@ package org.familytasks.app.wear
 // the own server offers a newer watch app, the phone downloads it once, checks size and SHA-256
 // and streams it to the watch through the Wear OS ChannelClient (only nearby, no cloud relay).
 // The watch checks package name and signature again and installs it itself.
+// For the very first installation the APK can also be saved to "Downloads" from the settings.
 
+import android.content.ContentValues
 import android.content.Context
+import android.provider.MediaStore
 import android.util.Log
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.Dispatchers
@@ -57,15 +60,61 @@ class WatchUpdates(
         val t = now()
         if (t - checkedAt < CHECK_INTERVAL_MS) return release
         release = try {
-            WireJson.decodeFromString<AppRelease>(api.request("GET", "/apps/wear", auth = false))
-        } catch (e: ApiException) {
-            if (e.status != 404) return release // try again next time
-            null
+            fetch()
         } catch (e: Exception) {
-            return release
+            return release // try again next time
         }
         checkedAt = t
         return release
+    }
+
+    /** Asks the server; null when it offers no watch app. Throws when it cannot be reached. */
+    private suspend fun fetch(): AppRelease? = try {
+        WireJson.decodeFromString<AppRelease>(api.request("GET", "/apps/wear", auth = false)).takeIf { it.platform == "wear" }
+    } catch (e: ApiException) {
+        if (e.status != 404) throw e
+        null
+    }
+
+    enum class Saved { OK, NONE, FAILED }
+
+    /**
+     * For the first installation on the watch: puts the watch APK into the phone's "Downloads",
+     * from where adb or an installer app takes it. Returns the result and the version.
+     */
+    suspend fun saveToDownloads(): Pair<Saved, AppRelease?> = lock.withLock {
+        val current = session.current
+        if (current == null || current.isLocal) return@withLock Saved.NONE to null
+        val release = try {
+            fetch().also { release = it; checkedAt = now() }
+        } catch (e: Exception) {
+            return@withLock Saved.FAILED to null
+        } ?: return@withLock Saved.NONE to null
+        try {
+            val apk = download(release)
+            withContext(Dispatchers.IO) { publish(apk, "mantado-wear-${release.versionName}.apk") }
+            Saved.OK to release
+        } catch (e: Exception) {
+            Log.w(TAG, "watch app not saved: ${e.message}")
+            Saved.FAILED to release
+        }
+    }
+
+    private fun publish(apk: File, name: String) {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive")
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("no Downloads")
+        try {
+            resolver.openOutputStream(uri)!!.use { out -> apk.inputStream().use { it.copyTo(out) } }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
     }
 
     /** The APK in the cache, downloaded if missing; only a file that matches size and hash counts. */

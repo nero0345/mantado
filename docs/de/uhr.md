@@ -15,7 +15,7 @@ Sie spricht nie selbst mit dem Server, sondern nur mit der Mantado-App auf dem g
 
 ## Installieren
 
-Die Uhr-APK (`mantado-wear-<version>.apk`) hängt an jedem [Release](https://github.com/nero0345/mantado/releases). Bietet der eigene Server die Apps an, steht sie auch in der Web-App unter Einstellungen → „Uhr-App herunterladen“.
+Die Uhr-APK (`mantado-wear-<version>.apk`) hängt an jedem [Release](https://github.com/nero0345/mantado/releases). Bietet der eigene Server die Apps an, gibt es sie auch direkt dort: in der Android-App unter Mehr → Uhr → „Uhr-App herunterladen“ (die Datei landet in „Downloads“ auf dem Handy) und in der Web-App unter Einstellungen → „Uhr-App herunterladen“.
 
 Auf der Uhr lässt sich eine APK nicht einfach öffnen. Für die erste Installation ist `adb` über WLAN von einem Computer aus üblich, danach kommen Updates vom Handy (siehe [unten](#updates)). `adb` gehört zu den Platform Tools des Android SDK; unter Debian und Ubuntu steckt es im Paket `adb`.
 
@@ -40,6 +40,8 @@ adb -s <ip-der-uhr>:<port> install mantado-wear.apk
 ```
 
 Danach „Debugging über WLAN“ wieder ausschalten, es kostet Akku.
+
+Ohne Computer geht es mit einer Installer-App auf dem Handy, die adb über WLAN beherrscht; im Play Store findet man solche Apps etwa mit der Suche nach „Wear OS APK installieren“. Die Schritte 1 bis 3 sind dieselben. Adresse, Kopplungs-Port und Code gibt man dann in der Installer-App ein und wählt die Uhr-APK aus „Downloads“.
 
 Mantado einmal auf der Uhr öffnen. Sie fragt nach der Berechtigung für Benachrichtigungen. Die Kachel fügt man über langes Drücken auf das Zifferblatt oder in der Kachelauswahl hinzu.
 

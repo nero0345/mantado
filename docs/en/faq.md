@@ -70,6 +70,12 @@ Check the address including `http://` and port. Newer Android versions need the 
 **The watch shows no list for today.**
 It gets the list from the phone. Open Mantado on the phone once and keep it near the watch.
 
+**The watch does not get a new version.**
+- The phone only brings versions the server offers (see [operation](server-operation.md#offering-the-android-app-for-download)), and only with a server account.
+- The transfer happens when the watch syncs. Open Mantado on the watch and keep the phone nearby. If nothing arrives, the phone tries again after twelve hours.
+- If Mantado on the watch says "has arrived from the phone", the permission is missing: tap "Allow" and switch on "Install unknown apps". If it says "will be installed as soon as you close Mantado", just close the app.
+- A watch app that does not know self-update yet goes onto the watch one last time with adb ([watch](watch.md#installing)).
+
 ## Android updates
 
 **"App not installed" when updating.**

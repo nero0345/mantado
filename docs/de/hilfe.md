@@ -70,6 +70,12 @@ Die Adresse mit `http://` und Port prüfen. Neuere Android-Versionen brauchen di
 **Die Uhr zeigt keine Liste für heute.**
 Sie bekommt die Liste vom Handy. Mantado auf dem Handy einmal öffnen und das Handy in der Nähe der Uhr lassen.
 
+**Die Uhr bekommt keine neue Version.**
+- Das Handy bringt nur Versionen, die der Server anbietet (siehe [Betrieb](server-betrieb.md#android-app-zum-herunterladen-anbieten)), und nur mit einem Server-Konto.
+- Übertragen wird beim Abgleich mit der Uhr. Mantado auf der Uhr öffnen, das Handy in der Nähe lassen. Kommt nichts an, versucht es das Handy nach zwölf Stunden noch einmal.
+- Steht in Mantado auf der Uhr „ist vom Handy da“, fehlt die Erlaubnis: „Erlauben“ antippen und „Unbekannte Apps installieren“ einschalten. Steht dort „wird installiert, sobald du Mantado schließt“, die App einfach schließen.
+- Eine Uhr-App, die das Selbst-Update noch nicht kennt, kommt ein letztes Mal per adb auf die Uhr ([Uhr](uhr.md#installieren)).
+
 ## Updates auf Android
 
 **„App nicht installiert“ beim Update.**
