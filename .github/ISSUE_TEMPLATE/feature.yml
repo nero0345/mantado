@@ -1,0 +1,40 @@
+name: Idea · Wunsch
+description: Something Mantado should be able to do. · Etwas, das Mantado können sollte.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mantado aims to stay simple for families, so not every idea fits. Describing the situation behind the wish helps most. · Am meisten hilft die Situation hinter dem Wunsch. Deutsch ist willkommen.
+  - type: textarea
+    id: situation
+    attributes:
+      label: Situation · Ausgangslage
+      description: What are you trying to do, and what gets in the way today? · Was willst du tun, und was hindert dich heute daran?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea · Vorschlag
+      description: How could Mantado help? Sketches and examples are welcome. · Wie könnte Mantado helfen? Skizzen und Beispiele sind willkommen.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where? · Wo?
+      multiple: true
+      options:
+        - Web app / Web-App
+        - Android app
+        - Watch / Uhr (Wear OS)
+        - Linux app
+        - Server / installation
+        - Everywhere / überall
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing · Mitmachen
+      options:
+        - label: I would like to work on this myself. · Ich würde das gern selbst umsetzen.

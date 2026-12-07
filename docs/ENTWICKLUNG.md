@@ -140,7 +140,9 @@ Die Anbindung im Web-Client (Server-Adresse, Posteingang, Meldungen) testet `npm
 ## Builds auf GitHub
 
 - `.github/workflows/image.yml` baut bei jedem Push auf `master` das Server-Image (amd64), nachdem Typecheck und Tests grün sind, und legt es unter `ghcr.io/nero0345/mantado` ab, getaggt mit `latest` und `sha-<kurzer Hash>`. Am 1. jedes Monats wird es ohne Cache neu gebaut, damit es die Sicherheitsupdates von Alpine und Node bekommt.
-- `.github/workflows/android.yml` führt bei Änderungen an den Android-Apps oder am gemeinsamen Paket die Unit-Tests aus. Liegt der Signierschlüssel als Secret vor, baut er die signierten APKs für Handy und Uhr und hängt sie 30 Tage als Artefakte an den Lauf (D-126). Die Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- `.github/workflows/android.yml` führt bei Änderungen an den Android-Apps oder am gemeinsamen Paket die Unit-Tests aller drei Module aus. Liegt der Signierschlüssel als Secret vor, baut er die signierten APKs für Handy und Uhr und hängt sie 30 Tage als Artefakte an den Lauf (D-126). Die Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- `.github/workflows/ci.yml` prüft Pull Requests: Typecheck und Tests, die Unit-Tests aller drei Android-Module und `cargo test` der Linux-App (D-142). Auf `master` läuft davon nur der Teil für die Linux-App, und nur wenn sie sich ändert; den Rest prüfen dort `image.yml` und `android.yml` vor dem Bauen. Pull Requests aus Forks bekommen keine Secrets und nur Leserechte.
+- `.github/dependabot.yml` schlägt jeden Montag Updates für npm, Gradle, Cargo, die Actions und das Node-Basisimage vor, kleine Updates gesammelt pro Bereich, große einzeln.
 - `.github/workflows/release.yml` baut zu einem Versions-Tag ein Release (D-133, D-134).
 - `.github/workflows/apt.yml` legt das Linux-Paket eines veröffentlichten Releases in die apt-Paketquelle auf GitHub Pages (D-134). Die Arbeit macht `.github/scripts/apt-repo.sh`.
 

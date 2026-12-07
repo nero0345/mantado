@@ -1,0 +1,56 @@
+name: Bug report · Fehler
+description: Something does not work as it should. · Etwas funktioniert nicht wie erwartet.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems please never here, see [SECURITY.md](https://github.com/nero0345/mantado/blob/master/SECURITY.md). Deutsch ist willkommen.
+        Before you write: the [FAQ](https://github.com/nero0345/mantado/blob/master/docs/en/faq.md) covers missing notifications, battery optimisation and sync. · Vorher lohnt ein Blick in die [Hilfe](https://github.com/nero0345/mantado/blob/master/docs/de/hilfe.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · Was ist passiert?
+      description: And what did you expect instead? · Und was hast du stattdessen erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Schritte zum Nachstellen
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where? · Wo?
+      multiple: true
+      options:
+        - Web app / Web-App
+        - Android app
+        - Watch / Uhr (Wear OS)
+        - Linux app
+        - Server / installation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown under Settings › About Mantado, or at /api/v1/health on the server. · Steht unter Einstellungen › Über Mantado bzw. unter /api/v1/health.
+      placeholder: 0.9.6
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and system · Gerät und System
+      placeholder: Pixel 8, Android 16 / Firefox 150 on Linux Mint 23
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots · Logs oder Bildschirmfotos
+      description: Server log via `docker logs mantado`. Please remove names, addresses and tokens. · Bitte Namen, Adressen und Tokens entfernen.

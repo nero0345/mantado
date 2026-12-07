@@ -104,7 +104,8 @@ Mantado now runs on port 3000. Open it in the browser and sign in with the admin
 - [Reporting security problems](SECURITY.md)
 
 **Development**
-- [Building and contributing](docs/ENTWICKLUNG.md) (German). The concept, all design decisions and the design system are documented in [docs/](docs/), also in German.
+- [How to contribute](CONTRIBUTING.md)
+- [Building](docs/ENTWICKLUNG.md) (German). The concept, all design decisions and the design system are documented in [docs/](docs/), also in German.
 
 ## How it works
 

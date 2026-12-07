@@ -24,13 +24,16 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 07.12.2026. Di
   - Probelauf am 07.12.2026 mit `v0.9.6`: `release.yml` und `image.yml` grün, der Entwurf „Mantado 0.9.6“ hat beide APKs (versionCode 90060/90061, signiert wie die lokalen Builds), das `.deb`, `output-metadata.json` und `SHA256SUMS`, der Text kommt aus dem Changelog. Noch nicht veröffentlicht; damit laufen dann erstmals `apt.yml` und das APK-Update des Servers.
 - [ ] **GitHub Pages einschalten** (Settings → Pages, Branch `gh-pages`), sobald das Repository öffentlich ist und `apt.yml` einmal gelaufen ist. Dann die Paketquelle auf einem Linux-Rechner nach `docs/de/linux.md` einrichten und prüfen.
 - [ ] **Automatisches APK-Update des Servers prüfen:** Nach dem ersten Release sollte im Server-Log `android app updated from GitHub` stehen. Solange das Repository privat ist, findet der Server dort nichts und bleibt still.
+- [ ] **Abschnitt „Status“ in beiden READMEs** anpassen, sobald das erste Release veröffentlicht ist (heute steht dort noch, es gebe keine offiziellen Versionen), und diese Datei auf das Erledigte kürzen oder entfernen.
 - [ ] **Anleitungen von außen prüfen:** in einem privaten Browserfenster den Schnellstart aus der README ausführen (die `curl`-Befehle gehen erst, wenn das Repository öffentlich ist) und den Stack in Portainer ohne Token aus dem Repository anlegen.
 
 ## Sollte bald danach kommen
 
 - [x] **`SECURITY.md`** ist da (D-133).
 - [ ] Nach dem Umschalten auf GitHub „Private vulnerability reporting“ einschalten (Settings → Code security). Vorher gibt es die Einstellung für private Repositorys nicht.
-- [ ] **`CONTRIBUTING.md`** (Tests, Sprache der Commits, Entscheidungen in `ENTSCHEIDUNGEN.md`) und **Vorlagen für Issues** (Fehler, Wunsch).
+- [x] **`CONTRIBUTING.md`** (Englisch und Deutsch) und **Vorlagen für Issues** (Fehler, Wunsch, Sicherheitslücken verweisen auf die vertrauliche Meldung), D-142.
+- [x] **CI für Pull Requests** (`ci.yml`) und **Dependabot** (`dependabot.yml`), D-142.
+- [ ] Unter Settings → Code security „Dependabot alerts“ und „Dependabot security updates“ einschalten, damit Sicherheitsupdates auch außerhalb des Wochenrhythmus kommen.
 - [x] **`CHANGELOG.md`** mit dem Abschnitt `## 0.9.6` für das erste Release; `release.yml` nimmt den Abschnitt der jeweiligen Version als Text des Releases.
 - [x] **Screenshots** der Web-App auf beiden Startseiten, erzeugt mit `docs/screenshots/make-screenshots.mjs` (D-133).
 - [x] **Screenshots** der Widgets und der Uhr in beiden READMEs (`*-phone-widgets.png`, `*-watch.png`), aufgenommen im Emulator mit derselben erfundenen Familie (`make-screenshots.mjs --seed-only`, `watch-snapshot.mjs`).

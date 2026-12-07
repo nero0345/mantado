@@ -52,7 +52,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :wear:testDebugUnitTest
+        run: ./gradlew --no-daemon :wearlink:testDebugUnitTest :app:testDebugUnitTest :wear:testDebugUnitTest
 
       - name: Signing key from the secrets
         if: env.HAS_KEY == 'true'

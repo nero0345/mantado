@@ -104,7 +104,8 @@ Mantado läuft jetzt auf Port 3000. Im Browser öffnen und mit dem Admin-Konto a
 - [Sicherheitslücken melden](SECURITY.md#deutsch)
 
 **Entwicklung**
-- [Bauen und mitarbeiten](docs/ENTWICKLUNG.md). Konzept, alle Entscheidungen mit Begründung und das Designkonzept liegen ebenfalls in [docs/](docs/).
+- [Mitmachen](CONTRIBUTING.md#deutsch)
+- [Bauen](docs/ENTWICKLUNG.md). Konzept, alle Entscheidungen mit Begründung und das Designkonzept liegen ebenfalls in [docs/](docs/).
 
 ## So funktioniert es
 

@@ -1,0 +1,68 @@
+# Tests for pull requests, without building or publishing anything (D-142). On master the same
+# checks run in image.yml (TypeScript) and android.yml (Kotlin) before they publish; the Linux
+# app is otherwise only built for a release tag, so its tests also run here when it changes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/desktop/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+# Pull requests from forks get a read-only token and no secrets; nothing here needs more.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew --no-daemon :wearlink:testDebugUnitTest :app:testDebugUnitTest :wear:testDebugUnitTest
+
+  linux-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Build dependencies of Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev build-essential file
+      - run: npm ci --no-audit --no-fund
+      # Tauri embeds the web client at compile time, so it has to exist before cargo runs.
+      - run: npm run build -w @family-tasks/web
+      - run: cargo test --locked
+        working-directory: apps/desktop/src-tauri
