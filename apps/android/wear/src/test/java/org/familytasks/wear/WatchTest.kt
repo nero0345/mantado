@@ -108,24 +108,36 @@ class WatchTest {
     fun tileShowsTheNextOpenTasks() {
         val state = WatchState(snapshot, snapshot, emptyList(), at1432, true)
         val content = tileContent(state, "2026-11-21")
-        assertEquals(listOf("Steuer", "Rasen mähen"), content.tasks.map { it.first })
+        assertEquals(listOf("Steuer", "Rasen mähen"), content.tasks.map { it.title })
+        assertEquals(listOf(true, false), content.tasks.map { it.overdue })
         assertEquals(1, content.more)
         assertNull(content.message)
+        assertEquals(snapshot.tasks.count { it.done } to snapshot.tasks.size, content.done to content.total)
+        assertFalse(content.restful)
 
+        // Everything done: the manta rests there (D-145).
         val allDone = snapshot.copy(tasks = snapshot.tasks.map { it.copy(done = true) })
-        assertEquals("Für heute ist nichts offen.", tileContent(WatchState(allDone, allDone, emptyList(), 0, true), "2026-11-21").message)
+        val resting = tileContent(WatchState(allDone, allDone, emptyList(), 0, true), "2026-11-21")
+        assertTrue(resting.restful)
+        assertEquals(resting.total, resting.done)
         assertEquals(
             "Noch keine Liste für heute. Handy in der Nähe?",
             tileContent(WatchState(allDone, allDone, emptyList(), 0, true), "2026-11-22").message,
         )
         assertNotNull(tileContent(WatchState(null, null, emptyList(), 0, false), "2026-11-21").message)
 
-        // The layout builds for a round screen.
+        assertEquals(0xFF2E7D32.toInt(), tileColor("#2e7d32"))
+        assertNull(tileColor("blue"))
+        assertNull(tileColor(null))
+
+        // The layout builds for a round screen, with the ring and the microphone.
         val device = DeviceParametersBuilders.DeviceParameters.Builder()
             .setScreenWidthDp(192).setScreenHeightDp(192).setScreenDensity(2f)
             .setScreenShape(DeviceParametersBuilders.SCREEN_SHAPE_ROUND).build()
-        val layout = todayTileLayout(context, device, content)
-        val proto = androidx.wear.protolayout.LayoutElementBuilders.Layout.fromLayoutElement(layout).toByteArray().decodeToString()
-        assertTrue(proto.contains("Rasen mähen") && proto.contains("Diktat") && proto.contains("+1 weitere"))
+        fun proto(c: TileContent) = androidx.wear.protolayout.LayoutElementBuilders.Layout.fromLayoutElement(todayTileLayout(context, device, c)).toByteArray().decodeToString()
+        val list = proto(content)
+        assertTrue(list.contains("Rasen mähen") && list.contains("+1 weitere") && list.contains("mic") && list.contains("Neue Aufgabe diktieren"))
+        val rest = proto(resting)
+        assertTrue(rest.contains("Alles geschafft") && rest.contains("manta"))
     }
 }

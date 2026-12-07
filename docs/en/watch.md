@@ -45,14 +45,16 @@ Without a computer, use an installer app on the phone that speaks adb over Wi-Fi
 
 Open Mantado on the watch once. It asks for permission to show notifications. Add the tile by long-pressing the watch face or through the tile list.
 
-## Complications and side button
+## Tile, complications and side button
+
+The "Today" tile shows the next two open tasks with the colour of their project, overdue ones in red, and below how many more follow. A ring along the edge fills with what is done today. When everything is done, the manta rests there. The round microphone at the bottom starts dictation right away; tapping a task opens Mantado.
 
 Watch faces with free slots (complications) can show two things from Mantado. Long-press the watch face, choose "Edit" and tap a slot:
 
 - **"Mantado: open today"** shows how many tasks are still open today, as a number or as a ring that fills with what is done. When all is done it shows a tick. Tap to open Mantado.
 - **"Mantado: dictate"** is a microphone. Tap it to start dictating a new task right away.
 
-For the side button the watch's app list has its own entry **"Mantado dictate"**, which opens dictation directly. Assign it to a button in the watch settings; depending on the maker the menu is called something like "Customize keys" or "Buttons and gestures". To open the app instead, pick "Mantado" there.
+A side button can open Mantado like any app; depending on the maker the menu in the watch settings is called something like "Customize keys" or "Buttons and gestures". The microphone is right at the top of the app.
 
 ## Updates
 

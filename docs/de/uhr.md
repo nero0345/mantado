@@ -45,14 +45,16 @@ Ohne Computer geht es mit einer Installer-App auf dem Handy, die adb über WLAN 
 
 Mantado einmal auf der Uhr öffnen. Sie fragt nach der Berechtigung für Benachrichtigungen. Die Kachel fügt man über langes Drücken auf das Zifferblatt oder in der Kachelauswahl hinzu.
 
-## Komplikationen und Seitentaste
+## Kachel, Komplikationen und Seitentaste
+
+Die Kachel „Heute“ zeigt die nächsten beiden offenen Aufgaben mit der Farbe ihres Projekts, Überfälliges in Rot, darunter, wie viele noch folgen. Ein Ring am Rand füllt sich mit dem, was heute erledigt ist. Ist alles geschafft, ruht dort der Manta. Das runde Mikrofon unten startet sofort das Diktat, ein Tipp auf eine Aufgabe öffnet Mantado.
 
 Zifferblätter mit freien Feldern (Komplikationen) können zwei Dinge von Mantado zeigen. Zum Einrichten lange auf das Zifferblatt drücken, „Bearbeiten“ wählen und ein Feld antippen:
 
 - **„Mantado: offen heute“** zeigt, wie viele Aufgaben heute noch offen sind, als Zahl oder als Ring, der sich mit dem Erledigten füllt. Ist alles geschafft, steht dort ein Haken. Antippen öffnet Mantado.
 - **„Mantado: Diktat“** ist ein Mikrofon. Antippen startet sofort das Diktat für eine neue Aufgabe.
 
-Für die Seitentaste gibt es in der App-Liste der Uhr einen eigenen Eintrag **„Mantado Diktat“**, der direkt das Diktat öffnet. Den legt man in den Einstellungen der Uhr auf eine Taste; der Menüpunkt heißt je nach Hersteller etwa „Tasten anpassen“ oder „Tasten und Gesten“. Soll die Taste die App öffnen, dort einfach „Mantado“ wählen.
+Auf eine Seitentaste lässt sich Mantado wie jede App legen; der Menüpunkt in den Einstellungen der Uhr heißt je nach Hersteller etwa „Tasten anpassen“ oder „Tasten und Gesten“. Das Mikrofon steht in der App ganz oben.
 
 ## Updates
 

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Names the system shows outside the app (app list, complication picker); the texts inside come from tr(). -->
+<!-- Names the system shows outside the app (complication picker); the texts inside come from tr(). -->
 <resources>
-    <string name="dictate_label">Mantado Diktat</string>
     <string name="complication_open">Mantado: offen heute</string>
     <string name="complication_dictate">Mantado: Diktat</string>
 </resources>

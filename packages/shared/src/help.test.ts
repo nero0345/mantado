@@ -45,7 +45,7 @@ describe('help (D-139)', () => {
     const help = helpFor('android', 'de');
     const ids = (q: string) => searchHelp(help, q).flatMap((s) => s.items.map((i) => i.id));
     expect(ids('schlummern')).toContain('postpone');
-    expect(ids('UHR seitentaste')).toEqual(['watch']);
+    expect(ids('UHR komplikationen')).toEqual(['watch']);
     expect(ids('ubersicht gibt es nicht')).toEqual([]);
     expect(ids('  ')).toHaveLength(help.flatMap((s) => s.items).length);
   });

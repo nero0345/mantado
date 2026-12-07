@@ -62,7 +62,7 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [ ] Kachel auf der Uhr zeigt die nächsten Aufgaben.
 - [ ] Komplikation „Mantado: offen heute“ auf einem Zifferblatt: Zahl bzw. Ring stimmt und ändert sich nach dem Abhaken auf Uhr oder Handy (D-136).
 - [ ] Komplikation „Mantado: Diktat“ startet das Diktat.
-- [ ] „Mantado Diktat“ auf die Seitentaste gelegt: Ein Druck öffnet sofort das Diktat. Wo die Einstellung auf der OnePlus Watch 3 heißt, in `docs/de/uhr.md` nachtragen.
+- [ ] Kachel (D-145): Ring füllt sich beim Abhaken, Mikrofon startet das Diktat, bei allem erledigt erscheint der Manta.
 - [ ] Erinnerung erscheint auch auf der Uhr.
 
 ## Linux-App

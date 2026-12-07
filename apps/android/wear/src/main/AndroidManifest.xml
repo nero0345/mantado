@@ -33,22 +33,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Own entry in the app list for a side button: straight into dictation (D-136). -->
-        <activity
-            android:name=".DictateActivity"
-            android:exported="true"
-            android:label="@string/dictate_label"
-            android:icon="@drawable/ic_dictate_launcher"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.NoDisplay">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
         <service
             android:name=".WatchListenerService"
             android:exported="true">
