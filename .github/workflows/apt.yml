@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # apt-ftparchive is not preinstalled on the runner image.
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends apt-utils
       - name: Signing key
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
