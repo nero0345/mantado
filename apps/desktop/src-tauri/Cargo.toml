@@ -20,7 +20,8 @@ tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 notify-rust = "4"
-zbus = "5"
+# Async on the Tokio runtime Tauri already runs; zbus 6 has no blocking API any more.
+zbus = { version = "6", default-features = false, features = ["tokio"] }
 
 [profile.release]
 codegen-units = 1

@@ -142,7 +142,7 @@ pub fn notify(app: AppHandle, state: State<'_, Notifications>, notification: Not
 }
 
 #[tauri::command]
-pub fn close_notifications(state: State<'_, Notifications>, tags: Vec<String>) -> Result<(), String> {
+pub async fn close_notifications(state: State<'_, Notifications>, tags: Vec<String>) -> Result<(), String> {
     let ids: Vec<u32> = {
         let mut open = state.open.lock().unwrap();
         tags.iter().filter_map(|t| open.remove(t)).map(|s| s.id).collect()
@@ -150,16 +150,18 @@ pub fn close_notifications(state: State<'_, Notifications>, tags: Vec<String>) -
     if ids.is_empty() {
         return Ok(());
     }
-    let connection = zbus::blocking::Connection::session().map_err(|e| e.to_string())?;
+    let connection = zbus::Connection::session().await.map_err(|e| e.to_string())?;
     for id in ids {
         // Already gone (closed by the user) is fine.
-        let _ = connection.call_method(
-            Some("org.freedesktop.Notifications"),
-            "/org/freedesktop/Notifications",
-            Some("org.freedesktop.Notifications"),
-            "CloseNotification",
-            &(id,),
-        );
+        let _ = connection
+            .call_method(
+                Some("org.freedesktop.Notifications"),
+                "/org/freedesktop/Notifications",
+                Some("org.freedesktop.Notifications"),
+                "CloseNotification",
+                &(id,),
+            )
+            .await;
     }
     Ok(())
 }
