@@ -26,6 +26,8 @@ fun releaseCode(version: String, offset: Int): Int {
 android {
     namespace = "org.familytasks.app"
     compileSdk = 37
+    // Compose from BOM 2026.12 needs the API 37.1 stubs.
+    compileSdkMinor = 1
 
     defaultConfig {
         // Renamed from org.familytasks.app (D-132): a new app on the devices, the old one has to go.

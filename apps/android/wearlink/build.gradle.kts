@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "org.familytasks.wearlink"
     compileSdk = 37
+    // Compose from BOM 2026.12 needs the API 37.1 stubs.
+    compileSdkMinor = 1
 
     defaultConfig {
         minSdk = 29

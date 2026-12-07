@@ -26,6 +26,8 @@ fun releaseCode(version: String, offset: Int): Int {
 android {
     namespace = "org.familytasks.wear"
     compileSdk = 37
+    // Compose from BOM 2026.12 needs the API 37.1 stubs.
+    compileSdkMinor = 1
 
     defaultConfig {
         // Must match the phone app, otherwise the Data Layer does not connect them.
