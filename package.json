@@ -1,0 +1,29 @@
+{
+  "name": "family-tasks",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Mantado – self-hosted family task app",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:server": "npm run dev -w @family-tasks/server",
+    "dev:web": "npm run dev -w @family-tasks/web",
+    "build": "npm run build -w @family-tasks/web",
+    "start": "npm run start -w @family-tasks/server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/shared && tsc -p apps/server && tsc -p apps/web && tsc -p apps/web/tsconfig.sw.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

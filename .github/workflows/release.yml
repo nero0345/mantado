@@ -1,0 +1,109 @@
+# Builds a GitHub release from a version tag (D-133):
+#
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# Phone and watch APK (signed through android.yml, so the signing secrets must be set), the Linux
+# .deb and SHA256SUMS end up in a draft release. Its text is the section of CHANGELOG.md with the
+# same version, or GitHub's generated notes if there is none. Check it on GitHub and publish it there. The server image for the tag is built by image.yml (tags 1.0.0 and 1.0).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  # The tag is the version of all apps (D-134): v1.2.3 -> 1.2.3.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "$V" | grep -Eq '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$' || { echo "::error::The tag must look like v1.2.3"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android.yml
+    secrets: inherit
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Build dependencies of Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev build-essential file
+      - run: npm ci --no-audit --no-fund
+      - name: Version from the tag
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node -e 'const fs = require("fs");
+            for (const f of ["apps/desktop/package.json", "apps/desktop/src-tauri/tauri.conf.json"]) {
+              const j = JSON.parse(fs.readFileSync(f, "utf8")); j.version = process.env.VERSION;
+              fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+            }'
+      - run: npm run build -w @family-tasks/desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mantado-linux
+          path: apps/desktop/src-tauri/target/release/bundle/deb/*.deb
+          if-no-files-found: error
+
+  release:
+    needs: [version, android, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            .github/scripts/changelog-section.sh
+          sparse-checkout-cone-mode: false
+          path: src
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Name the files
+        run: |
+          set -eu
+          mkdir out
+          # android.yml uploads nothing without the signing key; a release without apps is no release.
+          [ -f artifacts/mantado-android/output-metadata.json ] || { echo "::error::No signed APKs, are the ANDROID_* secrets set?"; exit 1; }
+          name() { sed -n 's/.*"versionName": *"\([^"]*\)".*/\1/p' "$1" | head -n 1; }
+          PHONE="mantado-android-$(name artifacts/mantado-android/output-metadata.json).apk"
+          WEAR="mantado-wear-$(name artifacts/mantado-wear/output-metadata.json).apk"
+          cp artifacts/mantado-android/app-release.apk "out/$PHONE"
+          cp artifacts/mantado-wear/wear-release.apk "out/$WEAR"
+          # deploy/publish-apk.sh reads the APK name from this file.
+          sed "s/\"outputFile\": *\"[^\"]*\"/\"outputFile\": \"$PHONE\"/" artifacts/mantado-android/output-metadata.json > out/output-metadata.json
+          cp artifacts/mantado-linux/*.deb out/
+          (cd out && sha256sum * > SHA256SUMS)
+          ls -l out
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: src/.github/scripts/changelog-section.sh "$VERSION" src/CHANGELOG.md > notes.md || true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s notes.md ]; then NOTES=(--notes-file notes.md); else NOTES=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" out/* "${NOTES[@]}" \
+            --repo "$GITHUB_REPOSITORY" --draft --title "Mantado ${GITHUB_REF_NAME#v}"

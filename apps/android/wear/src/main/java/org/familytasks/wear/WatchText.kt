@@ -1,0 +1,66 @@
+package org.familytasks.wear
+
+// Short texts for the small screen. Pure functions, tested in WatchTextTest.
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import org.familytasks.wearlink.I18n
+import org.familytasks.wearlink.Lang
+import org.familytasks.wearlink.N_
+import org.familytasks.wearlink.WEAR_PROTOCOL
+import org.familytasks.wearlink.WatchTask
+import org.familytasks.wearlink.tr
+
+private val WEEKDAYS = listOf(N_("Mo"), N_("Di"), N_("Mi"), N_("Do"), N_("Fr"), N_("Sa"), N_("So"))
+private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN)
+
+fun isOverdue(task: WatchTask, today: String) = task.dueDate < today
+
+/** Second line of a task: overdue date or time, topic, subtasks, attachments. */
+fun watchMeta(task: WatchTask, today: String): String? {
+    val parts = buildList {
+        if (isOverdue(task, today)) add(tr("Überfällig, {date}", "date" to shortDay(task.dueDate)))
+        task.dueTime?.let(::add)
+        task.topic?.let(::add)
+        if (task.subtasksTotal > 0) add("${task.subtasksDone}/${task.subtasksTotal}")
+        if (task.attachments == 1) add(tr("1 Anhang")) else if (task.attachments > 1) add(tr("{n} Anhänge", "n" to task.attachments))
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+/** "Mi 18.11." or "Wed 18/11" (fixed names: the CLDR short forms differ between Android versions). */
+fun shortDay(date: String): String {
+    val d = runCatching { LocalDate.parse(date) }.getOrNull() ?: return date // broken synced date (D-129)
+    val day = if (I18n.lang == Lang.DE) "${d.dayOfMonth}.${d.monthValue}." else "${d.dayOfMonth}/${d.monthValue}"
+    return "${tr(WEEKDAYS[d.dayOfWeek.value - 1])} $day"
+}
+
+/** Hint below the list, or null when everything is current. */
+fun statusLine(state: WatchState, zone: ZoneId = ZoneId.systemDefault()): String? {
+    val s = state.snapshot
+    val waiting = state.pendingCaptures
+    val offline = state.phoneReachable == false
+    return when {
+        s == null && offline -> tr("Handy nicht erreichbar. Mantado braucht die Handy-App in der Nähe.")
+        s == null -> tr("Verbinde mit dem Handy …")
+        s.protocol > WEAR_PROTOCOL -> tr("Bitte Mantado auf der Uhr aktualisieren.")
+        !s.loggedIn -> tr("Bitte zuerst auf dem Handy in Mantado anmelden.")
+        offline && waiting > 0 -> tr("Handy nicht erreichbar.") + " " + (if (waiting == 1) tr("1 neue Aufgabe wartet.") else tr("{n} neue Aufgaben warten.", "n" to waiting)) + since(state, zone)
+        offline -> tr("Handy nicht erreichbar.") + since(state, zone)
+        waiting > 0 -> if (waiting == 1) tr("1 neue Aufgabe wird übertragen …") else tr("{n} neue Aufgaben werden übertragen …", "n" to waiting)
+        else -> null
+    }
+}
+
+private fun since(state: WatchState, zone: ZoneId): String =
+    if (state.receivedAt > 0) " " + tr("Stand {time}", "time" to Instant.ofEpochMilli(state.receivedAt).atZone(zone).format(CLOCK)) else ""
+
+/** Below the title after a capture. */
+fun capturedStatus(sent: Boolean?): String = when (sent) {
+    null -> tr("Wird übertragen …")
+    true -> tr("In der Inbox")
+    false -> tr("Wartet aufs Handy")
+}

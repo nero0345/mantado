@@ -1,0 +1,86 @@
+import type { FastifyInstance } from 'fastify';
+import type { Platform } from '@family-tasks/shared';
+import type { AppContext } from '../context.ts';
+import { getDummyHash, sha256, verifyPassword } from '../auth/crypto.ts';
+import {
+  createDevice,
+  createUser,
+  deviceToWire,
+  findUserByUsername,
+  revokeDevice,
+  rotateDeviceToken,
+} from '../auth/service.ts';
+import { transaction } from '../db/database.ts';
+import { userToMe } from '../domain/records.ts';
+import { HttpError, notFound, unauthorized } from '../errors.ts';
+import { ref } from '../spec.ts';
+
+interface LoginBody {
+  username: string;
+  password: string;
+  device_name: string;
+  platform: Platform;
+}
+
+interface AcceptInviteBody extends LoginBody {
+  code: string;
+  display_name: string;
+}
+
+export async function authRoutes(app: FastifyInstance, ctx: AppContext) {
+  const { db, now } = ctx;
+  const rateLimit = { max: ctx.config.loginRateLimitPerMinute, timeWindow: '1 minute' };
+
+  app.post<{ Body: LoginBody }>(
+    '/auth/login',
+    { schema: { body: ref('LoginRequest') }, config: { public: true, rateLimit } },
+    async (request) => {
+      const { username, password, device_name, platform } = request.body;
+      const user = findUserByUsername(db, username);
+      // Always run a password check so the response time does not reveal whether the user exists.
+      const ok = await verifyPassword(password, user?.password_hash ?? (await getDummyHash()));
+      if (!user || !ok || user.disabled_at) throw unauthorized('wrong username or password');
+      const { device, token } = createDevice(db, user.id, device_name, platform, now);
+      request.log.info({ userId: user.id, deviceId: device.id }, 'login');
+      return { token, user: userToMe(user, ctx.config.timezone), device: deviceToWire(device, device.id) };
+    },
+  );
+
+  app.post<{ Body: AcceptInviteBody }>(
+    '/auth/invite/accept',
+    { schema: { body: ref('AcceptInviteRequest') }, config: { public: true, rateLimit } },
+    async (request, reply) => {
+      const body = request.body;
+      const invite = db
+        .prepare('SELECT * FROM invites WHERE code_hash = ? AND used_at IS NULL AND expires_at > ?')
+        .get(sha256(body.code.trim()), new Date(now()).toISOString()) as { id: string; role: 'admin' | 'user' } | undefined;
+      if (!invite) throw notFound('invite code invalid or expired');
+      const user = await createUser(
+        db,
+        { username: body.username, display_name: body.display_name, password: body.password, role: invite.role },
+        now,
+      );
+      const result = transaction(db, () => {
+        const used = db
+          .prepare('UPDATE invites SET used_at = ?, used_by = ? WHERE id = ? AND used_at IS NULL')
+          .run(new Date(now()).toISOString(), user.id, invite.id);
+        if (Number(used.changes) !== 1) {
+          // Lost a race with another redemption of the same code.
+          db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+          throw new HttpError(409, 'conflict', 'invite already used');
+        }
+        return createDevice(db, user.id, body.device_name, body.platform, now);
+      });
+      return reply.status(201).send({ token: result.token, user: userToMe(user, ctx.config.timezone), device: deviceToWire(result.device, result.device.id) });
+    },
+  );
+
+  app.post('/auth/refresh', async (request) => {
+    return { token: rotateDeviceToken(db, request.auth!.device.id) };
+  });
+
+  app.post('/auth/logout', async (request, reply) => {
+    revokeDevice(db, request.auth!.device.id, now);
+    return reply.status(204).send();
+  });
+}

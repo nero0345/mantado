@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files the app hands to other apps: downloaded attachments (to open them) and camera photos. -->
+<paths>
+    <cache-path name="attachments" path="attachments/" />
+    <cache-path name="camera" path="camera/" />
+</paths>

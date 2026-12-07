@@ -1,0 +1,17 @@
+node_modules/
+dist/
+# server database (DATA_DIR defaults)
+/data/
+/apps/server/data/
+*.db
+*.db-shm
+*.db-wal
+.env
+coverage/
+dev-dist/
+
+# local tool config (machine paths, local test values)
+.claude/
+
+# Own notes for this installation (domain, accounts), not part of the project
+/privat/

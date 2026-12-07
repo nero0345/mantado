@@ -1,0 +1,209 @@
+package org.familytasks.app.data
+
+// REST client for /api/v1 (packages/api-spec/openapi.yaml).
+
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.familytasks.app.core.Attachment
+import org.familytasks.app.core.AttachmentUsage
+import org.familytasks.app.core.Device
+import org.familytasks.app.core.Invite
+import org.familytasks.app.core.OpenInvite
+import org.familytasks.app.core.LoginResponse
+import org.familytasks.app.core.Me
+import org.familytasks.app.core.PushMessages
+import org.familytasks.app.core.SyncRequest
+import org.familytasks.app.core.SyncResponse
+import org.familytasks.app.core.SyncUser
+import org.familytasks.app.core.WireJson
+import org.familytasks.wearlink.tr
+
+/** The server answered with an error. */
+class ApiException(val status: Int, val code: String, message: String) : Exception(message)
+
+/** No connection (or the server is not reachable). */
+class NetworkException(cause: Throwable) : Exception(cause.message, cause)
+
+private val JSON_TYPE = "application/json".toMediaType()
+
+class Api(private val baseUrl: () -> String?, private val token: () -> String?, client: OkHttpClient? = null) {
+    val http: OkHttpClient = client ?: OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build()
+
+    /** Normalised base URL: https://host[:port] without trailing slash. */
+    fun url(path: String): String {
+        val base = baseUrl()?.trimEnd('/') ?: throw ApiException(0, "no_server", tr("Kein Server eingestellt"))
+        return "$base/api/v1$path"
+    }
+
+    suspend fun request(method: String, path: String, body: String? = null, auth: Boolean = true): String = withContext(Dispatchers.IO) {
+        val requestBody = body?.toRequestBody(JSON_TYPE) ?: if (method == "GET" || method == "DELETE") null else "".toRequestBody(null)
+        execute(method, path, requestBody, auth).use { it.body.string() }
+    }
+
+    /** Sends the request; returns the open response on 2xx, otherwise throws ApiException. */
+    private fun execute(method: String, path: String, body: RequestBody?, auth: Boolean = true): Response {
+        val builder = Request.Builder().url(url(path)).header("Accept", "application/json")
+        if (auth) token()?.let { builder.header("Authorization", "Bearer $it") }
+        builder.method(method, body)
+        val res: Response = try {
+            http.newCall(builder.build()).execute()
+        } catch (e: IOException) {
+            throw NetworkException(e)
+        }
+        if (res.isSuccessful) return res
+        res.use {
+            val text = runCatching { it.body.string() }.getOrDefault("")
+            val error = runCatching { Json.parseToJsonElement(text).jsonObject["error"]?.jsonObject }.getOrNull()
+            throw ApiException(
+                it.code,
+                error?.get("code")?.jsonPrimitive?.content ?: "http_${it.code}",
+                error?.get("message")?.jsonPrimitive?.content ?: "HTTP ${it.code}",
+            )
+        }
+    }
+
+    // ---------------------------------------------------------------- attachments
+
+    /** Multipart upload; the client-chosen id makes retries idempotent. */
+    suspend fun uploadAttachment(taskId: String, id: String, file: File, fileName: String, mimeType: String): Attachment =
+        withContext(Dispatchers.IO) {
+            val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("id", id)
+                .addFormDataPart("file", fileName, file.asRequestBody(mimeType.toMediaTypeOrNull()))
+                .build()
+            val text = execute("POST", "/tasks/$taskId/attachments", body).use { it.body.string() }
+            WireJson.decodeFromString(text)
+        }
+
+    suspend fun deleteAttachment(id: String) {
+        request("DELETE", "/attachments/$id")
+    }
+
+    /** Streams a file (download or preview) into [target], via a temp file so a broken transfer leaves nothing behind. */
+    suspend fun downloadTo(path: String, target: File) = withContext(Dispatchers.IO) {
+        target.parentFile?.mkdirs()
+        val tmp = File(target.parentFile, "${target.name}.part")
+        try {
+            execute("GET", path, null).use { res ->
+                tmp.outputStream().use { out -> res.body.byteStream().copyTo(out) }
+            }
+        } catch (e: IOException) {
+            tmp.delete()
+            throw NetworkException(e)
+        }
+        if (!tmp.renameTo(target)) {
+            tmp.delete()
+            throw NetworkException(IOException("cannot store ${target.name}"))
+        }
+    }
+
+    suspend fun login(username: String, password: String, deviceName: String): LoginResponse {
+        val body = buildJsonObject {
+            put("username", username)
+            put("password", password)
+            put("device_name", deviceName)
+            put("platform", "android")
+        }
+        return WireJson.decodeFromString(request("POST", "/auth/login", body.toString(), auth = false))
+    }
+
+    /** Creates the account of an invited person and logs this device in (no token needed). */
+    suspend fun acceptInvite(code: String, username: String, displayName: String, password: String, deviceName: String): LoginResponse {
+        val body = buildJsonObject {
+            put("code", code)
+            put("username", username)
+            put("display_name", displayName)
+            put("password", password)
+            put("device_name", deviceName)
+            put("platform", "android")
+        }
+        return WireJson.decodeFromString(request("POST", "/auth/invite/accept", body.toString(), auth = false))
+    }
+
+    suspend fun logout() {
+        request("POST", "/auth/logout")
+    }
+
+    suspend fun me(): Me = WireJson.decodeFromString(request("GET", "/me"))
+
+    suspend fun updateMe(patch: JsonObject): Me = WireJson.decodeFromString(request("PATCH", "/me", patch.toString()))
+
+    suspend fun devices(): List<Device> = WireJson.decodeFromString(request("GET", "/devices"))
+
+    suspend fun updateDevice(id: String, patch: JsonObject): Device =
+        WireJson.decodeFromString(request("PATCH", "/devices/$id", patch.toString()))
+
+    /** No push service: this device fetches its messages (D-059). */
+    suspend fun registerPoll(id: String): Device =
+        WireJson.decodeFromString(request("PUT", "/devices/$id/push", """{"kind":"poll"}"""))
+
+    suspend fun testPush(id: String) {
+        request("POST", "/devices/$id/push/test")
+    }
+
+    suspend fun attachmentUsage(): AttachmentUsage = WireJson.decodeFromString(request("GET", "/attachments/usage"))
+
+    suspend fun messages(after: Long): PushMessages = WireJson.decodeFromString(request("GET", "/push/messages?after=$after"))
+
+    suspend fun changePassword(current: String, new: String) {
+        val body = buildJsonObject {
+            put("current_password", current)
+            put("new_password", new)
+            put("revoke_other_devices", true)
+        }
+        request("POST", "/me/password", body.toString())
+    }
+
+    suspend fun revokeDevice(id: String) {
+        request("POST", "/devices/$id/revoke")
+    }
+
+    // ---------------------------------------------------------------- admin
+
+    suspend fun users(): List<SyncUser> = WireJson.decodeFromString(request("GET", "/users"))
+
+    suspend fun createUser(username: String, displayName: String, password: String): SyncUser {
+        val body = buildJsonObject {
+            put("username", username)
+            put("display_name", displayName)
+            put("password", password)
+        }
+        return WireJson.decodeFromString(request("POST", "/users", body.toString()))
+    }
+
+    suspend fun updateUser(id: String, patch: JsonObject): SyncUser =
+        WireJson.decodeFromString(request("PATCH", "/users/$id", patch.toString()))
+
+    suspend fun createInvite(): Invite = WireJson.decodeFromString(request("POST", "/invites", "{}"))
+
+    /** Invitations still open (admin only), oldest first. */
+    suspend fun invites(): List<OpenInvite> = WireJson.decodeFromString(request("GET", "/invites"))
+
+    suspend fun deleteInvite(id: String) {
+        request("DELETE", "/invites/$id")
+    }
+
+    suspend fun sync(body: SyncRequest): SyncResponse =
+        WireJson.decodeFromString(request("POST", "/sync", WireJson.encodeToString(SyncRequest.serializer(), body)))
+}

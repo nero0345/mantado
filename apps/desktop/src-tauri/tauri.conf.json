@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mantado",
+  "mainBinaryName": "mantado",
+  "version": "0.9.0",
+  "identifier": "org.familytasks.mantado",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": { "script": "npm run build -w @family-tasks/web", "cwd": "../.." },
+    "beforeDevCommand": { "script": "npm run dev -w @family-tasks/web", "cwd": "../..", "wait": false }
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Mantado",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https: http:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "category": "Productivity",
+    "licenseFile": "../../../LICENSE",
+    "shortDescription": "Aufgaben für die Familie",
+    "longDescription": "Mantado für Linux: Aufgaben, Kalender und Erinnerungen der Familie, auch offline. Braucht einen eigenen Mantado-Server.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"]
+  }
+}

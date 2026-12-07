@@ -1,0 +1,447 @@
+<!doctype html>
+<!--
+  The promo clip (D-138) as one scene: window.render(t) draws the moment t seconds into the clip,
+  always the same picture for the same t, so make-clip.mjs can photograph it frame by frame.
+  Served by make-clip.mjs from the repository root; ?lang=en for the English version.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mantado</title>
+<style>
+  @font-face {
+    font-family: Nunito;
+    src: url(/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2) format('woff2');
+    font-weight: 200 1000;
+  }
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; background: #2d5679; }
+  body { font-family: Nunito, sans-serif; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#3a6a93, #284d6e); }
+  svg.layer { position: absolute; inset: 0; width: 540px; height: 960px; overflow: visible; }
+  .note {
+    position: absolute; left: 0; top: 0; width: 150px; height: 140px; box-sizing: border-box; padding: 22px 14px 0;
+    font-weight: 800; font-size: 25px; line-height: 1.08; color: #2a2a2a; border-radius: 3px;
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.28); will-change: transform;
+  }
+  .note::before {
+    content: ''; position: absolute; top: -10px; left: 50%; width: 58px; height: 22px; margin-left: -29px;
+    background: rgba(255, 255, 255, 0.5); transform: rotate(-4deg);
+  }
+  .note.big { font-size: 33px; color: #8a1238; }
+  .card {
+    position: absolute; left: 0; top: 0; width: 430px; height: 64px; box-sizing: border-box; padding: 0 16px;
+    display: flex; align-items: center; gap: 14px; border-radius: 18px; background: #fff; color: #1d2b36;
+    font-weight: 700; font-size: 21px; box-shadow: 0 8px 18px rgba(10, 30, 50, 0.25); will-change: transform;
+  }
+  .check { position: relative; flex: none; width: 30px; height: 30px; }
+  .check svg { position: absolute; inset: 0; width: 30px; height: 30px; overflow: visible; }
+  .title { position: relative; flex: 1; white-space: nowrap; }
+  .strike { position: absolute; left: -4px; top: 53%; height: 3px; border-radius: 2px; background: #7b8a96; }
+  .who {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-size: 17px; font-weight: 800;
+  }
+  #list { position: absolute; left: 0; top: 0; width: 540px; height: 960px; transform-origin: 0 0; }
+  #pill {
+    position: absolute; left: 270px; top: 196px; transform-origin: 50% 50%; padding: 6px 18px; border-radius: 20px;
+    background: #a9cde3; color: #1f3d58; font-weight: 800; font-size: 19px; white-space: nowrap;
+  }
+  .caption {
+    position: absolute; left: 0; right: 0; top: 88px; padding: 0 28px; text-align: center; color: #fff;
+    font-weight: 800; font-size: 34px; line-height: 1.15; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  }
+  #word { position: absolute; left: 0; right: 0; top: 440px; text-align: center; color: #fff; font-weight: 900; font-size: 78px; letter-spacing: -1px; }
+  #tag { position: absolute; left: 0; right: 0; top: 548px; text-align: center; color: #c6deec; font-weight: 700; font-size: 24px; line-height: 1.35; }
+  .z { position: absolute; left: 0; top: 0; color: #c6deec; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg class="layer" id="back"></svg>
+  <svg class="layer" id="devices"></svg>
+  <div id="notes"></div>
+  <div id="list"><div id="pill"></div></div>
+  <div id="word">Mantado</div>
+  <div id="tag"></div>
+  <svg class="layer" id="front"></svg>
+  <div id="zs"></div>
+  <div class="caption" id="caption"></div>
+</div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const EN = params.get('lang') === 'en';
+const L = (de, en) => (EN ? en : de);
+document.documentElement.lang = EN ? 'en' : 'de';
+const MANTA = await (await fetch('/packages/shared/manta/manta.json')).json();
+const VARIANT = MANTA.variants.find((v) => v.id === (params.get('manta') ?? 'nacht'));
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
+const back = (x) => { const c1 = 1.70158, c3 = c1 + 1; x = clamp(x); return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+const bez = (p0, p1, p2, p3, u) => {
+  const v = 1 - u;
+  return [0, 1].map((i) => v * v * v * p0[i] + 3 * v * v * u * p1[i] + 3 * v * u * u * p2[i] + u * u * u * p3[i]);
+};
+// A fixed sequence of "random" numbers, so every run gives the same clip.
+const rand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- the manta, as in packages/shared/src/manta.ts and the web app ----------
+const r2 = (n) => Math.round(n * 100) / 100;
+const warpY = (y, s) => (Math.abs(y) <= MANTA.wingFrom ? y : Math.sign(y) * (MANTA.wingFrom + (Math.abs(y) - MANTA.wingFrom) * s));
+const warpPath = (d, s) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${r2(warpY(Number(y), s))}`);
+function outlinePath(s) {
+  const segs = MANTA.outline.map((sg) => sg.map(([x, y]) => [x, r2(warpY(y, s))]));
+  const ends = [MANTA.start, ...segs.map((x) => x[2])];
+  const pt = ([x, y]) => `${x} ${y}`;
+  const mir = ([x, y]) => `${x} ${r2(-y)}`;
+  let d = `M${pt(ends[0])}`;
+  for (const sg of segs) d += `C${sg.map(pt).join(' ')}`;
+  for (let i = segs.length - 1; i >= 0; i--) d += `C${[segs[i][1], segs[i][0], ends[i]].map(mir).join(' ')}`;
+  return `${d}Z`;
+}
+function tailPath(phase) {
+  const [x, y] = MANTA.tail.from;
+  const a = r2(Math.sin(phase) * MANTA.tail.sway);
+  return `M${x} ${y}C${x - 14} ${a} ${x - 30} ${-a} ${x - MANTA.tail.length} ${r2(a * 1.3)}`;
+}
+const FLAP = 3.4;
+const spreadAt = (t, period = FLAP, depth = 0.3) => 1 - depth * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / period));
+const phaseAt = (t, period = FLAP) => (2 * Math.PI * t) / period - 1.2;
+let clipId = 0;
+function mantaSvg(t, x, y, width, angleDeg, opts = {}) {
+  const period = opts.period ?? FLAP;
+  const s = opts.spread ?? spreadAt(t, period, opts.depth ?? 0.3);
+  const outline = outlinePath(s);
+  const color = (c) => (!c ? 'none' : c === 'ink' ? '#c6deec' : c);
+  const layer = (l) => {
+    const op = l.opacity != null ? ` opacity="${l.opacity}"` : '';
+    if (l.t === 'tail') return `<path d="${tailPath(phaseAt(t, period))}" fill="none" stroke="${color(l.stroke)}" stroke-width="${l.w}" stroke-linecap="round"${op}/>`;
+    if (l.t === 'body') return `<path d="${outline}" fill="${color(l.fill)}" stroke="${l.stroke ? color(l.stroke) : 'none'}" stroke-width="${l.w ?? 0}" stroke-linejoin="round"${op}/>`;
+    if (l.t === 'clip') {
+      const id = `mc${clipId++}`;
+      return `<clipPath id="${id}"><path d="${outline}"/></clipPath><g clip-path="url(#${id})">${(l.layers ?? []).map(layer).join('')}</g>`;
+    }
+    let shape;
+    if (l.t === 'path') shape = `<path d="${warpPath(l.d, s)}" fill="${color(l.fill)}" stroke="${l.stroke ? color(l.stroke) : 'none'}" stroke-width="${l.w ?? 0}"${l.cap === 'round' ? ' stroke-linecap="round"' : ''}${op}/>`;
+    else if (l.t === 'circle') shape = `<circle cx="${l.c[0]}" cy="${warpY(l.c[1], s)}" r="${l.r}" fill="${color(l.fill)}"${op}/>`;
+    else {
+      const f = color(l.fill);
+      shape = `<polygon points="${l.p.map(([px, py]) => `${px},${warpY(py, s)}`).join(' ')}" fill="${f}" stroke="${f}" stroke-width="0.5" stroke-linejoin="round"${op}/>`;
+    }
+    return shape + (l.mirror ? `<g transform="scale(1,-1)">${shape}</g>` : '');
+  };
+  const vb = MANTA.viewBox;
+  const scale = width / vb[2];
+  const cx = vb[0] + vb[2] / 2;
+  const cy = vb[1] + vb[3] / 2;
+  return `<g transform="translate(${x} ${y}) rotate(${angleDeg}) scale(${scale}) translate(${-cx} ${-cy})" opacity="${opts.alpha ?? 1}">`
+    + VARIANT.layers.map(layer).join('')
+    + `<path d="${outline}" fill="none" stroke="#a9cde3" stroke-opacity="0.55" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+}
+const deg = (rad) => (rad * 180) / Math.PI;
+
+// ---------- the content ----------
+const NOTES = [
+  { text: L('Müll raus!!', 'Trash out!!'), color: '#ffe07a', x: 38, y: 250, r: -8, at: 0.25, card: 0 },
+  { text: L('Oma anrufen', 'Call grandma'), color: '#ffb3c7', x: 318, y: 228, r: 6, at: 0.5, card: 1 },
+  { text: L('Milch?', 'Milk?'), color: '#b8e6a0', x: 186, y: 392, r: -3, at: 0.75, card: 2 },
+  { text: L('Zahnarzt Do 15 Uhr', 'Dentist Thu 3 pm'), color: '#bfe0ff', x: 352, y: 452, r: 9, at: 1.0, card: 3 },
+  { text: L('Fahrrad flicken', 'Fix the bike'), color: '#ffc48a', x: 34, y: 520, r: 5, at: 1.25, card: 4 },
+  { text: L('Wer holt Mia???', 'Who picks up Mia???'), color: '#ffe07a', x: 204, y: 640, r: -6, at: 1.5, card: 5 },
+  { text: L('MILCH!!!', 'MILK!!!'), color: '#ff9db5', x: 176, y: 360, r: 12, at: 2.1, card: 2, big: true },
+];
+const ANNA = '#e8a87c', BEN = '#5aa0d8', MIA = '#7cbf98';
+const CARDS = [
+  { text: L('Müll rausbringen', 'Take out the trash'), who: 'B', color: BEN },
+  { text: L('Oma anrufen', 'Call grandma'), who: 'A', color: ANNA },
+  { text: L('Milch kaufen', 'Buy milk'), who: 'M', color: MIA },
+  { text: L('Zahnarzt · Do 15:00', 'Dentist · Thu 3 pm'), who: 'M', color: MIA },
+  { text: L('Fahrrad flicken', 'Fix the bike'), who: 'B', color: BEN },
+  { text: L('Mia abholen · 16:30', 'Pick up Mia · 4:30 pm'), who: 'A', color: ANNA },
+];
+const CAPTIONS = [
+  [0.35, 2.85, L('Wer macht hier eigentlich was?', 'So… who’s doing what?')],
+  [4.15, 5.45, L('Mantado räumt auf.', 'Mantado tidies up.')],
+  [5.55, 8.35, L('Verteilen. Erinnern. Abhaken.', 'Share. Remind. Tick off.')],
+  [8.65, 10.25, L('Auf Handy, Uhr, im Web und unter Linux.', 'On phone, watch, web and Linux.')],
+];
+document.getElementById('tag').innerHTML = L('Aufgaben für die ganze Familie.<br>Selbst gehostet, ohne Werbung.', 'Tasks for the whole family.<br>Self-hosted, no ads.');
+
+// Times shared with make-clip.mjs, which puts the sounds on them.
+const SLOT = (k) => [55, 250 + k * 76];
+const GLIDE = { from: 2.95, to: 5.0, p: [[-170, 780], [160, 700], [300, 120], [740, 150]] };
+const noteCenter = (n) => [n.x + 75, n.y + 70];
+// A note turns into a card the moment the manta passes over it.
+const turnAt = (n) => GLIDE.from + 0.3 + (noteCenter(n)[0] / 540) * 0.95;
+const TICKS = [5.75, 6.2, 6.6, 6.95, 7.22, 7.45];
+const LOOP = { from: 7.45, to: 8.75 };
+const END = { from: 10.15, rest: 11.45 };
+window.TIMES = {
+  pops: NOTES.map((n) => ({ t: n.at, big: !!n.big })),
+  turns: NOTES.map(turnAt),
+  whoosh: [GLIDE.from + 0.1, LOOP.from + 0.1],
+  ticks: TICKS,
+  sync: [9.3, 9.45],
+  end: END.rest - 0.6,
+  duration: 13,
+};
+
+// ---------- DOM ----------
+const notesEl = document.getElementById('notes');
+const noteEls = NOTES.map((n) => {
+  const el = document.createElement('div');
+  el.className = 'note' + (n.big ? ' big' : '');
+  el.style.background = n.color;
+  el.textContent = n.text;
+  notesEl.append(el);
+  return el;
+});
+const CHECK = '<svg viewBox="0 0 30 30"><circle class="ring" cx="15" cy="15" r="13.5" fill="none" stroke="#35628a" stroke-width="3"/><circle class="fill" cx="15" cy="15" r="15" fill="#35628a"/><path class="mark" d="M8.5 15.5 13 20 21.5 10.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20"/></svg>';
+const listEl = document.getElementById('list');
+function makeCard(c) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<div class="check">${CHECK}</div><div class="title"><span>${c.text}</span><div class="strike"></div></div><div class="who" style="background:${c.color}">${c.who}</div>`;
+  listEl.append(el);
+  return el;
+}
+// One card per note: the two milk notes become the same card.
+const cardEls = NOTES.map((n) => makeCard(CARDS[n.card]));
+const pill = document.getElementById('pill');
+const zsEl = document.getElementById('zs');
+const zEls = [0, 1, 2].map(() => { const z = document.createElement('div'); z.className = 'z'; z.textContent = 'z'; zsEl.append(z); return z; });
+await document.fonts.load('800 20px Nunito');
+await document.fonts.ready;
+const titleWidths = cardEls.map((el) => el.querySelector('.title span').getBoundingClientRect().width);
+
+const wave = (w, base, amp, len, shift) => {
+  let d = `M0 960 L0 ${base}`;
+  for (let x = 0; x <= w + 8; x += 8) d += ` L${x} ${(base + amp * Math.sin(2 * Math.PI * (x / len + shift))).toFixed(1)}`;
+  return d + ` L${w} 960 Z`;
+};
+
+// ---------- one frame ----------
+window.render = function render(t) {
+  // Back: two slow waves.
+  document.getElementById('back').innerHTML =
+    `<path d="${wave(540, 820, 18, 600, t * 0.04)}" fill="#fff" opacity="0.045"/>` +
+    `<path d="${wave(540, 868, 14, 760, 0.5 - t * 0.03)}" fill="#fff" opacity="0.05" stroke="#a9cde3" stroke-opacity="0.4" stroke-width="1.2"/>`;
+
+  // Shake when the second milk note slaps on.
+  const slap = NOTES[6].at + 0.12;
+  const shake = t > slap && t < slap + 0.4 ? 7 * Math.sin((t - slap) * 70) * Math.exp(-(t - slap) * 10) : 0;
+  document.getElementById('stage').style.transform = `translate(${shake.toFixed(2)}px, ${(shake * 0.4).toFixed(2)}px)`;
+
+  // Scene D and E move the whole list into the phone and away.
+  const intoPhone = ease(seg(t, 8.55, 9.15));
+  const away = ease(seg(t, END.from, END.from + 0.5));
+  const phone = { x: 165, y: 575, w: 172, h: 330 };
+  const k = lerp(1, 0.335, intoPhone);
+  const listCenter = [270, 470];
+  const target = [phone.x, phone.y + 6];
+  const lx = lerp(0, target[0] - listCenter[0] * k, intoPhone);
+  const ly = lerp(0, target[1] - listCenter[1] * k, intoPhone) + away * 80;
+  listEl.style.transform = `translate(${lx}px, ${ly}px) scale(${k})`;
+  listEl.style.opacity = String(1 - away);
+
+  // Notes and cards.
+  NOTES.forEach((n, i) => {
+    const el = noteEls[i];
+    const card = cardEls[i];
+    const turn = turnAt(n);
+    const pop = n.big ? 1 + 0.9 * (1 - back(seg(t, n.at, n.at + 0.22))) : back(seg(t, n.at, n.at + 0.35));
+    const nervous = 2.5 * Math.sin(t * 7 + i * 1.7) * (1 - seg(t, 2.9, 3.2));
+    const flipOut = seg(t, turn, turn + 0.16);
+    const [cx, cy] = noteCenter(n);
+    if (t < n.at || flipOut >= 1) el.style.display = 'none';
+    else {
+      el.style.display = 'block';
+      el.style.opacity = n.big ? String(seg(t, n.at, n.at + 0.08)) : '1';
+      el.style.transform = `translate(${n.x}px, ${n.y}px) rotate(${n.r + nervous}deg) scale(${pop * (1 - flipOut)}, ${pop})`;
+    }
+    // The card unfolds where the note was, then flies to its place in the list.
+    const flipIn = seg(t, turn + 0.16, turn + 0.32);
+    const fly = ease(seg(t, turn + 0.3, turn + 0.75));
+    const [sx, sy] = SLOT(n.card);
+    const x = lerp(cx - 215, sx, fly);
+    const y = lerp(cy - 32, sy, fly) + Math.sin(Math.PI * fly) * -40;
+    const rot = lerp(n.r, 0, fly);
+    // The second milk card melts into the first.
+    const merge = n.big ? 1 - seg(t, turn + 0.68, turn + 0.8) : 1;
+    if (t < turn + 0.16 || merge <= 0) card.style.display = 'none';
+    else {
+      card.style.display = 'flex';
+      card.style.opacity = String(merge);
+      card.style.zIndex = n.big ? '2' : '1';
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${flipIn * (n.big ? lerp(1, 0.96, 1 - merge) : 1)}, 1)`;
+    }
+    // Ticked off.
+    const tickAt = TICKS[n.card];
+    const tick = seg(t, tickAt, tickAt + 0.22);
+    const squish = 1 + 0.05 * Math.sin(Math.PI * seg(t, tickAt, tickAt + 0.3));
+    if (tick > 0 && card.style.display !== 'none') card.style.transform += ` scale(${squish})`;
+    const svg = card.querySelector('.check svg');
+    svg.querySelector('.fill').setAttribute('r', String(15 * back(tick)));
+    svg.querySelector('.fill').setAttribute('opacity', tick > 0 ? '1' : '0');
+    svg.querySelector('.mark').setAttribute('stroke-dashoffset', String(20 * (1 - seg(t, tickAt + 0.08, tickAt + 0.3))));
+    card.querySelector('.strike').style.width = `${(titleWidths[i] + 8) * seg(t, tickAt + 0.05, tickAt + 0.3)}px`;
+    card.querySelector('.title').style.color = tick > 0 ? '#8796a3' : '#1d2b36';
+  });
+
+  // The count above the list.
+  const open = TICKS.filter((x) => t < x).length;
+  const lastChange = [GLIDE.to - 0.3, ...TICKS].filter((x) => t >= x).pop() ?? 0;
+  const bump = 1 + 0.18 * Math.sin(Math.PI * seg(t, lastChange, lastChange + 0.25));
+  const pillIn = back(seg(t, GLIDE.to - 0.3, GLIDE.to + 0.05));
+  pill.style.display = t < GLIDE.to - 0.3 ? 'none' : 'block';
+  pill.textContent = open > 0 ? L(`${open} offen`, `${open} open`) : L('Alles erledigt ✓', 'All done ✓');
+  pill.style.transform = `translate(-50%, 0) scale(${pillIn * bump})`;
+
+  // Front: manta, confetti, sync dots.
+  let front = '';
+  clipId = 0;
+  // Confetti from every tick.
+  const palette = ['#ffe07a', '#ffb3c7', '#b8e6a0', '#bfe0ff', '#ffc48a', '#a9cde3'];
+  TICKS.forEach((tickAt, c) => {
+    const age = t - tickAt;
+    if (age < 0 || age > 1.1 || intoPhone > 0) return;
+    const [sx, sy] = SLOT(c);
+    const ox = sx + 31, oy = sy + 32;
+    for (let p = 0; p < 16; p++) {
+      const a = -Math.PI / 2 + (rand(c * 31 + p) - 0.5) * 2.6;
+      const v = 260 + 260 * rand(c * 17 + p * 3);
+      const px = ox + Math.cos(a) * v * age;
+      const py = oy + Math.sin(a) * v * age + 620 * age * age;
+      const spin = (rand(p * 7 + c) - 0.5) * 900 * age;
+      front += `<rect x="-4" y="-6" width="8" height="12" rx="2" fill="${palette[(p + c) % palette.length]}" opacity="${(1 - seg(age, 0.6, 1.1)).toFixed(2)}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${spin.toFixed(0)})"/>`;
+    }
+  });
+
+  // The manta.
+  if (t >= GLIDE.from && t <= GLIDE.to) {
+    const u = ease(seg(t, GLIDE.from, GLIDE.to)) * 0.9 + seg(t, GLIDE.from, GLIDE.to) * 0.1;
+    const [x, y] = bez(...GLIDE.p, u);
+    const [x2, y2] = bez(...GLIDE.p, Math.min(1, u + 0.01));
+    front += mantaSvg(t, x, y, 250, deg(Math.atan2(y2 - y, x2 - x)));
+  }
+  if (t >= LOOP.from && t <= LOOP.to) {
+    // A loop for joy: drifting right to left, slow in the middle, once round in a circle.
+    const pos = (u) => {
+      const drift = u + (0.8 / (2 * Math.PI)) * Math.sin(2 * Math.PI * u);
+      const th = -2 * Math.PI * ease(u);
+      return [270 + 88 * Math.cos(th) + lerp(440, -560, drift), 150 + 88 * Math.sin(th)];
+    };
+    const u = seg(t, LOOP.from, LOOP.to);
+    const [x, y] = pos(u);
+    const [x2, y2] = pos(Math.min(1, u + 0.004));
+    front += mantaSvg(t, x, y, 150, deg(Math.atan2(y2 - y, x2 - x)), { period: 1.6 });
+  }
+  if (t >= END.from) {
+    // In from the left, landing above the name, then dozing off.
+    const u = ease(seg(t, END.from, END.rest));
+    const p = [[-170, 640], [60, 560], [180, 330], [270, 350]];
+    const [x, y] = bez(...p, u);
+    const [x2, y2] = bez(...p, Math.min(1, u + 0.01));
+    const resting = seg(t, END.rest - 0.25, END.rest + 0.4);
+    const heading = deg(Math.atan2(y2 - y, x2 - x));
+    const angle = lerp(heading, -4, resting);
+    const doze = seg(t, END.rest, END.rest + 1);
+    const bob = 4 * (1 - Math.cos((2 * Math.PI * Math.max(0, t - END.rest)) / 5.5)) * doze;
+    const period = lerp(FLAP, 5.5, doze);
+    front += mantaSvg(t, x, y + bob, 190, angle, { period, depth: lerp(0.3, 0.18, doze) });
+    // Three "z" rise when it has dozed off.
+    zEls.forEach((z, i) => {
+      const local = t - (END.rest + 0.5) - i * 0.6;
+      if (local < 0) { z.style.opacity = '0'; return; }
+      const c = (local % 1.8) / 1.8;
+      const a = c < 0.3 ? c / 0.3 : 1 - (c - 0.3) / 0.7;
+      z.style.opacity = String(0.9 * a);
+      z.style.fontSize = `${20 + 7 * i}px`;
+      z.style.transform = `translate(${x + 70 + 26 * c + i * 8}px, ${y + bob - 40 - 70 * c}px)`;
+    });
+  } else zEls.forEach((z) => { z.style.opacity = '0'; });
+  document.getElementById('front').innerHTML = front;
+
+  // Devices.
+  let dev = '';
+  const show = (a) => back(seg(t, a, a + 0.35));
+  const ph = show(8.55);
+  if (ph > 0) {
+    dev += `<g opacity="${clamp(ph)}" transform="translate(${phone.x} ${phone.y + away * 80}) scale(${ph})">`
+      + `<rect x="${-phone.w / 2}" y="${-phone.h / 2}" width="${phone.w}" height="${phone.h}" rx="26" fill="#ffffff" fill-opacity="0.08" stroke="#fff" stroke-width="3"/>`
+      + `<rect x="-22" y="${phone.h / 2 - 20}" width="44" height="5" rx="2.5" fill="#fff" opacity="0.7"/></g>`;
+  }
+  const rows = (x, y, w, h, n) => {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const ry = y + i * h;
+      s += `<circle cx="${x + h * 0.3}" cy="${ry}" r="${h * 0.22}" fill="#a9cde3"/>`
+        + `<path d="M${x + h * 0.2} ${ry} l${h * 0.08} ${h * 0.09} l${h * 0.15} ${-h * 0.17}" stroke="#284d6e" stroke-width="${h * 0.07}" fill="none" stroke-linecap="round"/>`
+        + `<rect x="${x + h * 0.7}" y="${ry - h * 0.09}" width="${(w - h) * (0.5 + 0.35 * rand(i + n))}" height="${h * 0.18}" rx="${h * 0.09}" fill="#c6deec" opacity="0.6"/>`;
+    }
+    return s;
+  };
+  const lap = show(8.95);
+  if (lap > 0) {
+    const w = 290, h = 180, x = 320, y = 300;
+    dev += `<g opacity="${clamp(lap)}" transform="translate(${x} ${y + away * 80}) scale(${lap})">`
+      + `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="12" fill="#ffffff" fill-opacity="0.08" stroke="#fff" stroke-width="3"/>`
+      + `<path d="M${-w / 2 - 26} ${h / 2 + 12} L${w / 2 + 26} ${h / 2 + 12} L${w / 2} ${h / 2} L${-w / 2} ${h / 2} Z" fill="#fff"/>`
+      + rows(-w / 2 + 24, -h / 2 + 34, w - 48, 38, 4) + '</g>';
+  }
+  const watch = show(9.1);
+  if (watch > 0) {
+    const r = 62, x = 430, y = 640;
+    dev += `<g opacity="${clamp(watch)}" transform="translate(${x} ${y + away * 80}) scale(${watch})">`
+      + `<rect x="${-r * 0.55}" y="${-r * 1.75}" width="${r * 1.1}" height="${r * 3.5}" rx="${r * 0.3}" fill="#fff" opacity="0.9"/>`
+      + `<circle r="${r * 1.08}" fill="#2f5b80"/><circle r="${r * 1.08}" fill="#fff" fill-opacity="0.08" stroke="#fff" stroke-width="3"/>`
+      + rows(-r * 0.62, -r * 0.3, r * 1.3, r * 0.6, 2) + '</g>';
+  }
+  // Dots travelling from the phone to the others.
+  const travel = seg(t, 9.2, 10.0);
+  if (travel > 0 && travel < 1) {
+    const start = [phone.x + 70, phone.y - 120];
+    const paths = [[start, [220, 380], [270, 400]], [start, [360, 480], [380, 600]]];
+    paths.forEach(([a, c, b]) => {
+      for (let d = 0; d < 3; d++) {
+        const s = clamp(travel * 1.4 - d * 0.18);
+        if (s <= 0 || s >= 1) continue;
+        const u = 1 - s;
+        const px = u * u * a[0] + 2 * u * s * c[0] + s * s * b[0];
+        const py = u * u * a[1] + 2 * u * s * c[1] + s * s * b[1];
+        dev += `<circle cx="${px}" cy="${py}" r="6" fill="#a9cde3" opacity="${Math.sin(Math.PI * s).toFixed(2)}"/>`;
+      }
+    });
+  }
+  document.getElementById('devices').innerHTML = dev;
+  document.getElementById('devices').style.opacity = String(1 - away);
+
+  // End card.
+  const word = back(seg(t, END.from + 0.45, END.from + 0.85));
+  const wordEl = document.getElementById('word');
+  wordEl.style.opacity = String(clamp(seg(t, END.from + 0.45, END.from + 0.6)));
+  wordEl.style.transform = `translateY(${(1 - word) * 30}px) scale(${0.85 + 0.15 * word})`;
+  const tag = document.getElementById('tag');
+  tag.style.opacity = String(seg(t, END.from + 0.8, END.from + 1.2));
+  tag.style.transform = `translateY(${(1 - ease(seg(t, END.from + 0.8, END.from + 1.2))) * 16}px)`;
+
+  // Captions.
+  const cap = CAPTIONS.find(([a, b]) => t >= a && t <= b);
+  const capEl = document.getElementById('caption');
+  if (!cap) capEl.style.opacity = '0';
+  else {
+    const [a, b, text] = cap;
+    capEl.textContent = text;
+    const inn = ease(seg(t, a, a + 0.3));
+    capEl.style.opacity = String(Math.min(inn, 1 - seg(t, b - 0.25, b)));
+    capEl.style.transform = `translateY(${(1 - inn) * 14}px)`;
+  }
+};
+window.render(0);
+window.ready = true;
+</script>
+</body>
+</html>

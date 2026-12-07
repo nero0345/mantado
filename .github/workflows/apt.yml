@@ -1,0 +1,66 @@
+# apt repository for the Linux app (D-134). As soon as a release is published on GitHub, this
+# puts its .deb into the apt repository on GitHub Pages (branch gh-pages, folder apt/). Computers
+# that added the repository get the new version with their normal system updates.
+#
+# Needs the secret APT_SIGNING_KEY (ASCII-armoured private GPG key without passphrase, see
+# docs/ENTWICKLUNG.md) and GitHub Pages serving the gh-pages branch. Drafts and pre-releases
+# are left out. Run it by hand with a tag to put an older release in again.
+name: apt repository
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-repository
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Signing key
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          [ -n "$APT_SIGNING_KEY" ] || { echo "::error::The secret APT_SIGNING_KEY is missing"; exit 1; }
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+      - name: Package of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir debs
+      - name: Current repository from gh-pages
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
+            git fetch --depth 1 origin gh-pages
+            git worktree add pages FETCH_HEAD
+          else
+            mkdir pages
+          fi
+      - name: Add the package and sign
+        run: .github/scripts/apt-repo.sh pages/apt debs/*.deb
+      - name: Publish
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          # One commit without history, so old packages do not pile up in the repository.
+          mkdir site
+          cp -a pages/apt site/
+          touch site/.nojekyll
+          git -C site init -q -b gh-pages
+          git -C site add -A
+          git -C site -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "apt repository for $TAG"
+          git fetch -q ./site gh-pages
+          git push -f origin FETCH_HEAD:refs/heads/gh-pages

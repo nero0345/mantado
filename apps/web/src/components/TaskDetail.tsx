@@ -1,0 +1,418 @@
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ArrowLeft, Check, Lock, Trash2, X } from 'lucide-react';
+import { subtasksOf, type Task, type TaskFields, t } from '@family-tasks/shared';
+import { db } from '../lib/db.ts';
+import { createTask, deleteTask, setStatus, toggleDone, updateTask } from '../lib/actions.ts';
+import { priorityLabels, statusLabel, formatTimestamp, userName } from '../lib/format.ts';
+import { useLabels, useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
+import { openTask } from '../lib/ui-state.ts';
+import { Segmented } from './common.tsx';
+import { ReminderEditor } from './ReminderEditor.tsx';
+import { RecurrenceEditor } from './RecurrenceEditor.tsx';
+import { Attachments } from './Attachments.tsx';
+import { Comments } from './Comments.tsx';
+import { FlatWaveBand } from './PageHeader.tsx';
+import { HELP_LINKS } from '@family-tasks/shared';
+import { HelpHint } from './Help.tsx';
+
+/** Text field that writes on blur / Enter, so typing does not create one change per keystroke. */
+function CommitInput({
+  value,
+  onCommit,
+  disabled,
+  multiline,
+  required,
+  ...rest
+}: {
+  value: string;
+  onCommit: (v: string) => void;
+  disabled?: boolean;
+  multiline?: boolean;
+  required?: boolean;
+  placeholder?: string;
+  maxLength?: number;
+  className?: string;
+  'aria-label'?: string;
+  id?: string;
+}) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const commit = () => {
+    const next = draft.trim();
+    if (required && !next) return setDraft(value);
+    if (next !== value) onCommit(next);
+  };
+  if (multiline) {
+    return (
+      <textarea
+        {...rest}
+        className={`input input--area ${rest.className ?? ''}`}
+        value={draft}
+        disabled={disabled}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        rows={3}
+      />
+    );
+  }
+  return (
+    <input
+      {...rest}
+      className={`input ${rest.className ?? ''}`}
+      value={draft}
+      disabled={disabled}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        if (e.key === 'Escape') setDraft(value);
+      }}
+    />
+  );
+}
+
+export function TaskDetail({ id }: { id: string }) {
+  const task = useLiveQuery(() => db.tasks.get(id), [id]);
+  const tasks = useTasks();
+  const session = useSession();
+  const maps = useMaps();
+  const topics = useTopics();
+  const labels = useLabels();
+  const users = useUsers();
+  const subtasks = useMemo(() => subtasksOf(tasks, id), [tasks, id]);
+  const [newSub, setNewSub] = useState('');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+        openTask(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (task === undefined) {
+    return (
+      <aside className="detail" aria-label={t('Aufgabe')}>
+        <div className="detail__toolbar">
+          <button className="icon-btn" onClick={() => openTask(null)} aria-label={t('Schließen')}>
+            <X size={20} />
+          </button>
+        </div>
+        <p className="empty">{t('Diese Aufgabe gibt es nicht mehr.')}</p>
+      </aside>
+    );
+  }
+
+  const me = session!.user.id;
+  const full = task.access === 'full';
+  const isSub = task.parent_id !== null;
+  const creatorName = userName(maps.users, task.creator_id);
+  const lockHint = full ? undefined : t('Nur {name} kann das ändern', { name: creatorName });
+  const set = (fields: TaskFields) => void updateTask(task.id, fields);
+  const parent = isSub ? tasks.find((t) => t.id === task.parent_id) : undefined;
+  const topicHidden = task.topic_id !== null && !maps.topics.has(task.topic_id);
+
+  return (
+    <aside className="detail" aria-label={t('Aufgabe {title}', { title: task.title })}>
+      <FlatWaveBand />
+      <div className="detail__toolbar">
+        <button className="icon-btn detail__back" onClick={() => openTask(parent ? parent.id : null)} aria-label={t('Zurück')}>
+          <ArrowLeft size={20} />
+        </button>
+        {parent && (
+          <button className="link" onClick={() => openTask(parent.id)}>
+            {parent.title}
+          </button>
+        )}
+        <span className="spacer" />
+        {full && (
+          <button
+            className="icon-btn icon-btn--danger"
+            aria-label={t('Aufgabe löschen')}
+            onClick={() => {
+              if (confirm(subtasks.length ? t('„{title}“ löschen? Die Unteraufgaben werden mitgelöscht.', { title: task.title }) : t('„{title}“ löschen?', { title: task.title }))) {
+                void deleteTask(task.id);
+                openTask(parent ? parent.id : null);
+              }
+            }}
+          >
+            <Trash2 size={20} />
+          </button>
+        )}
+        <button className="icon-btn detail__close" onClick={() => openTask(null)} aria-label={t('Schließen')}>
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="detail__body">
+        <div className="detail__title-row">
+          <button
+            className={`check check--lg${task.status === 'done' ? ' is-checked' : ''}`}
+            onClick={() => void toggleDone(task)}
+            aria-label={task.status === 'done' ? t('Wieder öffnen') : t('Erledigen')}
+            aria-pressed={task.status === 'done'}
+          >
+            <span className="check__circle">{task.status === 'done' && <Check size={16} strokeWidth={3} />}</span>
+          </button>
+          <CommitInput
+            className="detail__title"
+            value={task.title}
+            onCommit={(title) => set({ title })}
+            disabled={!full}
+            required
+            maxLength={500}
+            aria-label={t('Titel')}
+          />
+        </div>
+        {!full && (
+          <p className="hint">
+            <Lock size={14} /> {t('Von {name} an dich delegiert. Du kannst Status, Datum, Uhrzeit und Unteraufgaben ändern.', { name: creatorName })}
+          </p>
+        )}
+
+        <div className="field">
+          <span className="field__label">{t('Status')}</span>
+          <Segmented
+            label={t('Status')}
+            value={task.status}
+            onChange={(status) => void setStatus(task, status)}
+            options={(['open', 'in_progress', 'done'] as const).map((s) => ({ value: s, label: statusLabel(s) }))}
+          />
+        </div>
+
+        <div className="field-grid">
+          <label className="field">
+            <span className="field__label">{t('Datum')}</span>
+            <input
+              type="date"
+              className="input"
+              value={task.due_date ?? ''}
+              onChange={(e) => set({ due_date: e.target.value || null, ...(e.target.value ? {} : { due_time: null }) })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">{t('Uhrzeit')}</span>
+            <input
+              type="time"
+              className="input"
+              value={task.due_time ?? ''}
+              disabled={!task.due_date}
+              onChange={(e) => set({ due_time: e.target.value || null })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">{t('Dauer (Min.)')}</span>
+            <input
+              type="number"
+              className="input"
+              min={1}
+              max={10080}
+              value={task.duration_min ?? ''}
+              disabled={!full}
+              title={lockHint}
+              onChange={(e) => set({ duration_min: e.target.value ? Math.max(1, Number(e.target.value)) : null })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">{t('Ort')}</span>
+            <CommitInput value={task.location ?? ''} onCommit={(v) => set({ location: v || null })} disabled={!full} maxLength={500} />
+          </label>
+        </div>
+
+        {/* Postponing here is just changing the date above; the server counts it (D-098). */}
+        {task.postpone_count > 0 && task.status !== 'done' && (
+          <p className="hint">{task.postpone_count === 1 ? t('Bisher einmal verschoben') : t('Bisher {n}-mal verschoben', { n: task.postpone_count })}</p>
+        )}
+
+        {!isSub && (task.recurrence || full) && <RecurrenceEditor task={task} disabled={!full} onChange={set} />}
+
+        {!isSub && <ReminderEditor task={task} me={session!.user} />}
+
+        <div className="field">
+          <span className="field__label">{t('Priorität')}</span>
+          <Segmented
+            label={t('Priorität')}
+            value={task.priority}
+            disabled={!full}
+            onChange={(priority) => set({ priority })}
+            options={priorityLabels().map((label, value) => ({ value, label }))}
+          />
+        </div>
+
+        {!isSub && (
+          <div className="field-grid">
+            <label className="field">
+              <span className="field__label">{t('Projekt')}</span>
+              <select
+                className="input"
+                value={task.topic_id ?? ''}
+                disabled={!full}
+                title={lockHint}
+                onChange={(e) => set({ topic_id: e.target.value || null })}
+              >
+                {(task.creator_id === me || task.topic_id === null) && <option value="">{t('Inbox')}</option>}
+                {topicHidden && <option value={task.topic_id!}>{t('Projekt von {name}', { name: creatorName })}</option>}
+                {topics.map((topic) => (
+                  <option key={topic.id} value={topic.id}>
+                    {topic.name}
+                    {topic.shared ? ` (${t('geteilt')})` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field__label">
+                {t('Zuständig')} <HelpHint id={HELP_LINKS.delegate} />
+              </span>
+              <select
+                className="input"
+                value={task.assignee_id ?? ''}
+                disabled={!full}
+                title={lockHint}
+                onChange={(e) => set({ assignee_id: e.target.value || null })}
+              >
+                <option value="">{t('Niemand')}</option>
+                {users
+                  .filter((u) => !u.disabled || u.id === task.assignee_id)
+                  .map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.id === me ? t('{name} (ich)', { name: u.display_name }) : u.display_name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {labels.length > 0 && (
+          <div className="field">
+            <span className="field__label">{t('Labels')}</span>
+            <div className="chips">
+              {labels.map((l) => {
+                const active = task.label_ids.includes(l.id);
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    className={`chip chip--select${active ? ' is-active' : ''}`}
+                    style={{ '--chip-color': l.color ?? 'var(--text-subtle)' } as CSSProperties}
+                    aria-pressed={active}
+                    disabled={!full}
+                    onClick={() =>
+                      set({ label_ids: active ? task.label_ids.filter((x) => x !== l.id) : [...task.label_ids, l.id] })
+                    }
+                  >
+                    {l.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <label className="field">
+          <span className="field__label">{t('Beschreibung')}</span>
+          <CommitInput
+            multiline
+            value={task.description ?? ''}
+            onCommit={(v) => set({ description: v || null })}
+            disabled={!full}
+            maxLength={4000}
+            placeholder={t('Kurze Notiz')}
+          />
+        </label>
+
+        {!isSub && (
+          <div className="field">
+            <span className="field__label">
+              {t('Unteraufgaben')} {subtasks.length > 0 && `${subtasks.filter((s) => s.status === 'done').length}/${subtasks.length}`}
+            </span>
+            <ul className="subtasks">
+              {subtasks.map((s) => (
+                <Subtask key={s.id} task={s} />
+              ))}
+            </ul>
+            <form
+              className="subtasks__add"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const title = newSub.trim();
+                if (!title) return;
+                setNewSub('');
+                void createTask({ title, parent_id: task.id });
+              }}
+            >
+              <input
+                className="input"
+                value={newSub}
+                onChange={(e) => setNewSub(e.target.value)}
+                placeholder={t('Unteraufgabe hinzufügen')}
+                aria-label={t('Unteraufgabe hinzufügen')}
+                maxLength={500}
+              />
+            </form>
+          </div>
+        )}
+
+        <Attachments task={task} me={me} full={full} users={maps.users} />
+
+        <Comments taskId={task.id} me={me} users={maps.users} />
+
+        <dl className="meta-list">
+          <dt>{t('Erstellt von')}</dt>
+          <dd>
+            {creatorName}, {formatTimestamp(task.created_at)}
+          </dd>
+          {task.assignee_id && task.assignee_id !== me && task.creator_id === me && (
+            <>
+              <dt>{t('Delegiert an')}</dt>
+              <dd>{userName(maps.users, task.assignee_id)}</dd>
+            </>
+          )}
+          {task.done_at && (
+            <>
+              <dt>{t('Erledigt am')}</dt>
+              <dd>{formatTimestamp(task.done_at)}</dd>
+            </>
+          )}
+          {task.postpone_count > 0 && (task.status === 'done' || !task.due_date) && (
+            <>
+              <dt>{t('Verschoben')}</dt>
+              <dd>{task.postpone_count === 1 ? t('einmal') : t('{n}-mal', { n: task.postpone_count })}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+    </aside>
+  );
+}
+
+function Subtask({ task }: { task: Task }) {
+  const done = task.status === 'done';
+  return (
+    <li className={`subtask${done ? ' is-done' : ''}`}>
+      <button
+        className={`check check--sm${done ? ' is-checked' : ''}`}
+        onClick={() => void toggleDone(task)}
+        aria-label={done ? t('„{title}“ wieder öffnen', { title: task.title }) : t('„{title}“ erledigen', { title: task.title })}
+        aria-pressed={done}
+      >
+        <span className="check__circle">{done && <Check size={12} strokeWidth={3} />}</span>
+      </button>
+      <CommitInput
+        className="subtask__title"
+        value={task.title}
+        onCommit={(title) => void updateTask(task.id, { title })}
+        required
+        aria-label={t('Unteraufgabe')}
+        maxLength={500}
+      />
+      <button className="icon-btn icon-btn--sm" aria-label={t('„{title}“ entfernen', { title: task.title })} onClick={() => void deleteTask(task.id)}>
+        <X size={16} />
+      </button>
+    </li>
+  );
+}

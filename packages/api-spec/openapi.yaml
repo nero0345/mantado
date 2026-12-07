@@ -1,0 +1,1651 @@
+openapi: 3.1.0
+info:
+  title: Mantado API
+  version: 1.0.0
+  description: |
+    REST API of Mantado (technical project id: family-tasks).
+
+    * All endpoints live under `/api/v1`.
+    * Authentication: `Authorization: Bearer <device token>`. Every device gets its own token
+      (login per device). Tokens are opaque, stored hashed on the server and can be revoked at any time.
+    * Permissions are checked exclusively on the server. Sync and list endpoints only ever return
+      what the authenticated user is allowed to see.
+    * Timestamps are ISO 8601 in UTC (`2026-11-21T08:15:00.000Z`). `due_date` is a local calendar date
+      (`YYYY-MM-DD`), `due_time` a local wall-clock time (`HH:MM`).
+    * Paths marked with `x-planned` are part of the contract but implemented in a later phase.
+
+    Schemas in this file are restricted to the JSON Schema subset shared by draft-07 and 2020-12,
+    because the server validates requests directly against them.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: system
+  - name: auth
+  - name: users
+  - name: devices
+  - name: sync
+  - name: tasks
+  - name: topics
+  - name: labels
+  - name: attachments
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Health check (used by the Docker healthcheck)
+      security: []
+      responses:
+        '200':
+          description: Server and database are healthy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: Database not reachable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+  /apps/android:
+    get:
+      tags: [system]
+      operationId: getAndroidRelease
+      summary: Android app release offered by this server (D-125)
+      description: >
+        The admin puts the release APK and the output-metadata.json written by Gradle into
+        DATA_DIR/apps/android. The app compares version_code with its own and offers the download.
+      security: []
+      responses:
+        '200':
+          description: Current release
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppRelease' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /apps/android/download:
+    get:
+      tags: [system]
+      operationId: downloadAndroidRelease
+      summary: The APK of the current Android release
+      security: []
+      responses:
+        '200':
+          description: APK file
+          content:
+            application/vnd.android.package-archive:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Log in and register this device (returns a device token)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/invite/accept:
+    post:
+      tags: [auth]
+      operationId: acceptInvite
+      summary: Create an account from an invite code and log in this device
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AcceptInviteRequest' }
+      responses:
+        '201':
+          description: Account created and logged in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshToken
+      summary: Rotate the token of the current device (the old token stops working)
+      responses:
+        '200':
+          description: New token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Log out (revokes the current device)
+      responses:
+        '204': { description: Logged out }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me:
+    get:
+      tags: [users]
+      operationId: getMe
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [users]
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MePatch' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/password:
+    post:
+      tags: [users]
+      operationId: changeMyPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '204': { description: Password changed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: All users (public profile, needed for assignment)
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [users]
+      operationId: createUser
+      summary: Create a user (admin only, there is no open registration)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUserRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [users]
+      operationId: updateUser
+      summary: Change display name, role or disable a user (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserPatch' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /users/{id}/password:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [users]
+      operationId: resetUserPassword
+      summary: Set a new password for a user and revoke all their devices (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetPasswordRequest' }
+      responses:
+        '204': { description: Password reset }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /invites:
+    get:
+      tags: [users]
+      operationId: listInvites
+      summary: Open invites (admin only)
+      responses:
+        '200':
+          description: Invites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Invite' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [users]
+      operationId: createInvite
+      summary: Create a one-time invite code (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateInviteRequest' }
+      responses:
+        '201':
+          description: Invite created. The code is only returned once.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedInvite' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /invites/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    delete:
+      tags: [users]
+      operationId: deleteInvite
+      responses:
+        '204': { description: Invite withdrawn }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /devices:
+    get:
+      tags: [devices]
+      operationId: listDevices
+      summary: Devices of the current user
+      responses:
+        '200':
+          description: Devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Device' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /devices/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [devices]
+      operationId: updateDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DevicePatch' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /devices/{id}/revoke:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [devices]
+      operationId: revokeDevice
+      summary: Block a device (own devices, admins may block any device)
+      responses:
+        '204': { description: Revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /devices/{id}/push:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [devices]
+      operationId: registerPush
+      summary: Register how an own device gets notifications (Web Push subscription, or poll)
+      description: |
+        `webpush` needs `endpoint` and `keys`. `poll` takes neither: the device fetches its messages
+        from `GET /push/messages` (Android app without a push service). `ntfy` and `unifiedpush`
+        are reserved and not delivered yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushRegistration' }
+      responses:
+        '200':
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [devices]
+      operationId: unregisterPush
+      summary: Remove the push address of an own device
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /devices/{id}/push/test:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [devices]
+      operationId: testPush
+      summary: Send a test notification to an own device (ignores quiet hours)
+      responses:
+        '204': { description: Delivered to the push service }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502':
+          description: The push service refused the message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /push/messages:
+    get:
+      tags: [devices]
+      operationId: fetchPushMessages
+      summary: Notifications waiting for the calling device (push kind poll)
+      description: |
+        Returns up to 200 messages with an id greater than `after`, oldest first. Passing `after`
+        confirms all messages up to that id; the server deletes them. Unconfirmed messages are kept
+        for the purge period. A newer message with the same tag replaces an unfetched older one.
+      parameters:
+        - name: after
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Waiting messages
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PushMessages' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /push/snooze:
+    post:
+      tags: [devices]
+      operationId: snoozeReminder
+      summary: Show a reminder again on the calling device later ("Schlummern")
+      description: |
+        The notification with `tag` comes back to this device after `minutes` (default 60), as a
+        reminder for the task, unless the task is done or deleted by then or the device is in its
+        quiet hours. Snoozing the same tag again moves the time. The Android app snoozes locally.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnoozeRequest' }
+      responses:
+        '204':
+          description: Snoozed
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /push/config:
+    get:
+      tags: [devices]
+      operationId: getPushConfig
+      summary: Public VAPID key for Web Push subscriptions
+      responses:
+        '200':
+          description: Push configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PushConfig' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /sync:
+    post:
+      tags: [sync]
+      operationId: sync
+      summary: Upload the outbox and download everything visible that changed since the cursor
+      description: |
+        The server applies `changes` in order. Every field carries the HLC timestamp of its change;
+        a field is only overwritten by a change with a newer HLC. Deletions (`deleted_at`) always win
+        and cannot be undone by later edits.
+
+        The response contains, ordered by `seq`, all records the user may see that changed after
+        `cursor`, plus `remove` items for records the user can no longer see. Records touched by a
+        change that was not fully applied are always included so the client can restore the server state.
+        Repeat the call with the returned cursor while `has_more` is true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncRequest' }
+      responses:
+        '200':
+          description: Sync result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /events:
+    get:
+      tags: [sync]
+      operationId: events
+      summary: Server-sent events telling an open client that it should sync
+      description: |
+        Emits `event: sync` whenever something visible to the user changed on another device,
+        and a comment line as heartbeat every 25 seconds. The reverse proxy must not buffer this route.
+      responses:
+        '200':
+          description: Event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: Visible tasks (for single actions and admin tools; clients use /sync)
+      parameters:
+        - name: topic_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: inbox
+          in: query
+          description: Only tasks without topic
+          schema: { type: boolean }
+        - name: assignee_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: due_from
+          in: query
+          schema: { type: string, format: date }
+        - name: due_to
+          in: query
+          schema: { type: string, format: date }
+        - name: include_done
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Task' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [tasks]
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [tasks]
+      operationId: getTask
+      responses:
+        '200':
+          description: Task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [tasks]
+      operationId: updateTask
+      description: All fields are applied or none (403 if a single field is not allowed).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskFields' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+    delete:
+      tags: [tasks]
+      operationId: deleteTask
+      summary: Mark a task (and its subtasks) as deleted
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+
+  /tasks/{id}/attachments:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [attachments]
+      operationId: uploadAttachment
+      summary: Upload a file to a task (multipart, size limit MAX_ATTACHMENT_MB)
+      description: |
+        Allowed for everyone who sees the task (full access or assignee). The client chooses the
+        id, so a retried upload is idempotent (200 with the existing record). Images get a
+        server-side JPEG preview. The metadata then arrives on all devices via the normal sync.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [id, file]
+              properties:
+                id: { type: string, format: uuid }
+                file: { type: string, contentMediaType: application/octet-stream }
+      responses:
+        '200':
+          description: Already uploaded (retry with the same id)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Attachment' }
+        '201':
+          description: Uploaded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Attachment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Gone' }
+        '413': { description: File too large (MAX_ATTACHMENT_MB) }
+        '507':
+          description: Attachment storage is full (ATTACHMENT_STORAGE_GB), code storage_full
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /attachments/usage:
+    get:
+      tags: [attachments]
+      operationId: attachmentUsage
+      summary: Storage used by all attachments of the household and the configured limits
+      responses:
+        '200':
+          description: Usage
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttachmentUsage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /attachments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    delete:
+      tags: [attachments]
+      operationId: deleteAttachment
+      summary: Delete an attachment (uploader or full access to the task)
+      responses:
+        '204': { description: Deleted (also when it was already deleted) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /attachments/{id}/download:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [attachments]
+      operationId: downloadAttachment
+      summary: Download (always as attachment with a fixed content type, never rendered inline)
+      responses:
+        '200':
+          description: File
+          content:
+            application/octet-stream:
+              schema: { type: string, contentMediaType: application/octet-stream }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+
+  /attachments/{id}/preview:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [attachments]
+      operationId: previewAttachment
+      summary: Server-generated image preview (JPEG, at most 512 px)
+      responses:
+        '200':
+          description: Preview image
+          content:
+            image/jpeg:
+              schema: { type: string, contentMediaType: image/jpeg }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+
+  /topics:
+    get:
+      tags: [topics]
+      operationId: listTopics
+      responses:
+        '200':
+          description: Visible topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Topic' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [topics]
+      operationId: createTopic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Topic' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /topics/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [topics]
+      operationId: getTopic
+      responses:
+        '200':
+          description: Topic
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Topic' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [topics]
+      operationId: updateTopic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicFields' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Topic' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+    delete:
+      tags: [topics]
+      operationId: deleteTopic
+      summary: Mark a topic as deleted (owner only); its tasks move to their creators' Inbox
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+
+  /labels:
+    get:
+      tags: [labels]
+      operationId: listLabels
+      responses:
+        '200':
+          description: Labels (shared by all users)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Label' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [labels]
+      operationId: createLabel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LabelCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Label' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /labels/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [labels]
+      operationId: updateLabel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LabelFields' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Label' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+    delete:
+      tags: [labels]
+      operationId: deleteLabel
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Gone' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque device token from /auth/login
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing, invalid or revoked token / wrong credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found (also returned for records the user may not see)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Conflict (e.g. id or username already taken)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Gone:
+      description: The record is deleted
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+      # Lower case only (D-130): ids are compared exactly, follow-up ids are derived case-insensitively.
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    Timestamp:
+      type: string
+      format: date-time
+    LocalDate:
+      type: string
+      pattern: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'
+    LocalTime:
+      type: string
+      pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+    Color:
+      type: string
+      pattern: '^#[0-9a-fA-F]{6}$'
+    Hlc:
+      type: string
+      description: 'Hybrid logical clock: 15-digit wall clock ms, 4-char base36 counter, node id'
+      pattern: '^\d{15}-[0-9a-z]{4}-[0-9a-z]{1,32}$'
+    Platform:
+      type: string
+      enum: [web, android, wear, linux, other]
+    Role:
+      type: string
+      enum: [admin, user]
+    TaskStatus:
+      type: string
+      enum: [open, in_progress, done]
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+
+    AppRelease:
+      type: object
+      required: [platform, version_code, version_name, size_bytes, sha256, url]
+      properties:
+        platform: { type: string, enum: [android] }
+        version_code: { type: integer }
+        version_name: { type: string }
+        size_bytes: { type: integer }
+        sha256: { type: string }
+        url: { type: string, description: Download path below the API base URL }
+
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status: { type: string, enum: [ok, error] }
+        version: { type: string }
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password, device_name, platform]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 64 }
+        password: { type: string, minLength: 1, maxLength: 200 }
+        device_name: { type: string, minLength: 1, maxLength: 80 }
+        platform: { $ref: '#/components/schemas/Platform' }
+
+    AcceptInviteRequest:
+      type: object
+      additionalProperties: false
+      required: [code, username, display_name, password, device_name, platform]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 100 }
+        username: { $ref: '#/components/schemas/Username' }
+        display_name: { $ref: '#/components/schemas/DisplayName' }
+        password: { $ref: '#/components/schemas/NewPassword' }
+        device_name: { type: string, minLength: 1, maxLength: 80 }
+        platform: { $ref: '#/components/schemas/Platform' }
+
+    Username:
+      type: string
+      pattern: '^[a-zA-Z0-9._-]{2,32}$'
+    DisplayName:
+      type: string
+      minLength: 1
+      maxLength: 60
+    NewPassword:
+      type: string
+      minLength: 10
+      maxLength: 200
+
+    LoginResponse:
+      type: object
+      required: [token, user, device]
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/Me' }
+        device: { $ref: '#/components/schemas/Device' }
+
+    TokenResponse:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+
+    User:
+      type: object
+      required: [id, username, display_name, role, disabled, created_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        username: { type: string }
+        display_name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        disabled: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+
+    Me:
+      type: object
+      required: [id, username, display_name, role, disabled, created_at, default_reminder_min, allday_reminder_time,
+                 allday_reminder_days_before, assign_new_tasks_to_me, timezone]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        username: { type: string }
+        display_name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        disabled: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        default_reminder_min:
+          type: [integer, 'null']
+          minimum: 0
+          description: 'Default lead time for tasks with a time, null = no default reminder'
+        allday_reminder_time:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: 'Time of the default reminder for all-day tasks (HH:MM), null = none'
+        allday_reminder_days_before:
+          type: integer
+          minimum: 0
+          maximum: 7
+          description: 'The all-day reminder comes this many days before the due date (0 = on the day)'
+        assign_new_tasks_to_me:
+          type: boolean
+          description: 'New tasks are assigned to their creator instead of nobody; the clients apply it when creating'
+        timezone:
+          type: string
+          description: 'Household time zone of the server (IANA), used for reminder times'
+
+    MePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { $ref: '#/components/schemas/DisplayName' }
+        default_reminder_min: { type: [integer, 'null'], minimum: 0, maximum: 10080 }
+        allday_reminder_time:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        allday_reminder_days_before: { type: integer, minimum: 0, maximum: 7 }
+        assign_new_tasks_to_me: { type: boolean }
+
+    ChangePasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [current_password, new_password]
+      properties:
+        current_password: { type: string, minLength: 1, maxLength: 200 }
+        new_password: { $ref: '#/components/schemas/NewPassword' }
+        revoke_other_devices: { type: boolean, default: true }
+
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [new_password]
+      properties:
+        new_password: { $ref: '#/components/schemas/NewPassword' }
+
+    CreateUserRequest:
+      type: object
+      additionalProperties: false
+      required: [username, display_name, password]
+      properties:
+        username: { $ref: '#/components/schemas/Username' }
+        display_name: { $ref: '#/components/schemas/DisplayName' }
+        password: { $ref: '#/components/schemas/NewPassword' }
+        role: { $ref: '#/components/schemas/Role' }
+
+    UserPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { $ref: '#/components/schemas/DisplayName' }
+        role: { $ref: '#/components/schemas/Role' }
+        disabled: { type: boolean }
+
+    Invite:
+      type: object
+      required: [id, role, created_by, created_at, expires_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        role: { $ref: '#/components/schemas/Role' }
+        created_by: { $ref: '#/components/schemas/Uuid' }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        expires_at: { $ref: '#/components/schemas/Timestamp' }
+
+    CreateInviteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        role: { $ref: '#/components/schemas/Role' }
+        expires_in_hours: { type: integer, minimum: 1, maximum: 720, default: 72 }
+
+    CreatedInvite:
+      type: object
+      required: [id, code, role, expires_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        code: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        expires_at: { $ref: '#/components/schemas/Timestamp' }
+
+    Device:
+      type: object
+      required: [id, user_id, name, platform, notifications_enabled, push_kind, quiet_start, quiet_end, notify_days,
+                 language, created_at, last_seen_at, revoked_at, current]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        user_id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        platform: { $ref: '#/components/schemas/Platform' }
+        notifications_enabled: { type: boolean }
+        push_kind:
+          type: [string, 'null']
+          enum: [ntfy, unifiedpush, webpush, poll, null]
+          description: 'null = no push address registered'
+        quiet_start:
+          type: [string, 'null']
+          description: 'HH:MM, start of quiet hours (no notifications), null = none'
+        quiet_end:
+          type: [string, 'null']
+          description: 'HH:MM, end of quiet hours; may be before quiet_start (over midnight)'
+        notify_days:
+          type: array
+          items: { type: integer, minimum: 1, maximum: 7 }
+          description: 'ISO weekdays (1 = Monday) on which the device notifies'
+        language: { $ref: '#/components/schemas/Language' }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        last_seen_at: { type: [string, 'null'], format: date-time }
+        revoked_at: { type: [string, 'null'], format: date-time }
+        current:
+          type: boolean
+          description: true for the device making the request
+
+    DevicePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        notifications_enabled: { type: boolean }
+        quiet_start:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalTime' }
+            - { type: 'null' }
+        quiet_end:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalTime' }
+            - { type: 'null' }
+        notify_days:
+          type: array
+          maxItems: 7
+          uniqueItems: true
+          items: { type: integer, minimum: 1, maximum: 7 }
+        language: { $ref: '#/components/schemas/Language' }
+
+    Language:
+      type: string
+      enum: [de, en]
+      description: 'Language of the notification texts for this device (D-115); the client reports the one it shows'
+
+    PushConfig:
+      type: object
+      required: [vapid_public_key]
+      properties:
+        vapid_public_key: { type: string, description: 'URL-safe base64, for PushManager.subscribe()' }
+
+    PushMessages:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            required: [id, message]
+            properties:
+              id: { type: integer }
+              message: { $ref: '#/components/schemas/NotificationMessage' }
+
+    NotificationMessage:
+      type: object
+      description: 'Payload of a push message; for Web Push the same JSON is the encrypted body'
+      required: [type, tag, title, body, url, actions, timestamp]
+      properties:
+        type: { type: string, enum: [reminder, task, test, dismiss] }
+        tag: { type: string, description: 'Same on all devices; a newer message with the same tag replaces the older one' }
+        title: { type: string }
+        body: { type: string }
+        task_id: { $ref: '#/components/schemas/Uuid' }
+        due_date: { type: [string, 'null'], format: date }
+        postpone_title: { type: string }
+        url: { type: string, description: 'Path to open on click' }
+        actions: { type: boolean, description: 'Offer "Erledigt" and the postpone action' }
+        timestamp: { type: integer, description: 'Epoch milliseconds' }
+        tags: { type: array, items: { type: string }, description: 'dismiss: tags of the notifications to close' }
+
+    SnoozeRequest:
+      type: object
+      additionalProperties: false
+      required: [task_id, tag]
+      properties:
+        task_id: { type: string, format: uuid }
+        tag: { type: string, minLength: 1, maxLength: 200, description: 'Tag of the notification, e.g. reminder:<task>:<time>' }
+        minutes: { type: integer, minimum: 5, maximum: 1440, default: 60 }
+
+    PushRegistration:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [ntfy, unifiedpush, webpush, poll] }
+        endpoint: { type: string, format: uri, pattern: '^https://', maxLength: 2000 }
+        keys:
+          type: object
+          description: 'Web Push: p256dh and auth from the PushSubscription'
+          additionalProperties: false
+          properties:
+            p256dh: { type: string, maxLength: 200 }
+            auth: { type: string, maxLength: 100 }
+
+    # ---------- synced records ----------
+
+    Task:
+      type: object
+      required: [id, title, description, topic_id, parent_id, label_ids, due_date, due_time, duration_min,
+                 location, priority, status, done_at, creator_id, assignee_id, recurrence, series_id,
+                 postpone_count, sort_key, created_at, deleted_at, seq, access]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        topic_id: { type: [string, 'null'], format: uuid, description: 'null = Inbox' }
+        parent_id: { type: [string, 'null'], format: uuid, description: 'set = subtask (one level deep)' }
+        label_ids:
+          type: array
+          items: { $ref: '#/components/schemas/Uuid' }
+        due_date: { type: [string, 'null'], description: 'YYYY-MM-DD, null = no date' }
+        due_time: { type: [string, 'null'], description: 'HH:MM, null = all day' }
+        duration_min: { type: [integer, 'null'] }
+        location: { type: [string, 'null'] }
+        priority: { type: integer, minimum: 0, maximum: 3, description: '0 none, 1 low, 2 medium, 3 high' }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        done_at: { type: [string, 'null'], format: date-time }
+        creator_id: { $ref: '#/components/schemas/Uuid' }
+        assignee_id: { type: [string, 'null'], format: uuid }
+        recurrence: { type: [string, 'null'], description: 'RRULE subset (D-089), null = one-off' }
+        series_id: { type: [string, 'null'], format: uuid, description: 'first task of the series, server-maintained (D-091)' }
+        postpone_count: { type: integer, minimum: 0, description: 'server-maintained' }
+        sort_key: { type: string, description: 'fractional index' }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        deleted_at: { type: [string, 'null'], format: date-time }
+        seq: { type: integer }
+        access:
+          type: string
+          enum: [full, assignee]
+          description: 'full = may change everything; assignee = may only change status, done_at, due_date, due_time and subtasks'
+
+    TaskFields:
+      type: object
+      description: Writable task fields (partial). Used by sync changes and PATCH.
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 500 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        topic_id: { type: [string, 'null'], format: uuid }
+        parent_id: { type: [string, 'null'], format: uuid }
+        label_ids:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
+        due_date:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalDate' }
+            - { type: 'null' }
+        due_time:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalTime' }
+            - { type: 'null' }
+        duration_min: { type: [integer, 'null'], minimum: 1, maximum: 10080 }
+        location: { type: [string, 'null'], maxLength: 500 }
+        priority: { type: integer, minimum: 0, maximum: 3 }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        done_at: { type: [string, 'null'], format: date-time }
+        assignee_id: { type: [string, 'null'], format: uuid }
+        recurrence: { type: [string, 'null'], maxLength: 500 }
+        sort_key: { type: string, maxLength: 200 }
+        deleted_at: { type: [string, 'null'], format: date-time }
+
+    TaskCreate:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        title: { type: string, minLength: 1, maxLength: 500 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        topic_id: { type: [string, 'null'], format: uuid }
+        parent_id: { type: [string, 'null'], format: uuid }
+        label_ids:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
+        due_date:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalDate' }
+            - { type: 'null' }
+        due_time:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalTime' }
+            - { type: 'null' }
+        duration_min: { type: [integer, 'null'], minimum: 1, maximum: 10080 }
+        location: { type: [string, 'null'], maxLength: 500 }
+        priority: { type: integer, minimum: 0, maximum: 3 }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        assignee_id: { type: [string, 'null'], format: uuid }
+        recurrence: { type: [string, 'null'], maxLength: 500 }
+        sort_key: { type: string, maxLength: 200 }
+
+    Topic:
+      type: object
+      required: [id, name, color, owner_id, shared, member_ids, shopping, sort_key, created_at, deleted_at, seq, access]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        color: { type: [string, 'null'] }
+        owner_id: { $ref: '#/components/schemas/Uuid' }
+        shared: { type: boolean }
+        member_ids:
+          type: array
+          description: Members besides the owner (only relevant when shared)
+          items: { $ref: '#/components/schemas/Uuid' }
+        shopping:
+          type: boolean
+          description: Shown as a shopping list (big ticks, done items at the bottom; D-124). Any member may change it.
+        sort_key: { type: string }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        deleted_at: { type: [string, 'null'], format: date-time }
+        seq: { type: integer }
+        access: { type: string, enum: [owner, member] }
+
+    TopicFields:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        color:
+          oneOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+        shared: { type: boolean }
+        member_ids:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
+        shopping: { type: boolean }
+        sort_key: { type: string, maxLength: 200 }
+        deleted_at: { type: [string, 'null'], format: date-time }
+
+    TopicCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        color:
+          oneOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+        shared: { type: boolean }
+        member_ids:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
+        shopping: { type: boolean }
+        sort_key: { type: string, maxLength: 200 }
+
+    Label:
+      type: object
+      required: [id, name, color, created_at, deleted_at, seq]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        color: { type: [string, 'null'] }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        deleted_at: { type: [string, 'null'], format: date-time }
+        seq: { type: integer }
+
+    LabelFields:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        color:
+          oneOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+        deleted_at: { type: [string, 'null'], format: date-time }
+
+    LabelCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        color:
+          oneOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+
+    Attachment:
+      type: object
+      required: [id, task_id, uploader_id, file_name, mime_type, size_bytes, sha256, has_preview, created_at, deleted_at, seq]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        task_id: { $ref: '#/components/schemas/Uuid' }
+        uploader_id: { $ref: '#/components/schemas/Uuid' }
+        file_name: { type: string }
+        mime_type: { type: string }
+        size_bytes: { type: integer }
+        sha256: { type: string }
+        has_preview: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        deleted_at: { type: [string, 'null'], format: date-time }
+        seq: { type: integer }
+
+    AttachmentUsage:
+      type: object
+      additionalProperties: false
+      required: [used_bytes, limit_bytes, max_file_bytes, count]
+      properties:
+        used_bytes: { type: integer, minimum: 0 }
+        limit_bytes:
+          description: Total limit (ATTACHMENT_STORAGE_GB); null = unlimited
+          type: [integer, 'null']
+        max_file_bytes: { type: integer, description: Limit per file (MAX_ATTACHMENT_MB) }
+        count: { type: integer, minimum: 0 }
+
+    ReminderItem:
+      description: 'Either a lead time before the task time, or a fixed local date and time'
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [offset_min]
+          properties:
+            offset_min: { type: integer, minimum: 0, maximum: 10080 }
+        - type: object
+          additionalProperties: false
+          required: [at]
+          properties:
+            at:
+              type: string
+              pattern: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$'
+              description: 'local date and time YYYY-MM-DDTHH:MM'
+
+    Reminder:
+      type: object
+      description: >
+        Reminders of the current user for one task (id = task id). Private: every user has their own.
+        items null = the user's defaults, [] = no reminder.
+      required: [id, items, seq]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        items:
+          type: [array, 'null']
+          items: { $ref: '#/components/schemas/ReminderItem' }
+        seq: { type: integer }
+
+    ReminderFields:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: [array, 'null']
+          maxItems: 10
+          items: { $ref: '#/components/schemas/ReminderItem' }
+
+    Comment:
+      type: object
+      description: >
+        Comment on a task (D-123). Visible to everyone who sees the task; only the author changes
+        or deletes it.
+      required: [id, task_id, author_id, body, created_at, edited_at, deleted_at, seq]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        task_id: { $ref: '#/components/schemas/Uuid' }
+        author_id: { $ref: '#/components/schemas/Uuid' }
+        body: { type: string }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        edited_at: { type: [string, 'null'], format: date-time }
+        deleted_at: { type: [string, 'null'], format: date-time }
+        seq: { type: integer }
+
+    CommentFields:
+      type: object
+      additionalProperties: false
+      properties:
+        task_id: { $ref: '#/components/schemas/Uuid' }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+        deleted_at: { type: [string, 'null'], format: date-time }
+
+    SyncUser:
+      type: object
+      required: [id, username, display_name, role, disabled, created_at, seq]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        username: { type: string }
+        display_name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        disabled: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        seq: { type: integer }
+
+    # ---------- sync protocol ----------
+
+    WritableEntity:
+      type: string
+      enum: [task, topic, label, reminder, comment]
+    SyncEntity:
+      type: string
+      enum: [task, topic, label, reminder, comment, user, attachment]
+
+    Change:
+      type: object
+      additionalProperties: false
+      required: [op_id, entity, id, hlc, fields]
+      properties:
+        op_id:
+          $ref: '#/components/schemas/Uuid'
+        entity: { $ref: '#/components/schemas/WritableEntity' }
+        id: { $ref: '#/components/schemas/Uuid' }
+        hlc: { $ref: '#/components/schemas/Hlc' }
+        fields:
+          type: object
+          description: 'Changed fields, validated against TaskFields / TopicFields / LabelFields / ReminderFields / CommentFields. A change for an unknown id creates the record. Reminder changes use the task id as id.'
+
+    SyncRequest:
+      type: object
+      additionalProperties: false
+      required: [cursor, changes]
+      properties:
+        cursor:
+          type: [string, 'null']
+          maxLength: 40
+          description: null = full download
+        changes:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/Change' }
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 500
+
+    ChangeResult:
+      type: object
+      required: [op_id, status]
+      properties:
+        op_id: { $ref: '#/components/schemas/Uuid' }
+        status:
+          type: string
+          enum: [applied, partial, rejected, duplicate]
+          description: 'partial = some fields were rejected or superseded by newer values'
+        reason:
+          type: string
+          enum: [forbidden, not_found, deleted, gone, invalid]
+        message: { type: string }
+        rejected_fields:
+          type: array
+          items: { type: string }
+        superseded_fields:
+          type: array
+          items: { type: string }
+
+    SyncItem:
+      type: object
+      required: [entity, id, seq, op]
+      properties:
+        entity: { $ref: '#/components/schemas/SyncEntity' }
+        id: { $ref: '#/components/schemas/Uuid' }
+        seq: { type: integer }
+        op: { type: string, enum: [upsert, remove] }
+        data:
+          description: Present for upsert, shape depends on entity
+          anyOf:
+            - { $ref: '#/components/schemas/Task' }
+            - { $ref: '#/components/schemas/Topic' }
+            - { $ref: '#/components/schemas/Label' }
+            - { $ref: '#/components/schemas/Reminder' }
+            - { $ref: '#/components/schemas/Comment' }
+            - { $ref: '#/components/schemas/SyncUser' }
+            - { $ref: '#/components/schemas/Attachment' }
+
+    SyncResponse:
+      type: object
+      required: [cursor, reset, has_more, items, results, server_hlc, server_time]
+      properties:
+        cursor: { type: string }
+        reset:
+          type: boolean
+          description: true = the client must drop all local records (not its outbox) before applying items
+        has_more: { type: boolean }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SyncItem' }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/ChangeResult' }
+        server_hlc: { $ref: '#/components/schemas/Hlc' }
+        server_time: { $ref: '#/components/schemas/Timestamp' }

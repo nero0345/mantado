@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictate_label">Mantado dictate</string>
+    <string name="complication_open">Mantado: open today</string>
+    <string name="complication_dictate">Mantado: dictate</string>
+</resources>

@@ -1,0 +1,206 @@
+// Repeat rule of a task (phase 7, D-089). The rule always names weekday, day or month
+// explicitly, taken from the due date, so a series does not drift.
+import { useEffect, useState } from 'react';
+import { MAX_INTERVAL, describeRule, emptyRule, formatRule, isoWeekday, nextDueDate, parseRule, ruleForDate, toLocalDate, type Frequency, type RecurrenceRule, type Task, type TaskFields, t, N_, ordinal, WEEKDAY_SHORT, WEEKDAY_LONG } from '@family-tasks/shared';
+import { formatRelativeDate } from '../lib/format.ts';
+import { HELP_LINKS } from '@family-tasks/shared';
+import { HelpHint } from './Help.tsx';
+
+const FREQ_OPTIONS: { value: Frequency | ''; label: string }[] = [
+  { value: '', label: N_('Nie') },
+  { value: 'daily', label: N_('Täglich') },
+  { value: 'weekly', label: N_('Wöchentlich') },
+  { value: 'monthly', label: N_('Monatlich') },
+  { value: 'yearly', label: N_('Jährlich') },
+];
+const UNITS: Record<Frequency, [string, string]> = {
+  daily: [N_('Tag'), N_('Tage')],
+  weekly: [N_('Woche'), N_('Wochen')],
+  monthly: [N_('Monat'), N_('Monate')],
+  yearly: [N_('Jahr'), N_('Jahre')],
+};
+
+/** The ways a monthly rule can follow a date: same day, same weekday of the month, last day. */
+function monthlyOptions(date: string): { key: string; label: string; apply: (r: RecurrenceRule) => RecurrenceRule }[] {
+  const day = Number(date.slice(8, 10));
+  const weekday = isoWeekday(date);
+  const nth = Math.ceil(day / 7);
+  const lastDay = new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0).getDate();
+  const options: { key: string; label: string; apply: (r: RecurrenceRule) => RecurrenceRule }[] = [
+    { key: `d${day}`, label: t('am {day}', { day: ordinal(day) }), apply: (r) => ({ ...r, monthDay: day, nthWeekday: null }) },
+  ];
+  if (nth <= 4) {
+    options.push({
+      key: `w${nth}${weekday}`,
+      label: t('am {n} {weekday}', { n: ordinal(nth), weekday: t(WEEKDAY_LONG[weekday - 1]!) }),
+      apply: (r) => ({ ...r, monthDay: null, nthWeekday: { n: nth, weekday } }),
+    });
+  }
+  if (day + 7 > lastDay) {
+    options.push({
+      key: `w-1${weekday}`,
+      label: t('am letzten {weekday}', { weekday: t(WEEKDAY_LONG[weekday - 1]!) }),
+      apply: (r) => ({ ...r, monthDay: null, nthWeekday: { n: -1, weekday } }),
+    });
+  }
+  if (day === lastDay) {
+    options.push({ key: 'd-1', label: t('am letzten Tag'), apply: (r) => ({ ...r, monthDay: -1, nthWeekday: null }) });
+  }
+  return options;
+}
+
+function monthlyKey(rule: RecurrenceRule): string {
+  if (rule.nthWeekday) return `w${rule.nthWeekday.n}${rule.nthWeekday.weekday}`;
+  return `d${rule.monthDay ?? ''}`;
+}
+
+export function RecurrenceEditor({ task, disabled, onChange }: { task: Task; disabled: boolean; onChange: (f: TaskFields) => void }) {
+  const today = toLocalDate(new Date());
+  const rule = parseRule(task.recurrence);
+  const unknown = task.recurrence !== null && rule === null;
+  const date = task.due_date ?? today;
+  const [interval, setIntervalText] = useState(String(rule?.interval ?? 1));
+  useEffect(() => setIntervalText(String(rule?.interval ?? 1)), [rule?.interval]);
+
+  const save = (next: RecurrenceRule | null) => {
+    const fields: TaskFields = { recurrence: next ? formatRule(next) : null };
+    // A series needs a start; without a date it starts today.
+    if (next && !task.due_date) fields.due_date = today;
+    onChange(fields);
+  };
+  const setFreq = (freq: Frequency | '') => {
+    if (!freq) return save(null);
+    const keep = { interval: rule?.interval ?? 1, until: rule?.until ?? null };
+    save(rule?.fromDone ? { ...emptyRule(freq), ...keep, fromDone: true } : { ...ruleForDate(freq, date), ...keep });
+  };
+  const commitInterval = () => {
+    if (!rule) return;
+    const n = Math.min(MAX_INTERVAL, Math.max(1, Math.round(Number(interval)) || 1));
+    setIntervalText(String(n));
+    if (n !== rule.interval) save({ ...rule, interval: n });
+  };
+  const toggleDay = (day: number) => {
+    if (!rule) return;
+    const days = rule.weekdays.includes(day) ? rule.weekdays.filter((d) => d !== day) : [...rule.weekdays, day].sort((a, b) => a - b);
+    if (days.length) save({ ...rule, weekdays: days });
+  };
+  const setFromDone = (fromDone: boolean) => {
+    if (!rule) return;
+    const keep = { interval: rule.interval, until: rule.until, fromDone };
+    save(fromDone ? { ...emptyRule(rule.freq), ...keep } : { ...ruleForDate(rule.freq, date), ...keep });
+  };
+
+  const next = rule ? nextDueDate(rule, task.due_date, today) : null;
+  const units = rule ? UNITS[rule.freq] : null;
+  const months = rule?.freq === 'monthly' && !rule.fromDone ? monthlyOptions(date) : [];
+
+  return (
+    <div className="field recurrence">
+      <label className="field__label" htmlFor={`recurrence-${task.id}`}>
+        {t('Wiederholung')} <HelpHint id={HELP_LINKS.recurrence} />
+      </label>
+      <div className="form-row recurrence__row">
+        <select
+          id={`recurrence-${task.id}`}
+          className="input"
+          value={unknown ? 'unknown' : (rule?.freq ?? '')}
+          disabled={disabled}
+          onChange={(e) => setFreq(e.target.value as Frequency | '')}
+        >
+          {unknown && <option value="unknown">{t('Unbekannte Regel')}</option>}
+          {FREQ_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {t(o.label)}
+            </option>
+          ))}
+        </select>
+        {rule && units && (
+          <label className="recurrence__interval">
+            {t('alle')}
+            <input
+              type="number"
+              className="input"
+              min={1}
+              max={MAX_INTERVAL}
+              value={interval}
+              disabled={disabled}
+              aria-label={t('Abstand')}
+              onChange={(e) => setIntervalText(e.target.value)}
+              onBlur={commitInterval}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            />
+            {t(Number(interval) === 1 ? units[0] : units[1])}
+          </label>
+        )}
+      </div>
+
+      {rule?.freq === 'weekly' && !rule.fromDone && (
+        <div className="chips" role="group" aria-label={t('Wochentage')}>
+          {WEEKDAY_SHORT.map((label, i) => {
+            const on = rule.weekdays.includes(i + 1);
+            return (
+              <button
+                key={label}
+                type="button"
+                className={`chip chip--select${on ? ' is-active' : ''}`}
+                aria-pressed={on}
+                disabled={disabled || (on && rule.weekdays.length === 1)}
+                onClick={() => toggleDay(i + 1)}
+              >
+                {t(label)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {months.length > 1 && rule && (
+        <select
+          className="input"
+          aria-label={t('Tag im Monat')}
+          value={monthlyKey(rule)}
+          disabled={disabled}
+          onChange={(e) => {
+            const option = months.find((o) => o.key === e.target.value);
+            if (option) save(option.apply(rule));
+          }}
+        >
+          {!months.some((o) => o.key === monthlyKey(rule)) && <option value={monthlyKey(rule)}>{describeRule(rule)}</option>}
+          {months.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {rule && (
+        <div className="recurrence__options">
+          <label className="toggle">
+            <input type="checkbox" checked={rule.fromDone} disabled={disabled} onChange={(e) => setFromDone(e.target.checked)} />
+            <span>{t('ab dem Tag des Erledigens zählen')}</span>
+          </label>
+          <label className="recurrence__until">
+            {t('Endet')}
+            <input
+              type="date"
+              className="input"
+              value={rule.until ?? ''}
+              min={task.due_date ?? undefined}
+              disabled={disabled}
+              aria-label={t('Endet am')}
+              onChange={(e) => save({ ...rule, until: e.target.value || null })}
+            />
+          </label>
+        </div>
+      )}
+
+      {rule && (
+        <p className="hint">
+          {describeRule(rule)} · {next ? t('nach dem Erledigen wieder {date}', { date: formatRelativeDate(next, today) }) : t('danach endet die Serie')}
+        </p>
+      )}
+      {unknown && <p className="hint">{t('Diese Regel kann Mantado nicht anzeigen. Eine neue Auswahl ersetzt sie.')}</p>}
+    </div>
+  );
+}

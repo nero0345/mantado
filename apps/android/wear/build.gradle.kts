@@ -1,0 +1,98 @@
+import java.util.Properties
+
+// Mantado for Wear OS (Phase 5, D-080 ff.): "Heute" to tick off, dictation into the inbox, a tile.
+// Talks only to the phone app; same application id and signing key are required for that.
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) } }
+
+// A release from a tag (release.yml) passes -PmantadoVersion=1.2.3 (D-134): phone and watch then carry the
+// tag's version, and the version code follows from it, so every release is newer than the one before.
+// Without the property (local builds) the values in defaultConfig below apply.
+val releaseVersion: String? = providers.gradleProperty("mantadoVersion").orNull
+fun releaseCode(version: String, offset: Int): Int {
+    val parts = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""").matchEntire(version)?.destructured
+        ?: error("mantadoVersion must look like 1.2.3, not $version")
+    val (major, minor, patch) = parts.toList().map(String::toInt)
+    // 1.2.3 -> 10020030 for the phone, 10020031 for the watch (distinct codes, as the Play Store wants them).
+    return ((major * 1000 + minor) * 1000 + patch) * 10 + offset
+}
+
+android {
+    namespace = "org.familytasks.wear"
+    compileSdk = 37
+
+    defaultConfig {
+        // Must match the phone app, otherwise the Data Layer does not connect them.
+        // Renamed from org.familytasks.app (D-132): a new app on the devices, the old one has to go.
+        applicationId = "org.mantado.app"
+        minSdk = 30
+        targetSdk = 36
+        // Separate version codes from the phone app (both are installed side by side on different devices).
+        versionCode = releaseVersion?.let { releaseCode(it, 1) } ?: 6
+        versionName = releaseVersion ?: "0.6.4"
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures { compose = true }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    implementation(project(":wearlink"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.wear.compose.material3)
+    implementation(libs.wear.compose.foundation)
+    implementation(libs.wear.input)
+    implementation(libs.wear)
+    implementation(libs.wear.tiles)
+    implementation(libs.wear.complications)
+    implementation(libs.wear.protolayout)
+    implementation(libs.wear.protolayout.material3)
+    implementation(libs.concurrent.futures.ktx)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.wear.tiles.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
+}

@@ -1,0 +1,45 @@
+# Mantado for Portainer: Stacks → Add stack → Repository, compose path deploy/portainer-stack.yml
+# (stack name: mantado). The image is built by GitHub Actions (.github/workflows/image.yml) and
+# pulled from ghcr.io. Set the variables under "Environment variables"; they are described in
+# .env.example and docs/de/server-installation.md. Nothing secret belongs in this file.
+
+services:
+  app:
+    image: ghcr.io/nero0345/mantado:${MANTADO_TAG:-latest}
+    container_name: mantado
+    restart: unless-stopped
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-}
+      PUBLIC_URL: ${PUBLIC_URL:?Bitte PUBLIC_URL setzen}
+      MAX_ATTACHMENT_MB: ${MAX_ATTACHMENT_MB:-25}
+      ATTACHMENT_STORAGE_GB: ${ATTACHMENT_STORAGE_GB:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      TOMBSTONE_RETENTION_DAYS: ${TOMBSTONE_RETENTION_DAYS:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      MAX_CLOCK_DRIFT_SECONDS: ${MAX_CLOCK_DRIFT_SECONDS:-600}
+      LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: ${TZ:-Europe/Berlin}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      WEBPUSH_EXTRA_HOSTS: ${WEBPUSH_EXTRA_HOSTS:-}
+      # Without "-:" on purpose: set but empty switches the automatic Android app updates off (D-134).
+      APP_UPDATE_REPO: ${APP_UPDATE_REPO-nero0345/mantado}
+    ports:
+      # MANTADO_BIND=127.0.0.1 makes the app reachable only through a proxy on the same host (D-129).
+      - '${MANTADO_BIND:-0.0.0.0}:${MANTADO_PORT:-3000}:3000'
+    volumes:
+      # Database and attachments. Back up this volume as a whole (deploy/backup.sh).
+      - daten:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  daten:
+    name: mantado-daten

@@ -1,0 +1,15 @@
+{
+  "name": "@family-tasks/desktop",
+  "version": "0.9.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Mantado for Linux: the web client in a Tauri window with tray icon and autostart",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS is the normal case (mantado behind the reverse proxy). Plain HTTP is allowed for the home
+     network and the emulator (http://10.0.2.2:3000); the login screen warns about it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

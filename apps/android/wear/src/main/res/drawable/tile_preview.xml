@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in the tile picker: a list icon on a dark round tile. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FF1E3533" />
+            <size android:width="192dp" android:height="192dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_notification" android:gravity="center" android:width="72dp" android:height="72dp" />
+</layer-list>

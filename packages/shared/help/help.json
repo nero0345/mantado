@@ -1,0 +1,254 @@
+{
+  "//": "In-app help (D-139), read by the web client, the Linux app and the Android app. Every entry has German and English text. 'platforms' limits an entry to web (browser), desktop (Linux app) or android; without it the entry is everywhere. Body: paragraphs separated by an empty line, lines starting with '- ' form a list. The ids are stable: the small question marks in the apps link to them.",
+  "sections": [
+    {
+      "id": "basics",
+      "title": { "de": "So geht's", "en": "How to" },
+      "items": [
+        {
+          "id": "new-task",
+          "title": { "de": "Eine Aufgabe anlegen", "en": "Add a task" },
+          "body": {
+            "de": "Unten in den Listen steht ein Eingabefeld. Text eintippen und mit Enter bestätigen. Auf der Startseite wählst du daneben, ob die Aufgabe für heute, morgen, nächste Woche oder ohne Datum ist. In einem Projekt landet sie in diesem Projekt.\n\nEin Klick auf die Aufgabe öffnet die Details. Dort gibt es Datum und Uhrzeit, Notiz, Ort, Unteraufgaben, Labels, Priorität, Kommentare und Anhänge.",
+            "en": "At the bottom of the lists there is an input field. Type the text and press Enter. On the start page you choose next to it whether the task is for today, tomorrow, next week or without a date. In a project it goes into that project.\n\nClick a task to open its details: date and time, note, location, subtasks, labels, priority, comments and attachments."
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "new-task-android",
+          "title": { "de": "Eine Aufgabe anlegen", "en": "Add a task" },
+          "body": {
+            "de": "Der runde Plus-Knopf unten rechts öffnet die Schnellerfassung. Auf „Heute“ bekommt die Aufgabe gleich das heutige Datum, in einem Projekt landet sie dort, sonst in der Inbox. Das Mikrofon daneben nimmt sie per Sprache auf.\n\nVon außerhalb der App geht es auch: mit der Kachel „Neue Aufgabe“ in den Schnelleinstellungen, über langes Drücken auf das App-Symbol oder mit dem Plus im Widget „Heute“.\n\nEin Tipp auf die Aufgabe öffnet die Details mit Datum und Uhrzeit, Notiz, Ort, Unteraufgaben, Labels, Priorität, Kommentaren und Anhängen.",
+            "en": "The round plus button at the bottom right opens quick entry. On \"Today\" the task gets today's date right away, in a project it goes there, otherwise into the Inbox. The microphone next to it takes it by voice.\n\nIt also works from outside the app: with the \"New task\" tile in the quick settings, by long-pressing the app icon or with the plus in the \"Today\" widget.\n\nTap a task to open its details with date and time, note, location, subtasks, labels, priority, comments and attachments."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "inbox",
+          "title": { "de": "Inbox, Heute und Kalender", "en": "Inbox, Today and calendar" },
+          "body": {
+            "de": "Die Inbox sammelt, was noch ohne Projekt und ohne Datum ist: schnell Notiertes, das später einen Platz bekommt. Du findest sie unter „Aufgaben“ als ersten Schnellfilter.\n\n„Heute“ zeigt Überfälliges, Heutiges und Morgiges. Der Schalter „Meine / Delegiert“ wechselt zwischen dem, was du selbst erledigen sollst, und dem, was du anderen gegeben hast.\n\nDer Kalender zeigt einen Tag, sieben Tage, eine Woche oder drei Wochen mit allen Aufgaben, die ein Datum haben.",
+            "en": "The Inbox collects what has neither a project nor a date: quick notes that get a place later. You find it under \"Tasks\" as the first quick filter.\n\n\"Today\" shows what is overdue, due today and due tomorrow. The \"Mine / Delegated\" switch changes between what you are to do yourself and what you have given to others.\n\nThe calendar shows a day, seven days, a week or three weeks with all tasks that have a date."
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "inbox-android",
+          "title": { "de": "Inbox, Heute und Kalender", "en": "Inbox, Today and calendar" },
+          "body": {
+            "de": "Die Inbox sammelt, was noch ohne Projekt und ohne Datum ist: schnell Notiertes, das später einen Platz bekommt. Du findest sie unter „Aufgaben“ als ersten Schnellfilter.\n\n„Heute“ zeigt Überfälliges, Heutiges und Morgiges. Der Schalter „Meine / Delegiert“ wechselt zwischen dem, was du selbst erledigen sollst, und dem, was du anderen gegeben hast.\n\nIm Kalender öffnet ein Tipp den Tag, langes Drücken legt dort eine Aufgabe an.",
+            "en": "The Inbox collects what has neither a project nor a date: quick notes that get a place later. You find it under \"Tasks\" as the first quick filter.\n\n\"Today\" shows what is overdue, due today and due tomorrow. The \"Mine / Delegated\" switch changes between what you are to do yourself and what you have given to others.\n\nIn the calendar a tap opens the day, a long press adds a task there."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "projects",
+          "title": { "de": "Projekte und Einkaufslisten", "en": "Projects and shopping lists" },
+          "body": {
+            "de": "Ein Projekt fasst zusammen, was zusammengehört, etwa „Haushalt“, „Garten“ oder „Urlaub“. Es ist privat, bis du es unter „Mit anderen teilen“ für ausgewählte Personen freigibst. Alle Mitglieder sehen alle Aufgaben darin. Teilen und Mitglieder verwaltet, wer das Projekt angelegt hat.\n\nEin Projekt lässt sich als Liste oder als Kanban-Board mit den Spalten Offen, In Arbeit und Erledigt zeigen.\n\nMit „Als Einkaufsliste anzeigen“ wird es eine schlichte Einkaufsliste: Eintrag um Eintrag tippen, mit einem Tipp abhaken.",
+            "en": "A project groups what belongs together, say \"Household\", \"Garden\" or \"Holiday\". It is private until you open it to selected people under \"Share with others\". All members see all tasks in it. Sharing and members are managed by whoever created the project.\n\nA project can be shown as a list or as a Kanban board with the columns Open, In progress and Done.\n\n\"Show as shopping list\" turns it into a plain shopping list: type item after item, tick off with one tap."
+          }
+        },
+        {
+          "id": "delegate",
+          "title": { "de": "Aufgaben an andere geben", "en": "Give tasks to others" },
+          "body": {
+            "de": "In den Details einer Aufgabe wählst du unter „Zuständig“, wer sie erledigen soll. Die Person sieht sie dann unter „Meine“ und wird daran erinnert, auch wenn sie das Projekt selbst nicht sehen kann. Du findest die Aufgabe unter „Delegiert“.\n\nWer zuständig ist, kann Status, Datum, Uhrzeit und Unteraufgaben ändern. Hinweise auf Änderungen bekommt nur, wer die Aufgabe erledigen soll.\n\nIn den Einstellungen legst du unter „Neue Aufgaben zuweisen“ fest, an wen neue Aufgaben gehen, wenn du nichts anderes wählst.",
+            "en": "In a task's details you choose under \"Assignee\" who is to do it. That person then sees it under \"Mine\" and gets reminded, even without seeing the project itself. You find the task under \"Delegated\".\n\nThe assignee can change status, date, time and subtasks. Only the person who is to do a task gets notices about changes.\n\nIn the settings, \"Assign new tasks\" sets who new tasks go to unless you pick someone else."
+          }
+        },
+        {
+          "id": "recurrence",
+          "title": { "de": "Wiederkehrende Aufgaben", "en": "Repeating tasks" },
+          "body": {
+            "de": "In den Details unter „Wiederholung“: täglich, wöchentlich an bestimmten Wochentagen, monatlich (an einem Tag im Monat, am zweiten Dienstag, am letzten Tag …) oder jährlich, jeweils auch „alle 2“, „alle 3“ und so weiter. Auf Wunsch endet die Serie an einem Datum.\n\nNormalerweise zählt Mantado vom Fälligkeitsdatum weiter: Der Müll bleibt am Dienstag, auch wenn er einmal erst am Mittwoch rausging. Mit „ab dem Tag des Erledigens zählen“ zählt es vom Abhaken an, gut für Dinge wie „alle 4 Wochen die Pflanzen düngen“.\n\nBeim Abhaken springt die Aufgabe auf den nächsten Termin. Unter der Auswahl steht, wann das ist.",
+            "en": "In the details under \"Repeat\": daily, weekly on chosen weekdays, monthly (on a day of the month, on the second Tuesday, on the last day …) or yearly, each also \"every 2\", \"every 3\" and so on. If you like, the series ends on a date.\n\nNormally Mantado counts on from the due date: the bins stay on Tuesday even if they once went out on Wednesday. With \"count from the day it is done\" it counts from the tick instead, good for things like \"feed the plants every 4 weeks\".\n\nWhen ticked off, the task jumps to its next date. The line under the choice says when that is."
+          }
+        },
+        {
+          "id": "postpone",
+          "title": { "de": "Verschieben und schlummern", "en": "Postpone and snooze" },
+          "body": {
+            "de": "„Verschieben“ schiebt eine Aufgabe auf morgen, nächste Woche oder ein anderes Datum. Im Web ist das das Kalendersymbol mit dem Pfeil an jeder Aufgabe, auf Android wischst du die Aufgabe nach links (nach rechts hakt sie ab) oder nimmst den Knopf in den Details. Mantado zählt mit, wie oft eine Aufgabe schon verschoben wurde, und zeigt es in den Details. So fällt auf, was immer wieder liegen bleibt.\n\nIn einer Erinnerung gibt es außerdem „Schlummern“: Sie meldet sich in einer Stunde wieder, das Datum bleibt.",
+            "en": "\"Postpone\" moves a task to tomorrow, next week or another date. On the web it is the calendar icon with the arrow on every task; on Android you swipe the task to the left (to the right ticks it off) or use the button in the details. Mantado counts how often a task has been postponed and shows it in the details, so you notice what keeps being left.\n\nA reminder also offers \"Snooze\": it comes back in an hour and the date stays."
+          }
+        },
+        {
+          "id": "search",
+          "title": { "de": "Suchen und filtern", "en": "Search and filter" },
+          "body": {
+            "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort und Unteraufgaben; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für die ganze Familie und werden in den Einstellungen verwaltet.",
+            "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location and subtasks; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for the whole family and are managed in the settings."
+          }
+        },
+        {
+          "id": "voice",
+          "title": { "de": "Aufgaben diktieren", "en": "Dictate tasks" },
+          "body": {
+            "de": "Das Mikrofon in der App, im Widget „Heute“ oder auf der Uhr nimmt eine Aufgabe per Sprache auf. Dafür nutzt Mantado die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.\n\nDiktierte Aufgaben landen in der Inbox, von dort bekommen sie später Datum und Projekt.",
+            "en": "The microphone in the app, in the \"Today\" widget or on the watch takes a task by voice. Mantado uses the system's speech recognition for it. Mantado itself records nothing and needs no microphone permission.\n\nDictated tasks go into the Inbox, where they get a date and project later."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "share-to",
+          "title": { "de": "Aus anderen Apps teilen", "en": "Share from other apps" },
+          "body": {
+            "de": "In jeder App, die etwas teilen kann, „Teilen“ wählen und Mantado antippen. Texte und Links werden eine Aufgabe in der Inbox, Fotos und Dateien hängen als Anhang daran.",
+            "en": "In any app that can share, choose \"Share\" and tap Mantado. Texts and links become a task in the Inbox, photos and files are attached to it."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "widgets",
+          "title": { "de": "Widgets und Kachel", "en": "Widgets and tile" },
+          "body": {
+            "de": "Lange auf den Startbildschirm drücken, „Widgets“ wählen und bei Mantado eines aufziehen:\n\n- „Heute“ zeigt Überfälliges und Heutiges. Der Kreis hakt ab, der Titel öffnet, Mikrofon und Plus legen eine Aufgabe an.\n- „Offene Aufgaben“ ist klein: ein Ring mit der Zahl der offenen Aufgaben, der sich beim Abhaken füllt.\n\nDie Kachel „Neue Aufgabe“ legst du über das Stiftsymbol der Schnelleinstellungen an.",
+            "en": "Long-press the home screen, choose \"Widgets\" and drag one of Mantado's out:\n\n- \"Today\" shows what is overdue and due today. The circle ticks off, the title opens, microphone and plus add a task.\n- \"Open tasks\" is small: a ring with the number of open tasks that fills as you tick them off.\n\nAdd the \"New task\" tile through the pencil icon of the quick settings."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "watch",
+          "title": { "de": "Die Uhr", "en": "The watch" },
+          "body": {
+            "de": "Die Wear-OS-App zeigt „Heute“ zum Abhaken und nimmt neue Aufgaben per Diktat oder Tastatur in die Inbox auf. Sie bekommt alles vom Handy, Mantado muss dort also installiert und angemeldet sein.\n\n- Kachel: lange auf das Zifferblatt drücken oder in der Kachelauswahl hinzufügen.\n- Komplikationen: Zifferblatt bearbeiten, ein Feld antippen und „Mantado: offen heute“ oder „Mantado: Diktat“ wählen.\n- Seitentaste: In den Tasteneinstellungen der Uhr „Mantado Diktat“ wählen, dann startet ein Druck sofort das Diktat.",
+            "en": "The Wear OS app shows \"Today\" to tick off and takes new tasks into the Inbox by dictation or keyboard. It gets everything from the phone, so Mantado has to be installed and signed in there.\n\n- Tile: long-press the watch face or add it from the tile list.\n- Complications: edit the watch face, tap a slot and pick \"Mantado: open today\" or \"Mantado: dictate\".\n- Side button: pick \"Mantado dictate\" in the watch's button settings, then one press starts dictation."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "install-web",
+          "title": { "de": "Als App installieren", "en": "Install as an app" },
+          "body": {
+            "de": "Über HTTPS lässt sich Mantado wie eine App installieren. Es öffnet sich dann in einem eigenen Fenster, startet schneller und funktioniert offline.\n\n- Chrome und Edge: das Installationssymbol in der Adressleiste oder Menü → „Mantado installieren“.\n- Safari auf iPhone und iPad: Teilen-Knopf → „Zum Home-Bildschirm“.\n- Safari auf dem Mac: Ablage → „Zum Dock hinzufügen“.\n- Firefox am Computer kann Web-Apps nicht installieren, Mantado läuft dort als normaler Tab.",
+            "en": "Over HTTPS Mantado can be installed like an app. It then opens in its own window, starts faster and works offline.\n\n- Chrome and Edge: the install icon in the address bar or menu → \"Install Mantado\".\n- Safari on iPhone and iPad: share button → \"Add to Home Screen\".\n- Safari on the Mac: File → \"Add to Dock\".\n- Firefox on the computer cannot install web apps; Mantado runs there as a normal tab."
+          },
+          "platforms": ["web"]
+        },
+        {
+          "id": "offline",
+          "title": { "de": "Ohne Verbindung", "en": "Without a connection" },
+          "body": {
+            "de": "Mantado arbeitet offline weiter: abhaken, anlegen, ändern. Die Änderungen gehen raus, sobald der Server wieder erreichbar ist. Offline hinzugefügte Anhänge warten so lange. Ob noch etwas wartet, zeigt die Anzeige für den Abgleich.\n\nAbmelden sollte man nur mit Verbindung, sonst gehen noch nicht gesendete Änderungen verloren.",
+            "en": "Mantado keeps working offline: tick off, add, change. The changes go out as soon as the server can be reached again. Attachments added offline wait until then. The sync indicator shows whether anything is still waiting.\n\nOnly sign out while connected, otherwise changes not yet sent are lost."
+          }
+        },
+        {
+          "id": "local-mode",
+          "title": { "de": "Ohne Server und Sicherungen", "en": "Without a server, and backups" },
+          "body": {
+            "de": "Mit „Ohne Server nutzen“ auf der Anmeldeseite läuft Mantado nur auf diesem Handy und der Uhr. Dann gibt es die Daten nur hier, deshalb regelmäßig sichern: Mehr → Sicherung → „Sicherung erstellen“. Die ZIP-Datei enthält alle Aufgaben, Projekte, Einstellungen und Anhänge und lässt sich auf der Anmeldeseite mit „Sicherung einlesen“ zurückholen, auch auf einem neuen Handy.\n\nSpäter zieht Mehr → „Mit Server verbinden“ alles in ein Server-Konto um.",
+            "en": "With \"Use without a server\" on the sign-in page, Mantado runs only on this phone and the watch. The data then exists only here, so back it up regularly: More → Backup → \"Create backup\". The ZIP file holds all tasks, projects, settings and attachments and can be restored on the sign-in page with \"Restore backup\", also on a new phone.\n\nLater, More → \"Connect to a server\" moves everything into a server account."
+          },
+          "platforms": ["android"]
+        }
+      ]
+    },
+    {
+      "id": "reminders",
+      "title": { "de": "Erinnerungen", "en": "Reminders" },
+      "items": [
+        {
+          "id": "default-reminders",
+          "title": { "de": "Wann Mantado erinnert", "en": "When Mantado reminds you" },
+          "body": {
+            "de": "Unter „Meine Standard-Erinnerungen“ in den Einstellungen legst du fest, wann du an Aufgaben erinnert wirst. Neue Konten bekommen 15 Minuten vor Aufgaben mit Uhrzeit und bei ganztägigen Aufgaben den Vortag um 12 Uhr. In jeder Aufgabe lässt sich das ändern.\n\nEine Erinnerung bietet „Erledigt“ und „Morgen“ an. Ist eine Aufgabe auf einem Gerät erledigt oder verschoben, verschwindet die Erinnerung auf den anderen.",
+            "en": "Under \"My default reminders\" in the settings you set when you are reminded of tasks. New accounts get 15 minutes before tasks with a time and, for all-day tasks, the day before at noon. Every task can change that.\n\nA reminder offers \"Done\" and \"Tomorrow\". Once a task is done or postponed on one device, the reminder disappears on the others."
+          }
+        },
+        {
+          "id": "quiet-hours",
+          "title": { "de": "Ruhezeiten und Wochentage", "en": "Quiet hours and weekdays" },
+          "body": {
+            "de": "Unter „Benachrichtigungen“ stellst du für jedes Gerät eine Ruhezeit ein, zum Beispiel 22 bis 7 Uhr, und an welchen Wochentagen es sich melden darf. In der Ruhezeit und an abgewählten Tagen bleibt dieses Gerät still. Die anderen Geräte melden sich weiter, wie bei ihnen eingestellt.\n\nSo kann das Arbeitshandy am Wochenende schweigen, während das private sich meldet.",
+            "en": "Under \"Notifications\" you set quiet hours for each device, say 10 pm to 7 am, and on which weekdays it may notify you. During quiet hours and on unselected days this device stays silent. The other devices keep notifying you as set on them.\n\nThat way the work phone can stay silent at the weekend while the private one speaks up."
+          }
+        },
+        {
+          "id": "battery",
+          "title": { "de": "Erinnerungen und Hinweise kommen spät", "en": "Reminders and notices arrive late" },
+          "body": {
+            "de": "Erinnerungen plant das Handy selbst, sie kommen pünktlich, auch ohne Verbindung. Änderungen anderer holt die App beim Abgleich: sofort, solange sie offen ist, sonst etwa alle 15 Minuten.\n\nDauert es deutlich länger, ist vermutlich die Akku-Optimierung an: Mehr → Zuverlässigkeit → „Akku-Optimierung ausschalten“. Manche Hersteller haben zusätzlich eigene Energiespar-Einstellungen, auch dort sollte Mantado im Hintergrund laufen dürfen.",
+            "en": "The phone schedules reminders itself; they arrive on time, even without a connection. Changes by others are fetched when syncing: at once while the app is open, otherwise about every 15 minutes.\n\nIf it takes much longer, battery optimisation is probably on: More → Reliability → \"Turn off battery optimisation\". Some makers have their own power saving settings as well; allow Mantado to run in the background there too."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "web-notifications",
+          "title": { "de": "Im Browser kommen keine Benachrichtigungen", "en": "No notifications in the browser" },
+          "body": {
+            "de": "- Mantado muss über HTTPS geöffnet sein. Über http:// gibt es keine Benachrichtigungen.\n- Auf iPhone und iPad muss Mantado vorher zum Home-Bildschirm hinzugefügt sein.\n- Unter Einstellungen → Benachrichtigungen prüfen, ob sie für diesen Browser an sind und keine Ruhezeit sie blockiert. „Testnachricht senden“ zeigt, ob die Zustellung klappt.\n- Der Browser muss Benachrichtigungen für die Seite erlauben, das Betriebssystem für den Browser.",
+            "en": "- Mantado has to be opened over HTTPS. Over http:// there are no notifications.\n- On iPhone and iPad, Mantado has to be added to the Home Screen first.\n- Under Settings → Notifications check that they are on for this browser and no quiet hours block them. \"Send test message\" shows whether delivery works.\n- The browser has to allow notifications for the site, the operating system for the browser."
+          },
+          "platforms": ["web"]
+        },
+        {
+          "id": "desktop-notifications",
+          "title": { "de": "Meldungen auf dem Linux-Rechner", "en": "Notifications on the Linux computer" },
+          "body": {
+            "de": "Die Linux-App zeigt Erinnerungen als Desktop-Meldungen, solange sie läuft. Schließt du das Fenster, bleibt sie mit ihrem Symbol in der Leiste aktiv. Ganz beendet wird sie über „Beenden“ im Menü des Symbols. Beim ersten Start trägt sie sich in den Autostart ein und startet danach mit der Anmeldung am Rechner, ohne Fenster. Abschalten lässt sich das unter Einstellungen → Benachrichtigungen → Programmstart.",
+            "en": "The Linux app shows reminders as desktop notifications while it runs. Closing the window keeps it active with its icon in the panel. \"Quit\" in the icon's menu ends it completely. On its first start it adds itself to autostart and from then on starts without a window when you log in. Turn that off under Settings → Notifications → Startup."
+          },
+          "platforms": ["desktop"]
+        }
+      ]
+    },
+    {
+      "id": "trouble",
+      "title": { "de": "Wenn etwas nicht klappt", "en": "When something goes wrong" },
+      "items": [
+        {
+          "id": "server-address",
+          "title": { "de": "Welche Server-Adresse?", "en": "Which server address?" },
+          "body": {
+            "de": "Die Adresse, unter der euer Mantado-Server erreichbar ist, zum Beispiel https://mantado.example.org. Wer sie nicht kennt, fragt die Person, die den Server betreibt.\n\nMit einem Einladungslink musst du sie nicht eintippen: Den ganzen Link einfügen, die Adresse wird daraus übernommen. Ein Link gilt 72 Stunden und nur einmal.\n\nEine Adresse im Heimnetz wie http://192.168.1.20:3000 funktioniert nur zu Hause. Ohne HTTPS geht das Passwort unverschlüsselt durchs Netz, für unterwegs ist die HTTPS-Adresse da.",
+            "en": "The address your Mantado server can be reached at, for example https://mantado.example.org. If you don't know it, ask whoever runs the server.\n\nWith an invitation link you don't need to type it: paste the whole link and the address is taken from it. A link is valid for 72 hours and only once.\n\nAn address in the home network such as http://192.168.1.20:3000 only works at home. Without HTTPS the password travels unencrypted; for on the go there is the HTTPS address."
+          }
+        },
+        {
+          "id": "home-network",
+          "title": { "de": "Die App erreicht den Server im Heimnetz nicht", "en": "The app cannot reach the server at home" },
+          "body": {
+            "de": "Adresse mit http:// und Port prüfen. Neuere Android-Versionen brauchen die Berechtigung für Geräte im lokalen Netzwerk. Wurde sie abgelehnt, in den Systemeinstellungen unter App-Info › Berechtigungen bei Mantado erlauben.",
+            "en": "Check the address with http:// and the port. Newer Android versions need the permission for devices on the local network. If it was refused, allow it in the system settings under App info › Permissions for Mantado."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "password",
+          "title": { "de": "Passwort vergessen", "en": "Forgotten password" },
+          "body": {
+            "de": "Ein Admin kann unter Einstellungen → Nutzer verwalten ein neues setzen. Hat der einzige Admin sein Passwort vergessen, setzt die Person, die den Server betreibt, es dort zurück.\n\nNach zu vielen Fehlversuchen lehnt der Server Anmeldungen kurz ab. Eine Minute warten und noch einmal versuchen.",
+            "en": "An admin can set a new one under Settings → Manage users. If the only admin has forgotten theirs, whoever runs the server resets it there.\n\nAfter too many failed attempts the server refuses sign-ins for a short while. Wait a minute and try again."
+          }
+        },
+        {
+          "id": "lost-device",
+          "title": { "de": "Ein Gerät ist weg", "en": "A device is lost" },
+          "body": {
+            "de": "Unter Einstellungen → Geräte sperren. Es ist sofort abgemeldet und bekommt keine Daten mehr. Wer zusätzlich sein Passwort ändert, meldet damit alle anderen Geräte ab.",
+            "en": "Block it under Settings → Devices. It is signed out at once and gets no more data. Changing your password as well signs out all other devices."
+          }
+        },
+        {
+          "id": "watch-trouble",
+          "title": { "de": "Die Uhr findet das Handy nicht", "en": "The watch cannot find the phone" },
+          "body": {
+            "de": "- Mantado muss auf dem gekoppelten Handy installiert und angemeldet sein. Dort einmal öffnen und das Handy in der Nähe der Uhr lassen.\n- Die Uhr muss mit dem Handy verbunden sein, über Bluetooth oder dasselbe WLAN.\n- Handy- und Uhr-App müssen aus derselben Quelle stammen. Eine selbst gebaute Uhr-App findet keine Handy-App von GitHub und umgekehrt.",
+            "en": "- Mantado has to be installed and signed in on the paired phone. Open it there once and keep the phone near the watch.\n- The watch has to be connected to the phone, by Bluetooth or the same Wi-Fi.\n- Phone and watch app have to come from the same source. A self-built watch app does not find a phone app from GitHub and vice versa."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "privacy",
+          "title": { "de": "Wohin gehen meine Daten?", "en": "Where does my data go?" },
+          "body": {
+            "de": "Nur auf euren eigenen Server und eure Geräte. Aufgaben und Projekte sehen nur die Personen, denen sie gehören oder mit denen sie geteilt sind. Alle Konten sehen die Namen der anderen, damit man Aufgaben vergeben kann.\n\nEinzige Ausnahme sind Benachrichtigungen im Browser: Der Server übergibt sie dem Push-Dienst des Browsers, der sie zustellt. Der Inhalt ist Ende-zu-Ende verschlüsselt. Die Android- und die Linux-App nutzen gar keinen Push-Dienst.",
+            "en": "Only to your own server and your devices. Tasks and projects are seen only by the people they belong to or are shared with. All accounts see the others' names, so tasks can be handed out.\n\nThe one exception is browser notifications: the server hands them to the browser's push service, which delivers them. The content is end-to-end encrypted. The Android and Linux apps use no push service at all."
+          }
+        }
+      ]
+    }
+  ]
+}

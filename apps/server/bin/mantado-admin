@@ -1,0 +1,3 @@
+#!/bin/sh
+# Account rescue inside the container (D-133): docker exec mantado mantado-admin reset-password <name>
+exec node --disable-warning=ExperimentalWarning /app/apps/server/src/admin.ts "$@"

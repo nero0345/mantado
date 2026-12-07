@@ -1,0 +1,343 @@
+import { useMemo, useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import { Pencil, Plus, ShoppingCart, Users } from 'lucide-react';
+import { NO_TOPIC_FILTER, buildKanban, buildTopicList, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
+import { ColorDot, Dialog, Segmented } from '../components/common.tsx';
+import { Kanban } from '../components/Kanban.tsx';
+import { ShoppingList } from '../components/ShoppingList.tsx';
+import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
+import { createTopic, deleteTopic, updateTopic } from '../lib/actions.ts';
+import { TOPIC_COLORS, userName } from '../lib/format.ts';
+import { useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
+import { FlatWaveBand, WaveHeader } from '../components/PageHeader.tsx';
+
+export function TopicsPage() {
+  const topics = useTopics();
+  const tasks = useTasks();
+  const { users } = useMaps();
+  const [creating, setCreating] = useState(false);
+  const openCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of tasks) {
+      if (t.topic_id && !t.parent_id && !t.deleted_at && t.status !== 'done') m.set(t.topic_id, (m.get(t.topic_id) ?? 0) + 1);
+    }
+    return m;
+  }, [tasks]);
+
+  return (
+    <>
+      <WaveHeader
+        title={t('Projekte')}
+        actions={
+          <button className="btn btn--secondary" onClick={() => setCreating(true)}>
+            <Plus size={18} /> {t('Neues Projekt')}
+          </button>
+        }
+      />
+      <div className="page">
+        <p className="hint page__hint">
+          {t('Jede Aufgabe gehört zu höchstens einem Projekt. Das Projekt bestimmt, wer sie sieht: ein privates nur du, ein geteiltes alle Mitglieder.')}
+        </p>
+        {topics.length === 0 ? (
+          <p className="empty">{t('Noch keine Projekte. Lege zum Beispiel „Haushalt“ oder „Urlaub“ an.')}</p>
+        ) : (
+          <ul className="card-list">
+            {topics.map((topic) => (
+              <li key={topic.id}>
+                <Link href={`/topics/${topic.id}`} className="card-list__item">
+                  <ColorDot color={topic.color} size={12} />
+                  <span className="card-list__title">{topic.name}</span>
+                  {topic.shared && (
+                    <span className="chip">
+                      <Users size={12} />{' '}
+                      {topic.access === 'member' ? t('geteilt von {name}', { name: userName(users, topic.owner_id) }) : t('geteilt')}
+                    </span>
+                  )}
+                  <span className="card-list__count">{openCounts.get(topic.id) ?? 0}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {creating && <TopicDialog onClose={() => setCreating(false)} />}
+      </div>
+    </>
+  );
+}
+
+export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => void }) {
+  const session = useSession();
+  const users = useUsers();
+  const [, navigate] = useLocation();
+  const me = session!.user.id;
+  const isOwner = !topic || topic.owner_id === me;
+  const [name, setName] = useState(topic?.name ?? '');
+  const [color, setColor] = useState(topic?.color ?? TOPIC_COLORS[0]!);
+  const [shared, setShared] = useState(topic?.shared ?? false);
+  const [members, setMembers] = useState<string[]>(topic?.member_ids ?? []);
+  const [shopping, setShopping] = useState(topic?.shopping ?? false);
+  const others = users.filter((u) => u.id !== (topic?.owner_id ?? me) && !u.disabled);
+
+  const save = async () => {
+    if (!name.trim()) return;
+    if (topic) {
+      await updateTopic(topic.id, {
+        name: name.trim(),
+        color,
+        shopping,
+        ...(isOwner ? { shared, member_ids: shared ? members : [] } : {}),
+      });
+    } else {
+      const created = await createTopic({ name, color, shared, member_ids: shared ? members : [], shopping });
+      navigate(`/topics/${created.id}`);
+    }
+    onClose();
+  };
+
+  return (
+    <Dialog title={topic ? t('Projekt bearbeiten') : t('Neues Projekt')} onClose={onClose}>
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <label className="field">
+          <span className="field__label">{t('Name')}</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} autoFocus />
+        </label>
+        <div className="field">
+          <span className="field__label">{t('Farbe')}</span>
+          <div className="swatches" role="radiogroup" aria-label={t('Farbe')}>
+            {TOPIC_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={c === color}
+                aria-label={c}
+                className={`swatch${c === color ? ' is-active' : ''}`}
+                style={{ background: c }}
+                onClick={() => setColor(c)}
+              />
+            ))}
+          </div>
+        </div>
+        <label className="toggle">
+          <input type="checkbox" checked={shopping} onChange={(e) => setShopping(e.target.checked)} />
+          <span>
+            {t('Als Einkaufsliste anzeigen')}
+            <small className="toggle__hint">{t('Ein Tipp hakt ab, Erledigtes rutscht nach unten.')}</small>
+          </span>
+        </label>
+        {isOwner ? (
+          <>
+            <label className="toggle">
+              <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
+              <span>{t('Mit anderen teilen')}</span>
+            </label>
+            {shared && (
+              <fieldset className="field">
+                <legend className="field__label">{t('Mitglieder')}</legend>
+                {others.length === 0 && <p className="hint">{t('Es gibt noch keine anderen Konten.')}</p>}
+                {others.map((u) => (
+                  <label key={u.id} className="toggle">
+                    <input
+                      type="checkbox"
+                      checked={members.includes(u.id)}
+                      onChange={(e) => setMembers(e.target.checked ? [...members, u.id] : members.filter((m) => m !== u.id))}
+                    />
+                    <span>{u.display_name}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </>
+        ) : (
+          <p className="hint">{t('Teilen und Mitglieder verwaltet die Eigentümerin bzw. der Eigentümer des Projekts.')}</p>
+        )}
+        <div className="form__actions">
+          {topic && isOwner && (
+            <button
+              type="button"
+              className="btn btn--danger"
+              onClick={() => {
+                if (confirm(t('Projekt „{name}“ löschen? Die Aufgaben landen in der Inbox der Person, die sie angelegt hat.', { name: topic.name }))) {
+                  void deleteTopic(topic.id);
+                  onClose();
+                  navigate('/topics');
+                }
+              }}
+            >
+              {t('Löschen')}
+            </button>
+          )}
+          <span className="spacer" />
+          <button type="button" className="btn btn--secondary" onClick={onClose}>
+            {t('Abbrechen')}
+          </button>
+          <button type="submit" className="btn btn--primary">
+            {t('Speichern')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+type TopicView = 'list' | 'kanban';
+const VIEW_KEY = 'mantado.topicView';
+
+function storedView(): TopicView {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'kanban' ? 'kanban' : 'list';
+  } catch {
+    return 'list';
+  }
+}
+
+export function TopicPage({ id }: { id: string }) {
+  const ctx = useRowContext();
+  const tasks = useTasks();
+  const topic = ctx.topics.get(id);
+  const [sort, setSort] = useState<TopicSort>('manual');
+  const [view, setView] = useState<TopicView>(storedView);
+  const [filter, setFilter] = useState<TopicFilter>(NO_TOPIC_FILTER);
+  const [editing, setEditing] = useState(false);
+  const list = useMemo(() => buildTopicList(tasks, id, sort, filter, ctx.me), [tasks, id, sort, filter, ctx.me]);
+  const board = useMemo(() => buildKanban(tasks, id, filter, ctx.me), [tasks, id, filter, ctx.me]);
+
+  if (!topic) {
+    return (
+      <div className="page">
+        <p className="empty">{t('Dieses Projekt gibt es nicht (mehr) oder es ist nicht für dich freigegeben.')}</p>
+      </div>
+    );
+  }
+  const memberIds = [topic.owner_id, ...topic.member_ids];
+  const members = memberIds.map((u) => userName(ctx.users, u));
+  const changeView = (v: TopicView) => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // private mode: the choice just isn't remembered
+    }
+  };
+  const filtered = filter.assignee !== null || filter.label !== null;
+  const kanban = view === 'kanban' && !topic.shopping;
+
+  return (
+    <>
+      <FlatWaveBand />
+      <div className={`page page--with-quickadd${kanban ? ' page--wide' : ''}`}>
+        <header className="page__header">
+          <h1>
+            {topic.shopping ? <ShoppingCart size={20} aria-hidden /> : <ColorDot color={topic.color} size={14} />} {topic.name}
+          </h1>
+          <button className="icon-btn" onClick={() => setEditing(true)} aria-label={t('Projekt bearbeiten')}>
+            <Pencil size={18} />
+          </button>
+          {topic.shared && (
+            <span className="page__subtitle">
+              <Users size={14} /> {members.join(', ')}
+            </span>
+          )}
+        </header>
+        {!topic.shopping && (
+          <div className="toolbar toolbar--row">
+            <Segmented
+              label={t('Ansicht')}
+              value={view}
+              onChange={changeView}
+              options={[
+                { value: 'list', label: t('Liste') },
+                { value: 'kanban', label: t('Kanban') },
+              ]}
+            />
+            {view === 'list' && (
+              <Segmented
+                label={t('Sortierung')}
+                value={sort}
+                onChange={setSort}
+                options={[
+                  { value: 'manual', label: t('Manuell') },
+                  { value: 'date', label: t('Datum') },
+                  { value: 'priority', label: t('Priorität') },
+                ]}
+              />
+            )}
+            <button
+              type="button"
+              className={`chip chip--select${filter.assignee === 'me' ? ' is-active' : ''}`}
+              aria-pressed={filter.assignee === 'me'}
+              onClick={() => setFilter({ ...filter, assignee: filter.assignee === 'me' ? null : 'me' })}
+            >
+              {t('Mir zugewiesen')}
+            </button>
+            <select
+              className="input input--inline input--compact"
+              aria-label={t('Nach Zuständigen filtern')}
+              value={filter.assignee ?? ''}
+              onChange={(e) => setFilter({ ...filter, assignee: e.target.value || null })}
+            >
+              <option value="">{t('Alle Zuständigen')}</option>
+              <option value="me">{t('Mir')}</option>
+              <option value="nobody">{t('Niemandem')}</option>
+              {memberIds
+                .filter((u) => u !== ctx.me)
+                .map((u) => (
+                  <option key={u} value={u}>
+                    {userName(ctx.users, u)}
+                  </option>
+                ))}
+            </select>
+            {ctx.labels.size > 0 && (
+              <select
+                className="input input--inline input--compact"
+                aria-label={t('Nach Label filtern')}
+                value={filter.label ?? ''}
+                onChange={(e) => setFilter({ ...filter, label: e.target.value || null })}
+              >
+                <option value="">{t('Alle Labels')}</option>
+                {[...ctx.labels.values()].map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {filtered && (
+              <button type="button" className="btn btn--secondary btn--sm" onClick={() => setFilter(NO_TOPIC_FILTER)}>
+                {t('Filter zurücksetzen')}
+              </button>
+            )}
+          </div>
+        )}
+        {topic.shopping ? (
+          <ShoppingList topicId={topic.id} />
+        ) : kanban ? (
+          <Kanban board={board} ctx={ctx} />
+        ) : (
+          <>
+            <TaskSection
+              title={t('Offen')}
+              tasks={list.open}
+              ctx={ctx}
+              showDate
+              showTopic={false}
+              empty={filtered ? t('Keine offenen Aufgaben für diesen Filter.') : t('Keine offenen Aufgaben.')}
+            />
+            {list.done.length > 0 && <TaskSection title={t('Erledigt')} tasks={list.done} ctx={ctx} showTopic={false} collapsible />}
+          </>
+        )}
+        <QuickAdd
+          targets={[{ key: 'topic', label: topic.name, fields: { topic_id: topic.id } }]}
+          placeholder={topic.shopping ? t('Was fehlt?') : undefined}
+        />
+        {editing && <TopicDialog topic={topic} onClose={() => setEditing(false)} />}
+      </div>
+    </>
+  );
+}

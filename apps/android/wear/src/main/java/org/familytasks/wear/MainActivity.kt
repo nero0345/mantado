@@ -1,0 +1,378 @@
+package org.familytasks.wear
+
+// "Heute" on the watch: tick off, and dictate or type new tasks into the inbox (D-083, D-085).
+
+import android.Manifest
+import android.app.Activity
+import android.app.RemoteInput
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.view.inputmethod.EditorInfo
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.CheckboxButton
+import androidx.wear.compose.material3.ColorScheme
+import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledTonalIconButton
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.LocalTextStyle
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
+import androidx.wear.input.RemoteInputIntentHelper
+import androidx.wear.input.wearableExtender
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.familytasks.wearlink.WatchTask
+import org.familytasks.wearlink.tr
+
+class MainActivity : ComponentActivity() {
+    /** Counts "start dictation" requests from the tile; each new value opens the speech input. */
+    private val captureRequests = mutableIntStateOf(0)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CAPTURE, false)) captureRequests.intValue++
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+        setContent { WatchTheme { TodayScreen(captureRequests.intValue) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_CAPTURE, false)) captureRequests.intValue++
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Sends what waits and asks the phone for a fresh list.
+        lifecycleScope.launch { PhoneLink.sync(this@MainActivity) }
+    }
+
+    companion object {
+        const val EXTRA_CAPTURE = "capture"
+        private const val INPUT_KEY = "title"
+
+        fun captureIntent(context: Context) = Intent(context, MainActivity::class.java).putExtra(EXTRA_CAPTURE, true)
+
+        /** The system's speech input; the keyboard/voice picker where speech is missing. */
+        fun dictationIntents(): List<Intent> {
+            val speech = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Neue Aufgabe"))
+            val input = RemoteInputIntentHelper.createActionRemoteInputIntent()
+            RemoteInputIntentHelper.putRemoteInputsExtra(
+                input,
+                listOf(
+                    RemoteInput.Builder(INPUT_KEY).setLabel(tr("Neue Aufgabe")).wearableExtender {
+                        setEmojisAllowed(false)
+                        setInputActionType(EditorInfo.IME_ACTION_DONE)
+                    }.build(),
+                ),
+            )
+            return listOf(speech, input)
+        }
+
+        fun dictationResult(data: Intent?): String? {
+            data ?: return null
+            data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { return it.trim().ifEmpty { null } }
+            return RemoteInput.getResultsFromIntent(data)?.getCharSequence(INPUT_KEY)?.toString()?.trim()?.ifEmpty { null }
+        }
+    }
+}
+
+private val Accent = Color(0xFFA9CDE3)
+
+@Composable
+fun WatchTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = ColorScheme(
+            primary = Accent,
+            onPrimary = Color(0xFF13202C),
+            primaryContainer = Color(0xFF22384D),
+            onPrimaryContainer = Color(0xFFC6DEEC),
+        ),
+        content = content,
+    )
+}
+
+/** What the watch shows: the list, the keyboard input, or the confirmation after a capture. */
+private sealed interface Screen {
+    data object Today : Screen
+    data object Typing : Screen
+    /** After a capture (D-085); [sent] is null while the phone is asked, then whether it took the task. */
+    data class Captured(val id: String, val title: String, val typed: Boolean, val sent: Boolean? = null) : Screen
+}
+
+/** The confirmation goes back to the list by itself after this long. */
+private const val CAPTURED_MS = 10_000L
+
+@Composable
+private fun TodayScreen(captureRequest: Int) {
+    val context = LocalContext.current
+    val store = WatchStore.get(context)
+    val state by store.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var screen by remember { mutableStateOf<Screen>(Screen.Today) }
+
+    fun capture(title: String, typed: Boolean) {
+        val action = store.capture(title)
+        val captured = Screen.Captured(action.id, action.title, typed)
+        screen = captured
+        scope.launch {
+            val sent = PhoneLink.sync(context)
+            if (screen == captured) screen = captured.copy(sent = sent)
+        }
+    }
+
+    val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(it, typed = false) }
+    }
+    fun dictate() {
+        // Speech first; where it is missing, the system input (voice or keyboard), then our own field.
+        for (intent in MainActivity.dictationIntents()) {
+            try {
+                input.launch(intent)
+                return
+            } catch (e: ActivityNotFoundException) {
+                continue
+            }
+        }
+        screen = Screen.Typing
+    }
+    LaunchedEffect(captureRequest) { if (captureRequest > 0) dictate() }
+
+    fun toggle(task: WatchTask, done: Boolean) {
+        store.setDone(task.id, done)
+        WatchSurfaces.refresh(context)
+        scope.launch { PhoneLink.sync(context) }
+    }
+
+    BackHandler(enabled = screen != Screen.Today) { screen = Screen.Today }
+    AppScaffold {
+        when (val s = screen) {
+            Screen.Today -> TodayList(state, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing })
+            Screen.Typing -> TypingScreen(onSave = { capture(it, typed = true) })
+            is Screen.Captured -> CapturedScreen(
+                s,
+                onAnother = { if (s.typed) screen = Screen.Typing else dictate() },
+                onDone = { screen = Screen.Today },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TodayList(state: WatchState, onToggle: (WatchTask, Boolean) -> Unit, onDictate: () -> Unit, onType: () -> Unit) {
+    val listState = rememberTransformingLazyColumnState()
+    val shown = state.shown?.takeIf { it.loggedIn }
+    val status = statusLine(state)
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = {
+            EdgeButton(onClick = onDictate) {
+                Icon(painterResource(R.drawable.ic_mic), contentDescription = tr("Neue Aufgabe diktieren"))
+            }
+        },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item { ListHeader { Text(tr("Heute")) } }
+            // New tasks right at the top: with a long list the edge button is far down (D-133).
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                ) {
+                    FilledTonalIconButton(onClick = onDictate) {
+                        Icon(painterResource(R.drawable.ic_mic), contentDescription = tr("Neue Aufgabe diktieren"))
+                    }
+                    FilledTonalIconButton(onClick = onType) {
+                        Icon(painterResource(R.drawable.ic_keyboard), contentDescription = tr("Neue Aufgabe tippen"))
+                    }
+                }
+            }
+            if (shown != null) {
+                items(shown.tasks, key = { it.id }) { task ->
+                    TaskItem(task, shown.today) { onToggle(task, it) }
+                }
+                if (shown.tasks.isEmpty()) {
+                    item {
+                        Text(
+                            tr("Für heute ist nichts offen."),
+                            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+            if (status != null) {
+                item {
+                    Text(
+                        status,
+                        Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 8.dp),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A text field that opens the watch keyboard right away. */
+@Composable
+private fun TypingScreen(onSave: (String) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val listState = rememberTransformingLazyColumnState()
+    fun save() = text.trim().takeIf { it.isNotEmpty() }?.let(onSave)
+    LaunchedEffect(Unit) {
+        focus.requestFocus()
+        keyboard?.show()
+    }
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = { EdgeButton(onClick = { save() }, enabled = text.isNotBlank()) { Text(tr("Speichern")) } },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item { ListHeader { Text(tr("Neue Aufgabe")) } }
+            item {
+                val colors = MaterialTheme.colorScheme
+                BasicTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                        .background(colors.surfaceContainer, RoundedCornerShape(24.dp))
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+                    cursorBrush = SolidColor(colors.primary),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    maxLines = 3,
+                    decorationBox = { field ->
+                        if (text.isEmpty()) Text(tr("Titel"), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        field()
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** "Noch eine" (D-085): the next task right away, by the same way as the last one. */
+@Composable
+private fun CapturedScreen(s: Screen.Captured, onAnother: () -> Unit, onDone: () -> Unit) {
+    val listState = rememberTransformingLazyColumnState()
+    LaunchedEffect(s.id) {
+        delay(CAPTURED_MS)
+        onDone()
+    }
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = { EdgeButton(onClick = onAnother) { Text(tr("Noch eine")) } },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item {
+                Icon(
+                    painterResource(R.drawable.ic_check), contentDescription = null,
+                    modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            item {
+                Text(
+                    s.title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            item {
+                Text(
+                    capturedStatus(s.sent), Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                CompactButton(onClick = onDone, modifier = Modifier.padding(top = 4.dp)) { Text(tr("Fertig")) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit) {
+    val meta = watchMeta(task, today)
+    val overdue = isOverdue(task, today) && !task.done
+    CheckboxButton(
+        checked = task.done,
+        onCheckedChange = onChange,
+        modifier = Modifier.fillMaxWidth(),
+        secondaryLabel = meta?.let {
+            {
+                Text(
+                    it, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    ) {
+        Text(
+            task.title, maxLines = 3, overflow = TextOverflow.Ellipsis,
+            textDecoration = if (task.done) TextDecoration.LineThrough else null,
+            // Long German words ("Geburtstagsgeschenk") break with a hyphen, not anywhere.
+            style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto),
+        )
+    }
+}

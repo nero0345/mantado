@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_description">What is open today and from before, to tick off</string>
+    <string name="widget_count">Open tasks</string>
+    <string name="widget_count_description">How much is still open today. When all is done, the manta glides through.</string>
+    <string name="widget_count_preview_label">2 of 5 done</string>
+</resources>

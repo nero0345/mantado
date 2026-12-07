@@ -1,0 +1,17 @@
+# Mantado built from this checkout:   cp .env.example .env   (set ADMIN_*, PUBLIC_URL)
+#                                     docker compose up -d --build
+# Same container (mantado), volume (mantado-daten) and settings as deploy/portainer-stack.yml, which
+# pulls the prebuilt image instead (D-133). Change settings there, not here.
+name: mantado
+
+services:
+  app:
+    extends:
+      file: deploy/portainer-stack.yml
+      service: app
+    build: .
+    image: mantado:local
+
+volumes:
+  daten:
+    name: mantado-daten

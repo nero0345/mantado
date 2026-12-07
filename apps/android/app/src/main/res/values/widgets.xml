@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names and descriptions of the widgets in the launcher's widget list. The texts inside the
+     widgets come from tr() like the rest of the app; the launcher follows the system language. -->
+<resources>
+    <string name="widget_today">Heute</string>
+    <string name="widget_today_description">Was heute und von früher offen ist, zum Abhaken</string>
+    <string name="widget_count">Offene Aufgaben</string>
+    <string name="widget_count_description">Wie viel heute noch offen ist. Ist alles geschafft, gleitet der Manta durch.</string>
+    <string name="widget_count_preview_label">2 von 5 geschafft</string>
+</resources>

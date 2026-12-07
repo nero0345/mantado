@@ -1,0 +1,571 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
+import { Link } from 'wouter';
+import { LANGUAGES, t, type AppRelease, type AttachmentUsage, type Device, type Label, type Me, type User } from '@family-tasks/shared';
+import { ColorDot, Segmented } from '../components/common.tsx';
+import { Popover } from '../components/Popover.tsx';
+import { NotificationSettings } from '../components/NotificationSettings.tsx';
+import { api, ApiRequestError } from '../lib/api.ts';
+import { createLabel, deleteLabel, updateLabel } from '../lib/actions.ts';
+import { formatBytes } from '../lib/attachments.ts';
+import { TOPIC_COLORS, formatTimestamp } from '../lib/format.ts';
+import { useLabels, useSession } from '../lib/hooks.ts';
+import { getSession, setSession } from '../lib/session.ts';
+import { forgetPushSubscription } from '../lib/notifications.ts';
+import { apiUrl, webOrigin } from '../lib/platform.ts';
+import { sync } from '../lib/sync.ts';
+import { langChoice, setLangChoice, type LangChoice } from '../lib/language.ts';
+import { MantaPicker } from '../components/Manta.tsx';
+import { ThemePicker } from '../components/ThemePicker.tsx';
+import { showToast } from '../lib/ui-state.ts';
+import { WaveHeader } from '../components/PageHeader.tsx';
+
+function errorText(err: unknown): string {
+  if (err instanceof ApiRequestError) {
+    if (err.status === 409) return t('Konflikt: {message}', { message: err.message });
+    if (err.status === 403) return t('Nicht erlaubt.');
+    if (err.code === 'validation') return t('Ungültige Eingabe.');
+    return err.message;
+  }
+  return t('Server nicht erreichbar (diese Einstellung braucht eine Verbindung).');
+}
+
+export async function logout(): Promise<void> {
+  const pending = await sync.client.pendingCount();
+  if (pending > 0 && !confirm(t('{n} Änderungen sind noch nicht übertragen und gehen beim Abmelden verloren. Trotzdem abmelden?', { n: pending }))) {
+    return;
+  }
+  try {
+    await api('POST', '/auth/logout');
+  } catch {
+    // offline: the token stays valid on the server; it can be blocked from another device
+  }
+  await forgetPushSubscription();
+  await sync.reset();
+  setSession(null);
+}
+
+export function SettingsPage() {
+  const session = useSession()!;
+  return (
+    <>
+      <WaveHeader title={t('Einstellungen')} />
+      <div className="page">
+        <Profile me={session.user} />
+        <Appearance />
+        <NotificationSettings />
+        <Labels />
+        <Storage />
+        <Devices />
+        <AndroidApp />
+        {session.user.role === 'admin' && <Admin />}
+        <section className="panel">
+          <h2>{t('Hilfe')}</h2>
+          <p className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</p>
+          <Link href="/help" className="btn btn--secondary">
+            <CircleHelp size={18} /> {t('Hilfe öffnen')}
+          </Link>
+        </section>
+        <section className="panel">
+          <button className="btn btn--secondary" onClick={() => void logout()}>
+            <LogOut size={18} /> {t('Abmelden')}
+          </button>
+        </section>
+      </div>
+    </>
+  );
+}
+
+/** Colour scheme (D-114, D-118), language (D-115) and manta (D-117) of this device. */
+function Appearance() {
+  return (
+    <section className="panel">
+      <h2>{t('Darstellung')}</h2>
+      <div className="field">
+        <span className="field__label">{t('Farbschema')}</span>
+        <ThemePicker />
+      </div>
+      <div className="field">
+        <span className="field__label">Sprache · Language</span>
+        <Segmented<LangChoice>
+          label="Sprache · Language"
+          value={langChoice()}
+          options={[{ value: 'system', label: t('Wie System') }, ...LANGUAGES]}
+          onChange={setLangChoice}
+        />
+      </div>
+      <div className="field">
+        <span className="field__label">{t('Manta')}</span>
+        <MantaPicker />
+        <p className="hint">{t('Der Manta zeigt sich ab und zu von selbst. Wo sonst noch, findest du selbst heraus.')}</p>
+      </div>
+      <p className="hint">{t('Gilt nur für dieses Gerät bzw. diesen Browser.')}</p>
+    </section>
+  );
+}
+
+function Profile({ me }: { me: Me }) {
+  const [name, setName] = useState(me.display_name);
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  return (
+    <section className="panel">
+      <h2>{t('Profil')}</h2>
+      <form
+        className="form-row"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            const user = await api<Me>('PATCH', '/me', { display_name: name.trim() });
+            setSession({ ...getSession()!, user });
+            showToast(t('Anzeigename gespeichert'));
+            sync.schedule(0);
+          } catch (err) {
+            showToast(errorText(err), 'error');
+          }
+        }}
+      >
+        <label className="field field--grow">
+          <span className="field__label">{t('Anzeigename')}</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+        </label>
+        <button className="btn btn--secondary" type="submit">
+          {t('Speichern')}
+        </button>
+      </form>
+      <p className="hint">{t('Benutzername: {name}', { name: me.username })} · {t('Rolle: {role}', { role: me.role === 'admin' ? t('Admin') : t('Nutzer') })}</p>
+      <AssignSetting me={me} />
+      <form
+        className="form-row form-row--stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            await api('POST', '/me/password', { current_password: current, new_password: next, revoke_other_devices: true });
+            setCurrent('');
+            setNext('');
+            showToast(t('Passwort geändert. Andere Geräte wurden abgemeldet.'));
+          } catch (err) {
+            showToast(err instanceof ApiRequestError && err.status === 403 ? t('Das aktuelle Passwort stimmt nicht.') : errorText(err), 'error');
+          }
+        }}
+      >
+        <label className="field field--grow">
+          <span className="field__label">{t('Aktuelles Passwort')}</span>
+          <input className="input" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+        </label>
+        <label className="field field--grow">
+          <span className="field__label">{t('Neues Passwort (mind. 10 Zeichen)')}</span>
+          <input className="input" type="password" value={next} onChange={(e) => setNext(e.target.value)} minLength={10} autoComplete="new-password" required />
+        </label>
+        <button className="btn btn--secondary" type="submit">
+          {t('Ändern')}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+/** D-097: whether new tasks are assigned to their creator or to nobody. */
+function AssignSetting({ me }: { me: Me }) {
+  const [busy, setBusy] = useState(false);
+  const on = me.assign_new_tasks_to_me ?? false;
+  const change = async (value: boolean) => {
+    setBusy(true);
+    try {
+      const user = await api<Me>('PATCH', '/me', { assign_new_tasks_to_me: value });
+      setSession({ ...getSession()!, user });
+    } catch (err) {
+      showToast(errorText(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="field">
+      <span className="field__label">{t('Neue Aufgaben zuweisen an')}</span>
+      <Segmented
+        label={t('Neue Aufgaben zuweisen an')}
+        value={on ? 'me' : 'nobody'}
+        disabled={busy}
+        onChange={(v) => void change(v === 'me')}
+        options={[
+          { value: 'nobody', label: t('Niemanden') },
+          { value: 'me', label: t('Mich') },
+        ]}
+      />
+      <span className="hint">
+        {on
+          ? t('Was du anlegst, ist dir zugewiesen. Andere sehen es in geteilten Projekten, aber nicht unter „Meine“.')
+          : t('Was du anlegst, ist niemandem zugewiesen. In geteilten Projekten steht es bei allen unter „Meine“, bis es jemand übernimmt.')}
+      </span>
+    </div>
+  );
+}
+
+function Labels() {
+  const labels = useLabels();
+  const [name, setName] = useState('');
+  return (
+    <section className="panel">
+      <h2>{t('Labels')}</h2>
+      <p className="hint">{t('Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für die ganze Familie.')}</p>
+      <ul className="settings-list">
+        {labels.map((l, i) => (
+          <li key={l.id} className="label-row">
+            <LabelColor label={l} />
+            <input
+              className="input input--inline"
+              defaultValue={l.name}
+              aria-label={t('Label {n}', { n: i + 1 })}
+              maxLength={60}
+              onBlur={(e) => {
+                const v = e.target.value.trim();
+                if (v && v !== l.name) void updateLabel(l.id, { name: v });
+              }}
+            />
+            <button className="icon-btn icon-btn--danger" aria-label={t('Label „{name}“ löschen', { name: l.name })} onClick={() => void deleteLabel(l.id)}>
+              <Trash2 size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="form-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          void createLabel({ name, color: TOPIC_COLORS[labels.length % TOPIC_COLORS.length]! });
+          setName('');
+        }}
+      >
+        <input className="input field--grow" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Neues Label')} maxLength={60} aria-label={t('Neues Label')} />
+        <button className="btn btn--secondary" type="submit">
+          <Plus size={18} /> {t('Hinzufügen')}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+/** A round button in the label's colour; it opens all colours to pick from. */
+function LabelColor({ label }: { label: Label }) {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        className="label-color"
+        style={{ background: label.color ?? 'var(--text-subtle)' }}
+        aria-label={t('Farbe von „{name}“ ändern', { name: label.name })}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      />
+      {open && (
+        <Popover anchor={anchor} onClose={() => setOpen(false)} title={t('Farbe')} subtitle={label.name}>
+          <div className="swatches popover__swatches" role="radiogroup" aria-label={t('Farbe')}>
+            {TOPIC_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={c === label.color}
+                aria-label={c}
+                className={`swatch${c === label.color ? ' is-active' : ''}`}
+                style={{ background: c }}
+                onClick={() => {
+                  setOpen(false);
+                  if (c !== label.color) void updateLabel(label.id, { color: c });
+                }}
+              />
+            ))}
+          </div>
+        </Popover>
+      )}
+    </>
+  );
+}
+
+/** Attachment storage of the household (ATTACHMENT_STORAGE_GB on the server). */
+function Storage() {
+  const [usage, setUsage] = useState<AttachmentUsage | null | 'offline'>(null);
+  useEffect(() => {
+    api<AttachmentUsage>('GET', '/attachments/usage').then(setUsage, () => setUsage('offline'));
+  }, []);
+  if (usage === null) return null;
+  return (
+    <section className="panel">
+      <h2>{t('Speicher für Anhänge')}</h2>
+      {usage === 'offline' ? (
+        <p className="hint">{t('Nur mit Verbindung zum Server sichtbar.')}</p>
+      ) : (
+        <>
+          <p>
+            {usage.limit_bytes === null
+              ? t('{used} belegt (kein Gesamtlimit)', { used: formatBytes(usage.used_bytes) })
+              : t('{used} von {limit} belegt', { used: formatBytes(usage.used_bytes), limit: formatBytes(usage.limit_bytes) })}
+          </p>
+          {usage.limit_bytes !== null && (
+            <meter className="storage-meter" min={0} max={usage.limit_bytes} high={usage.limit_bytes * 0.9} value={usage.used_bytes} />
+          )}
+          <p className="hint">
+            {usage.count === 1 ? t('1 Anhang im ganzen Haushalt') : t('{n} Anhänge im ganzen Haushalt', { n: usage.count })} ·{' '}
+            {t('höchstens {size} pro Datei. Die Grenzen legt der Server fest (ATTACHMENT_STORAGE_GB, MAX_ATTACHMENT_MB).', { size: formatBytes(usage.max_file_bytes) })}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Download of the Android app, when the server offers one (D-125). */
+function AndroidApp() {
+  const [release, setRelease] = useState<AppRelease | null>(null);
+  useEffect(() => {
+    api<AppRelease>('GET', '/apps/android').then(setRelease, () => setRelease(null));
+  }, []);
+  if (!release) return null;
+  return (
+    <section className="panel">
+      <h2>{t('Android-App')}</h2>
+      <p>{t('Version {version} liegt auf diesem Server bereit ({size}).', { version: release.version_name, size: formatBytes(release.size_bytes) })}</p>
+      <a className="btn btn--secondary" href={apiUrl(release.url)} download>
+        {t('Android-App herunterladen')}
+      </a>
+      <p className="hint">{t('Auf dem Handy herunterladen und öffnen. Später meldet die App selbst, wenn eine neue Version bereitliegt.')}</p>
+    </section>
+  );
+}
+
+function Devices() {
+  const [devices, setDevices] = useState<Device[] | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setDevices(await api<Device[]>('GET', '/devices'));
+    } catch {
+      setDevices(null);
+    }
+  }, []);
+  useEffect(() => void load(), [load]);
+  return (
+    <section className="panel">
+      <h2>{t('Geräte')}</h2>
+      <p className="hint">{t('Jedes Gerät hat eine eigene Anmeldung. Ein verlorenes Gerät kannst du hier sperren.')}</p>
+      {devices === null ? (
+        <p className="hint">{t('Geräteliste nur mit Verbindung verfügbar.')}</p>
+      ) : (
+        <ul className="settings-list">
+          {devices.map((d) => (
+            <li key={d.id} className={d.revoked_at ? 'is-muted' : ''}>
+              <div className="settings-list__main">
+                <strong>{d.name}</strong>
+                {d.current && <span className="chip chip--info">{t('dieses Gerät')}</span>}
+                <span className="hint">
+                  {d.revoked_at ? t('gesperrt {when}', { when: formatTimestamp(d.revoked_at) }) : d.last_seen_at ? t('zuletzt aktiv {when}', { when: formatTimestamp(d.last_seen_at) }) : ''}
+                </span>
+              </div>
+              {!d.revoked_at && !d.current && (
+                <button
+                  className="btn btn--danger btn--sm"
+                  onClick={async () => {
+                    if (!confirm(t('„{name}“ sperren? Das Gerät muss sich danach neu anmelden.', { name: d.name }))) return;
+                    try {
+                      await api('POST', `/devices/${d.id}/revoke`);
+                      await load();
+                    } catch (err) {
+                      showToast(errorText(err), 'error');
+                    }
+                  }}
+                >
+                  {t('Sperren')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Admin() {
+  const me = useSession()!.user;
+  const [users, setUsers] = useState<User[] | null>(null);
+  const [form, setForm] = useState({ username: '', display_name: '', password: '' });
+  const load = useCallback(async () => {
+    try {
+      setUsers(await api<User[]>('GET', '/users'));
+    } catch {
+      setUsers(null);
+    }
+  }, []);
+  useEffect(() => void load(), [load]);
+
+  const patch = async (id: string, body: object) => {
+    try {
+      await api('PATCH', `/users/${id}`, body);
+      await load();
+      sync.schedule(0);
+    } catch (err) {
+      showToast(errorText(err), 'error');
+    }
+  };
+  return (
+    <section className="panel">
+      <h2>{t('Nutzer verwalten')}</h2>
+      {users && (
+        <ul className="settings-list">
+          {users.map((u) => (
+            <li key={u.id} className={u.disabled ? 'is-muted' : ''}>
+              <div className="settings-list__main">
+                <strong>{u.display_name}</strong>
+                <span className="hint">
+                  {u.username}
+                  {u.disabled ? ` · ${t('deaktiviert')}` : ''}
+                </span>
+              </div>
+              <select
+                className="input input--inline"
+                value={u.role}
+                aria-label={t('Rolle von {name}', { name: u.display_name })}
+                onChange={(e) => void patch(u.id, { role: e.target.value })}
+              >
+                <option value="user">{t('Nutzer')}</option>
+                <option value="admin">{t('Admin')}</option>
+              </select>
+              {u.id !== me.id && (
+                <button className="btn btn--secondary btn--sm" onClick={() => void patch(u.id, { disabled: !u.disabled })}>
+                  {u.disabled ? t('Aktivieren') : t('Deaktivieren')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <h3>{t('Konto anlegen')}</h3>
+      <form
+        className="form-row form-row--wrap"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            await api('POST', '/users', form);
+            setForm({ username: '', display_name: '', password: '' });
+            showToast(t('Konto angelegt'));
+            await load();
+            sync.schedule(0);
+          } catch (err) {
+            showToast(errorText(err), 'error');
+          }
+        }}
+      >
+        <input className="input" placeholder={t('Benutzername')} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required pattern="[a-zA-Z0-9._\-]{2,32}" aria-label={t('Benutzername')} />
+        <input className="input" placeholder={t('Anzeigename')} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} required maxLength={60} aria-label={t('Anzeigename')} />
+        <input className="input" type="password" placeholder={t('Startpasswort (mind. 10)')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={10} aria-label={t('Startpasswort')} autoComplete="new-password" />
+        <button className="btn btn--secondary" type="submit">
+          {t('Anlegen')}
+        </button>
+      </form>
+      <Invites />
+    </section>
+  );
+}
+
+interface OpenInvite {
+  id: string;
+  role: 'user' | 'admin';
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+}
+
+const inviteLink = (code: string) => `${webOrigin()}/#invite=${encodeURIComponent(code)}`;
+
+/**
+ * Every link is for one person; for several people one creates several links. All of them stay
+ * listed until used, expired or withdrawn. The server keeps only a hash of the code, so a link can
+ * be copied only right after it was created, on this page.
+ */
+function Invites() {
+  const [open, setOpen] = useState<OpenInvite[] | null>(null);
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const load = useCallback(async () => {
+    try {
+      setOpen(await api<OpenInvite[]>('GET', '/invites'));
+    } catch {
+      setOpen(null);
+    }
+  }, []);
+  useEffect(() => void load(), [load]);
+  // Someone may have used a link meanwhile.
+  useEffect(() => {
+    const onFocus = () => void load();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [load]);
+
+  const create = async () => {
+    try {
+      const created = await api<{ id: string; code: string }>('POST', '/invites', {});
+      setCodes((c) => ({ ...c, [created.id]: created.code }));
+      await load();
+    } catch (err) {
+      showToast(errorText(err), 'error');
+    }
+  };
+  const withdraw = async (id: string) => {
+    try {
+      await api('DELETE', `/invites/${id}`);
+      showToast(t('Einladung zurückgezogen'));
+    } catch (err) {
+      // Used just now: the list below shows what is still open.
+      if (!(err instanceof ApiRequestError && err.status === 404)) showToast(errorText(err), 'error');
+    }
+    await load();
+  };
+
+  // Newest first, so a link just created is at the top.
+  const list = [...(open ?? [])].reverse();
+  return (
+    <>
+      <h3>{t('Einladen')}</h3>
+      <p className="hint">
+        {t('Jeder Link gilt 72 Stunden und nur für ein Konto. Für mehrere Personen erzeugst du einfach mehrere Links. Die eingeladene Person öffnet ihn im Browser oder fügt ihn in der Android-App unter „Ich habe eine Einladung“ ein.')}
+      </p>
+      <button className="btn btn--secondary" onClick={() => void create()}>
+        <Plus size={18} /> {t('Einladungslink erzeugen')}
+      </button>
+      {list.length > 0 && (
+        <>
+          <h4 className="invites__title">{t('Offene Einladungen')}</h4>
+          <ul className="invites">
+            {list.map((i) => {
+              const code = codes[i.id];
+              return (
+                <li key={i.id} className="invite">
+                  <div className="invite__main">
+                    {code ? <code>{inviteLink(code)}</code> : <span className="hint">{t('Link nur direkt nach dem Erzeugen sichtbar')}</span>}
+                    <span className="hint">{t('gültig bis {when}', { when: formatTimestamp(i.expires_at) })}</span>
+                  </div>
+                  {code && (
+                    <button
+                      className="icon-btn"
+                      aria-label={t('Link kopieren')}
+                      onClick={() => void navigator.clipboard?.writeText(inviteLink(code)).then(() => showToast(t('Link kopiert')))}
+                    >
+                      <Copy size={18} />
+                    </button>
+                  )}
+                  <button className="icon-btn" aria-label={t('Einladung zurückziehen')} title={t('Einladung zurückziehen')} onClick={() => void withdraw(i.id)}>
+                    <Trash2 size={18} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}

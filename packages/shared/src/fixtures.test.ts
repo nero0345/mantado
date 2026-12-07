@@ -1,0 +1,485 @@
+/// <reference types="node" />
+// Shared test cases for other implementations of the rules (Android app, Kotlin).
+//
+// The cases are computed with the TypeScript code and stored in packages/shared/fixtures/rules.json.
+// This test fails when the file is out of date; regenerate it with
+//   UPDATE_FIXTURES=1 npx vitest run packages/shared/src/fixtures.test.ts
+// The Kotlin tests (apps/android) read the same file and must produce the same results.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { calendarWeeks, daysFrom, layoutDay, periodRange, shiftPeriod, tasksByDate, weekDays, weeksGrid, type CalendarMode } from './calendar.ts';
+import { addDays, epochToZoned, isoWeekday, nextWeekStart, zonedTimeToEpoch } from './dates.ts';
+import { HybridLogicalClock } from './hlc.ts';
+import { describeDay, describeDue, reminderMessage } from './notify-text.ts';
+import { postponeDate, postponeLabels, type PostponeTarget } from './postpone.ts';
+import { describeRule, followUpId, formatRule, nextDueDate, parseRule, ruleForDate } from './recurrence.ts';
+import { isQuietTime, remindersForTask, type ReminderPrefs } from './reminders.ts';
+import { DEFAULT_TASK_SEARCH, countInbox, isInInbox, normalizeSearchText, searchTasks, type TaskSearch } from './search.ts';
+import { sortKeyAfterAll, sortKeyBetween } from './sort.ts';
+import { TASK_STATUSES, type ReminderItem, type Task, type TaskStatus, type Uuid } from './types.ts';
+import { buildInbox, buildKanban, buildStartView, buildTopicList, kanbanMove, subtasksOf, type TopicFilter } from './views.ts';
+
+const FILE = fileURLToPath(new URL('../fixtures/rules.json', import.meta.url));
+const TZ = 'Europe/Berlin';
+const ME = '00000000-0000-4000-8000-00000000000a';
+const OTHER = '00000000-0000-4000-8000-00000000000b';
+const THIRD = '00000000-0000-4000-8000-00000000000c';
+
+let n = 0;
+function task(fields: Partial<Task>): Task {
+  n++;
+  const id = `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  return {
+    id,
+    title: `Task ${n}`,
+    description: null,
+    topic_id: null,
+    parent_id: null,
+    label_ids: [],
+    due_date: null,
+    due_time: null,
+    duration_min: null,
+    location: null,
+    priority: 0,
+    status: 'open',
+    done_at: null,
+    creator_id: ME,
+    assignee_id: null,
+    recurrence: null,
+    series_id: null,
+    postpone_count: 0,
+    sort_key: `a${String.fromCharCode(48 + (n % 10))}`,
+    created_at: `2026-11-01T00:00:${String(n % 60).padStart(2, '0')}.000Z`,
+    deleted_at: null,
+    seq: n,
+    access: 'full',
+    ...fields,
+  };
+}
+
+const ids = (tasks: Task[]) => tasks.map((t) => t.id);
+
+function hlcCases() {
+  // A clock driven by a scripted physical time; each step is a local event or a receive.
+  let physical = 1_795_600_000_000;
+  const clock = new HybridLogicalClock('node1', () => physical);
+  const steps: { physical: number; op: 'now' | 'receive'; remote?: string; result: string }[] = [];
+  const now = (p: number) => {
+    physical = p;
+    steps.push({ physical: p, op: 'now', result: clock.now() });
+  };
+  const receive = (p: number, remote: string) => {
+    physical = p;
+    clock.receive(remote);
+    steps.push({ physical: p, op: 'receive', remote, result: clock.current() });
+  };
+  now(1_795_600_000_000);
+  now(1_795_600_000_000);
+  now(1_795_599_999_000); // clock went backwards
+  receive(1_795_600_000_500, '001795600005000-000a-server');
+  now(1_795_600_001_000);
+  receive(1_795_600_010_000, '001795600002000-0003-server');
+  receive(1_795_600_010_000, '001795600010000-0007-server');
+  now(1_795_600_020_000);
+  return { node: 'node1', start: null, steps };
+}
+
+function sortCases() {
+  const between: { before: string | null; after: string | null; result: string }[] = [];
+  const pairs: [string | null, string | null][] = [
+    [null, null],
+    ['a0', null],
+    [null, 'a0'],
+    ['a0', 'a1'],
+    ['a0', 'a0V'],
+    ['a1', 'a2'],
+    ['Zz', 'a0'],
+    ['a9', null],
+    ['az', null],
+    ['b00', null],
+    ['a0', 'a0'], // invalid order: placed after
+    ['a5', 'a3'],
+  ];
+  for (const [before, after] of pairs) between.push({ before, after, result: sortKeyBetween(before, after) });
+  let key: string | null = null;
+  const chain: string[] = [];
+  for (let i = 0; i < 70; i++) {
+    key = sortKeyBetween(key, null);
+    chain.push(key);
+  }
+  const afterAll = [
+    { keys: [] as string[], result: sortKeyAfterAll([]) },
+    { keys: ['a0', 'a3', 'a1'], result: sortKeyAfterAll(['a0', 'a3', 'a1']) },
+    { keys: ['', 'Zz'], result: sortKeyAfterAll(['', 'Zz']) },
+  ];
+  return { between, chain, after_all: afterAll };
+}
+
+function dateCases() {
+  const add = [
+    ['2026-11-21', 1],
+    ['2026-11-30', 1],
+    ['2026-12-31', 1],
+    ['2027-03-01', -1],
+    ['2028-02-28', 1],
+    ['2026-03-29', 1],
+    ['2026-10-25', -1],
+    ['2026-11-21', -30],
+  ].map(([date, days]) => ({ date, days, result: addDays(date as string, days as number) }));
+  const week = ['2026-11-21', '2026-11-22', '2026-11-23', '2026-12-28'].map((date) => ({
+    date,
+    next_week: nextWeekStart(date),
+    weekday: isoWeekday(date),
+  }));
+  const zoned = [
+    ['2026-11-21', '10:00'],
+    ['2026-07-01', '00:00'],
+    ['2026-03-29', '02:30'], // skipped (spring forward)
+    ['2026-03-29', '03:00'],
+    ['2026-10-25', '02:30'], // repeated (fall back): first occurrence
+    ['2026-10-25', '03:00'],
+    ['2026-12-31', '23:59'],
+  ].map(([date, time]) => {
+    const epoch = zonedTimeToEpoch(date!, time!, TZ);
+    return { date, time, epoch, back: epochToZoned(epoch, TZ) };
+  });
+  return { time_zone: TZ, add_days: add, weeks: week, zoned };
+}
+
+function viewCases() {
+  n = 0;
+  const today = '2026-11-21';
+  const tasks = [
+    task({ title: 'overdue', due_date: '2026-11-19' }),
+    task({ title: 'overdue done', due_date: '2026-11-19', status: 'done', done_at: '2026-11-19T10:00:00.000Z' }),
+    task({ title: 'today timed', due_date: today, due_time: '09:00' }),
+    task({ title: 'today all-day low', due_date: today, priority: 1 }),
+    task({ title: 'today all-day high', due_date: today, priority: 3 }),
+    task({ title: 'today done', due_date: today, status: 'done', done_at: '2026-11-21T08:00:00.000Z' }),
+    task({ title: 'today timed early', due_date: today, due_time: '07:30' }),
+    task({ title: 'tomorrow', due_date: '2026-11-22' }),
+    task({ title: 'later', due_date: '2026-11-25' }),
+    task({ title: 'delegated', due_date: today, assignee_id: OTHER }),
+    task({ title: 'assigned to me', due_date: today, creator_id: OTHER, assignee_id: ME, access: 'assignee', topic_id: 'aaaaaaaa-0000-4000-8000-000000000001' }),
+    task({ title: 'others', due_date: today, creator_id: OTHER, assignee_id: THIRD, topic_id: 'aaaaaaaa-0000-4000-8000-000000000002' }),
+    task({ title: 'shared unassigned', due_date: '2026-11-22', creator_id: OTHER, topic_id: 'aaaaaaaa-0000-4000-8000-000000000002' }),
+    task({ title: 'inbox no date' }),
+    task({ title: 'inbox of other', creator_id: OTHER }),
+    task({ title: 'deleted', due_date: today, deleted_at: '2026-11-20T00:00:00.000Z' }),
+    task({ title: 'in topic', topic_id: 'aaaaaaaa-0000-4000-8000-000000000002', priority: 2, due_date: '2026-11-30' }),
+    task({ title: 'in topic done', topic_id: 'aaaaaaaa-0000-4000-8000-000000000002', status: 'done', done_at: '2026-11-20T00:00:00.000Z' }),
+  ];
+  const parent = tasks[0]!;
+  tasks.push(task({ title: 'subtask b', parent_id: parent.id, sort_key: 'a2' }));
+  tasks.push(task({ title: 'subtask a', parent_id: parent.id, sort_key: 'a1', status: 'done' }));
+  const label = 'bbbbbbbb-0000-4000-8000-000000000001';
+  const topicId = 'aaaaaaaa-0000-4000-8000-000000000002';
+  const visibleTopicsFor = new Set([topicId]);
+  tasks.push(task({ title: 'topic in progress mine', topic_id: topicId, status: 'in_progress', assignee_id: ME, label_ids: [label], sort_key: 'a0' }));
+  tasks.push(task({ title: 'topic labelled', topic_id: topicId, label_ids: [label] }));
+  tasks.push(task({ title: 'topic done mine', topic_id: topicId, status: 'done', done_at: '2026-11-21T09:00:00.000Z', assignee_id: ME }));
+  // Only for the "Aufgaben" search (D-100): text in description, location and a subtask.
+  const searchable = [
+    ...tasks,
+    task({ title: 'Fußübung', description: 'Mit dem BALL üben', location: 'Garten' }),
+    task({ title: 'Crème brûlée', topic_id: topicId, due_date: '2026-11-24', assignee_id: OTHER }),
+    task({ title: 'Kuchen backen', due_date: '2026-11-27', label_ids: [label] }),
+  ];
+  searchable.push(task({ title: 'Straße fegen', parent_id: searchable[searchable.length - 1]!.id }));
+  const searches: Partial<TaskSearch>[] = [
+    {},
+    { preset: 'all' },
+    { preset: 'all', text: 'fuss ball' },
+    { preset: 'all', text: 'GARTEN' },
+    { preset: 'all', text: 'creme' },
+    { preset: 'all', text: 'strasse' },
+    { preset: 'inbox', text: 'kuchen' },
+    { preset: 'overdue' },
+    { preset: 'mine' },
+    { preset: 'in_progress' },
+    { preset: 'done' },
+    { preset: 'all', topic: 'none' },
+    { preset: 'all', topic: topicId },
+    { preset: 'all', label },
+    { preset: 'all', assignee: 'me' },
+    { preset: 'all', assignee: 'nobody' },
+    { preset: 'all', assignee: OTHER },
+    { preset: 'all', due: 'none' },
+    { preset: 'all', due: 'today' },
+    { preset: 'all', due: 'next7' },
+    { preset: 'all', due: 'range', from: '2026-11-22', to: '2026-11-25' },
+    { preset: 'all', due: 'range', from: '2026-11-25', to: null },
+    { preset: 'mine', topic: topicId, due: 'any' },
+  ];
+  const search = {
+    tasks: searchable,
+    visible_topic_ids: [...visibleTopicsFor],
+    normalize: ['Fußübung', 'STRASSE', 'Crème brûlée', 'Ärger Öl Übel', 'ẞ'].map((value) => ({ value, result: normalizeSearchText(value) })),
+    inbox: ids(searchable.filter((t) => isInInbox(t, visibleTopicsFor, ME))),
+    inbox_count: countInbox(searchable, visibleTopicsFor, ME),
+    cases: searches.map((partial) => {
+      const s = { ...DEFAULT_TASK_SEARCH, ...partial };
+      const result = searchTasks(searchable, s, visibleTopicsFor, ME, today);
+      return { search: s, open: ids(result.open), done: ids(result.done) };
+    }),
+  };
+  const mine = buildStartView(tasks, today, ME, 'mine');
+  const delegated = buildStartView(tasks, today, ME, 'delegated');
+  const visibleTopics = new Set(['aaaaaaaa-0000-4000-8000-000000000002']);
+  const topic = 'aaaaaaaa-0000-4000-8000-000000000002';
+  return {
+    me: ME,
+    today,
+    tasks,
+    start_mine: { overdue: ids(mine.overdue), today: ids(mine.today), tomorrow: ids(mine.tomorrow) },
+    start_delegated: { overdue: ids(delegated.overdue), today: ids(delegated.today), tomorrow: ids(delegated.tomorrow) },
+    inbox: { visible_topic_ids: [...visibleTopics], result: ids(buildInbox(tasks, visibleTopics, ME)) },
+    search,
+    topic: Object.fromEntries(
+      (['manual', 'date', 'priority'] as const).map((sort) => {
+        const list = buildTopicList(tasks, topic, sort);
+        return [sort, { topic_id: topic, open: ids(list.open), done: ids(list.done) }];
+      }),
+    ),
+    subtasks: { parent_id: parent.id, result: ids(subtasksOf(tasks, parent.id)) },
+    filters: ([
+      { assignee: null, label: null },
+      { assignee: 'me', label: null },
+      { assignee: 'nobody', label: null },
+      { assignee: THIRD, label: null },
+      { assignee: null, label },
+      { assignee: 'me', label },
+    ] satisfies TopicFilter[]).map((filter) => {
+      const board = buildKanban(tasks, topic, filter, ME);
+      const list = buildTopicList(tasks, topic, 'manual', filter, ME);
+      return {
+        filter,
+        kanban: { open: ids(board.open), in_progress: ids(board.in_progress), done: ids(board.done) },
+        list: { open: ids(list.open), done: ids(list.done) },
+      };
+    }),
+    kanban_moves: (() => {
+      const board = buildKanban(tasks, topic);
+      const cards = [...board.open, ...board.in_progress, ...board.done];
+      const moves: { task_id: Uuid; to: TaskStatus; index: number; result: ReturnType<typeof kanbanMove> }[] = [];
+      for (const card of cards) {
+        for (const to of TASK_STATUSES) {
+          for (const index of [0, 1, 99]) moves.push({ task_id: card.id, to, index, result: kanbanMove(board, card, to, index) });
+        }
+      }
+      return moves;
+    })(),
+  };
+}
+
+function reminderCases() {
+  n = 100;
+  const prefs: ReminderPrefs = { default_reminder_min: 15, allday_reminder_time: '12:00', allday_reminder_days_before: 1 };
+  const cases: { task: Task; items: ReminderItem[] | null; prefs: ReminderPrefs; result: number[] }[] = [];
+  const add = (t: Task, items: ReminderItem[] | null, p: ReminderPrefs = prefs) =>
+    cases.push({ task: t, items, prefs: p, result: remindersForTask(t, items, ME, p, TZ).map((r) => r.fire_at) });
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), null);
+  add(task({ due_date: '2026-11-21' }), null);
+  add(task({ due_date: '2026-11-21' }), null, { ...prefs, allday_reminder_time: '08:00', allday_reminder_days_before: 0 });
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), null, { ...prefs, default_reminder_min: null });
+  add(task({ due_date: '2026-11-21', due_time: '10:00', assignee_id: OTHER }), null); // delegated
+  add(task({ due_date: '2026-11-21', due_time: '10:00', creator_id: OTHER, assignee_id: THIRD }), null);
+  add(task({ due_date: '2026-11-21', due_time: '10:00', assignee_id: OTHER }), [{ offset_min: 60 }]); // explicit
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), []);
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), [{ offset_min: 0 }, { offset_min: 1440 }, { at: '2026-11-20T18:30' }, { offset_min: 0 }]);
+  add(task({ due_date: '2026-11-21' }), [{ offset_min: 30 }, { at: '2026-11-21T07:00' }]); // no lead without time
+  add(task({ due_date: '2026-11-21', due_time: '10:00', status: 'done' }), null);
+  add(task({ due_date: '2026-03-29', due_time: '03:00' }), [{ offset_min: 45 }]); // across DST
+  add(task({ due_date: null }), [{ at: '2026-12-01T09:00' }]);
+  const quiet = [
+    { settings: { notify_days: [1, 2, 3, 4, 5, 6, 7], quiet_start: null, quiet_end: null }, epoch: Date.parse('2026-11-21T21:30:00Z') },
+    { settings: { notify_days: [1, 2, 3, 4, 5, 6, 7], quiet_start: '22:00', quiet_end: '07:00' }, epoch: Date.parse('2026-11-21T21:30:00Z') },
+    { settings: { notify_days: [1, 2, 3, 4, 5, 6, 7], quiet_start: '22:00', quiet_end: '07:00' }, epoch: Date.parse('2026-11-21T06:30:00Z') },
+    { settings: { notify_days: [1, 2, 3, 4, 5, 6, 7], quiet_start: '12:00', quiet_end: '14:00' }, epoch: Date.parse('2026-11-21T12:59:00Z') },
+    { settings: { notify_days: [1, 2, 3, 4, 5], quiet_start: null, quiet_end: null }, epoch: Date.parse('2026-11-21T10:00:00Z') },
+  ].map((c) => ({ ...c, result: isQuietTime(c.settings, c.epoch, TZ) }));
+  return { me: ME, time_zone: TZ, cases, quiet };
+}
+
+function postponeCases() {
+  const targets: PostponeTarget[] = ['tomorrow', 'next_week', { date: '2026-12-24' }];
+  type Labels = { tomorrow: string; next_week: string };
+  const result: { due: string | null; today: string; target: PostponeTarget; date: string; labels: Labels; labels_en: Labels }[] = [];
+  for (const due of [null, '2026-11-19', '2026-11-21', '2026-11-23', '2026-11-28']) {
+    for (const target of targets) {
+      result.push({
+        due,
+        today: '2026-11-21',
+        target,
+        date: postponeDate(target, due, '2026-11-21'),
+        labels: postponeLabels(due, '2026-11-21', 'de'),
+        labels_en: postponeLabels(due, '2026-11-21', 'en'),
+      });
+    }
+  }
+  return result;
+}
+
+function textCases() {
+  n = 200;
+  const now = Date.parse('2026-11-21T08:00:00Z');
+  const days = ['2026-11-21', '2026-11-22', '2026-11-20', '2026-11-27', '2027-01-04'].map((date) => ({
+    date,
+    today: '2026-11-21',
+    result: describeDay(date, '2026-11-21', 'de'),
+    result_en: describeDay(date, '2026-11-21', 'en'),
+  }));
+  const due = [
+    { due_date: '2026-11-21', due_time: '10:00' },
+    { due_date: '2026-11-22', due_time: null },
+    { due_date: null, due_time: null },
+  ].map((t) => ({ ...t, now, result: describeDue(t, now, TZ, 'de'), result_en: describeDue(t, now, TZ, 'en') }));
+  const reminders = [
+    task({ title: 'Zahnarzt', due_date: '2026-11-21', due_time: '10:00', location: 'Praxis' }),
+    task({ title: 'Müll', due_date: '2026-11-22' }),
+    task({ title: 'Ohne Datum' }),
+  ].map((t) => {
+    const fireAt = Date.parse('2026-11-21T08:45:00Z');
+    const m = reminderMessage(t, `reminder:${t.id}:${fireAt}`, fireAt, TZ, 'de');
+    const e = reminderMessage(t, `reminder:${t.id}:${fireAt}`, fireAt, TZ, 'en');
+    return { task: t, fire_at: fireAt, title: m.title, body: m.body, postpone_title: m.postpone_title, tag: m.tag, body_en: e.body, postpone_title_en: e.postpone_title };
+  });
+  return { time_zone: TZ, days, due, reminders };
+}
+
+function calendarCases() {
+  n = 300;
+  const tasks = [
+    task({ due_date: '2026-11-21', due_time: '10:00' }),
+    task({ due_date: '2026-11-21', due_time: '10:15', duration_min: 60 }),
+    task({ due_date: '2026-11-21', due_time: '10:40' }),
+    task({ due_date: '2026-11-21', due_time: '12:00', duration_min: 15 }),
+    task({ due_date: '2026-11-21', due_time: '23:45', duration_min: 120 }),
+    task({ due_date: '2026-11-21' }),
+    task({ due_date: '2026-11-21', priority: 2 }),
+    task({ due_date: '2026-11-22', assignee_id: OTHER }),
+    task({ due_date: '2026-11-23', creator_id: OTHER }),
+    task({ due_date: '2026-11-23', creator_id: OTHER, assignee_id: ME }),
+    task({ due_date: '2026-11-30', status: 'done' }),
+    task({ due_date: '2026-12-01' }),
+    task({ due_date: '2026-11-22', deleted_at: '2026-11-20T00:00:00.000Z' }),
+  ];
+  tasks.push(task({ due_date: '2026-11-21', parent_id: tasks[0]!.id }));
+  const byDate = (scope: 'all' | 'mine') =>
+    Object.fromEntries([...tasksByDate(tasks, '2026-11-16', '2026-11-30', ME, scope)].map(([d, list]) => [d, ids(list)]));
+  const day = layoutDay(tasksByDate(tasks, '2026-11-21', '2026-11-21', ME, 'all').get('2026-11-21') ?? []);
+  const periods: { date: string; mode: CalendarMode; step: number; shifted: string; range: { from: string; to: string } }[] = [];
+  for (const mode of ['day', 'days7', 'week', 'weeks3'] as const) {
+    for (const [date, step] of [['2026-11-21', 1], ['2026-11-21', -1], ['2026-12-31', 1], ['2026-01-31', 1]] as const) {
+      periods.push({ date, mode, step, shifted: shiftPeriod(date, mode, step), range: periodRange(date, mode) });
+    }
+  }
+  return {
+    me: ME,
+    tasks,
+    by_date: { from: '2026-11-16', to: '2026-11-30', all: byDate('all'), mine: byDate('mine') },
+    day: {
+      all_day: ids(day.allDay),
+      timed: day.timed.map((b) => ({ id: b.task.id, start: b.start, end: b.end, column: b.column, columns: b.columns })),
+    },
+    week_days: weekDays('2026-11-21'),
+    weeks_grids: ([['2026-11-21', 2], ['2026-12-30', 3], ['2026-03-01', 3]] as const).map(([date, count]) => ({ date, count, weeks: weeksGrid(date, count) })),
+    days_from: [{ date: '2026-12-29', count: 7, days: daysFrom('2026-12-29', 7) }],
+    calendar_weeks: (['day', 'days7', 'week', 'weeks3'] as const).map((mode) => ({ date: '2026-12-05', mode, weeks: calendarWeeks('2026-12-05', mode) })),
+    periods,
+  };
+}
+
+function recurrenceCases() {
+  const rules = [
+    'FREQ=DAILY',
+    'FREQ=DAILY;INTERVAL=3',
+    'FREQ=DAILY;INTERVAL=3;X-FROM=DONE',
+    'FREQ=WEEKLY',
+    'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+    'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH',
+    'FREQ=WEEKLY;INTERVAL=2;X-FROM=DONE',
+    'FREQ=MONTHLY;BYMONTHDAY=31',
+    'FREQ=MONTHLY;BYMONTHDAY=-1;UNTIL=20271231',
+    'FREQ=MONTHLY;BYDAY=2TU',
+    'FREQ=MONTHLY;INTERVAL=3;BYDAY=-1FR',
+    'FREQ=MONTHLY;X-FROM=DONE',
+    'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29',
+    'FREQ=YEARLY;INTERVAL=2;BYMONTH=12;BYMONTHDAY=24',
+    'FREQ=WEEKLY;BYDAY=SA;UNTIL=20261205',
+    'rrule:freq=weekly;byday=th,mo;interval=1',
+  ];
+  const invalid = [
+    '',
+    'FREQ=HOURLY',
+    'FREQ=DAILY;INTERVAL=0',
+    'FREQ=DAILY;INTERVAL=100',
+    'FREQ=DAILY;COUNT=3',
+    'FREQ=DAILY;BYDAY=MO',
+    'FREQ=WEEKLY;BYDAY=MO,MO',
+    'FREQ=MONTHLY;BYDAY=5MO',
+    'FREQ=MONTHLY;BYDAY=1MO;BYMONTHDAY=3',
+    'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30',
+    'FREQ=YEARLY;BYMONTHDAY=-1',
+    'FREQ=WEEKLY;BYDAY=MO;X-FROM=DONE',
+    'FREQ=DAILY;UNTIL=20270230',
+    'FREQ=DAILY;FREQ=DAILY',
+    'FREQ=DAILY;X-FROM=NOW',
+  ];
+  const situations: [string | null, string][] = [
+    ['2026-11-22', '2026-11-22'],
+    ['2026-11-17', '2026-11-22'],
+    ['2026-11-27', '2026-11-24'],
+    ['2027-01-31', '2027-01-31'],
+    ['2027-02-28', '2027-02-28'],
+    ['2028-02-29', '2028-02-29'],
+    ['2026-11-10', '2026-11-10'],
+    ['2026-11-27', '2026-11-27'],
+    ['2026-11-28', '2026-12-01'],
+    [null, '2026-11-22'],
+    ['2026-12-24', '2026-12-24'],
+  ];
+  const parsed = rules.map((text) => {
+    const rule = parseRule(text)!;
+    return {
+      text,
+      canonical: formatRule(rule),
+      description: describeRule(rule, 'de'),
+      description_en: describeRule(rule, 'en'),
+      next: situations.map(([due, today]) => ({ due, today, result: nextDueDate(rule, due, today) })),
+    };
+  });
+  const ids = [
+    '10000000-0000-4000-8000-000000000001',
+    'A1B2C3D4-0000-4000-8000-000000000001',
+    followUpId('10000000-0000-4000-8000-000000000001'),
+  ].map((id) => ({ id, follow_up: followUpId(id) }));
+  const ruleForDates = (['weekly', 'monthly', 'yearly'] as const).flatMap((freq) =>
+    ['2026-11-25', '2027-01-31', '2028-02-29'].map((date) => ({ freq, date, result: formatRule(ruleForDate(freq, date)) })),
+  );
+  return { rules: parsed, invalid, ids, rule_for_date: ruleForDates };
+}
+
+function build() {
+  return {
+    note: 'Generated by packages/shared/src/fixtures.test.ts, do not edit.',
+    hlc: hlcCases(),
+    sort: sortCases(),
+    dates: dateCases(),
+    views: viewCases(),
+    reminders: reminderCases(),
+    postpone: postponeCases(),
+    texts: textCases(),
+    calendar: calendarCases(),
+    recurrence: recurrenceCases(),
+  };
+}
+
+describe('shared fixtures', () => {
+  it('are up to date (UPDATE_FIXTURES=1 regenerates them)', () => {
+    const json = `${JSON.stringify(build(), null, 2)}\n`;
+    if (process.env.UPDATE_FIXTURES) writeFileSync(FILE, json);
+    expect(readFileSync(FILE, 'utf8')).toBe(json);
+  });
+});
