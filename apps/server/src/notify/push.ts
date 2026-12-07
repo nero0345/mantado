@@ -2,7 +2,8 @@
 // The sender is an interface so tests can record messages instead of sending them.
 import type http from 'node:http';
 import https from 'node:https';
-import webpush from 'web-push';
+// web-push 4 is a pure ES module without a default export; the types still come from @types/web-push.
+import * as webpush from 'web-push';
 import type { NotificationMessage } from '@family-tasks/shared';
 import { getMeta, setMeta, type Db } from '../db/database.ts';
 
