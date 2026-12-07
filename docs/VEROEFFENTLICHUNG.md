@@ -33,7 +33,7 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 07.12.2026. Di
 - [ ] Nach dem Umschalten auf GitHub „Private vulnerability reporting“ einschalten (Settings → Code security). Vorher gibt es die Einstellung für private Repositorys nicht.
 - [x] **`CONTRIBUTING.md`** (Englisch und Deutsch) und **Vorlagen für Issues** (Fehler, Wunsch, Sicherheitslücken verweisen auf die vertrauliche Meldung), D-142.
 - [x] **CI für Pull Requests** (`ci.yml`) und **Dependabot** (`dependabot.yml`), D-142.
-- [ ] Unter Settings → Code security „Dependabot alerts“ und „Dependabot security updates“ einschalten, damit Sicherheitsupdates auch außerhalb des Wochenrhythmus kommen.
+- [ ] „Dependabot alerts“ und „Dependabot security updates“ einschalten, damit Sicherheitsupdates auch außerhalb des Wochenrhythmus kommen. Auf GitHub unter Settings → Advanced Security (hieß früher „Code security“), oder mit `gh api -X PUT repos/nero0345/mantado/vulnerability-alerts` und danach `gh api -X PUT repos/nero0345/mantado/automated-security-fixes`.
 - [x] **`CHANGELOG.md`** mit dem Abschnitt `## 0.9.6` für das erste Release; `release.yml` nimmt den Abschnitt der jeweiligen Version als Text des Releases.
 - [x] **Screenshots** der Web-App auf beiden Startseiten, erzeugt mit `docs/screenshots/make-screenshots.mjs` (D-133).
 - [x] **Screenshots** der Widgets und der Uhr in beiden READMEs (`*-phone-widgets.png`, `*-watch.png`), aufgenommen im Emulator mit derselben erfundenen Familie (`make-screenshots.mjs --seed-only`, `watch-snapshot.mjs`).

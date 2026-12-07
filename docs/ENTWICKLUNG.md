@@ -189,23 +189,23 @@ gh secret set ANDROID_KEY_PASSWORD --repo nero0345/mantado
 
 ### Einmalig: Schlüssel für die Paketquelle
 
-`apt.yml` signiert die Paketquelle mit einem eigenen GPG-Schlüssel, der als Secret `APT_SIGNING_KEY` im Repository liegt. Erzeugen in einem eigenen Schlüsselbund, damit er nicht zwischen den persönlichen Schlüsseln liegt:
+`apt.yml` signiert die Paketquelle mit einem eigenen GPG-Schlüssel, der als Secret `APT_SIGNING_KEY` im Repository liegt. Er entsteht in einem eigenen Schlüsselbund (`--homedir`), damit er nicht zwischen den persönlichen Schlüsseln liegt und der Export nur ihn erwischt. Er hat kein Passwort, weil GitHub Actions damit ohne Eingabe signieren muss. Gebraucht wird er erst, wenn ein Release veröffentlicht wird; anlegen kann man ihn jederzeit.
 
 ```bash
-export GNUPGHOME="$HOME/.mantado-apt-gnupg" && mkdir -m 700 -p "$GNUPGHOME"
+mkdir -m 700 -p ~/.mantado-apt-gnupg
 ```
 
 ```bash
-gpg --batch --passphrase '' --quick-gen-key "Mantado apt repository" rsa4096 sign never
+gpg --homedir ~/.mantado-apt-gnupg --batch --passphrase '' --quick-gen-key "Mantado apt repository" rsa4096 sign never
 ```
 
 ```bash
-gpg --armor --export-secret-keys | gh secret set APT_SIGNING_KEY --repo nero0345/mantado
+gpg --homedir ~/.mantado-apt-gnupg --armor --export-secret-keys | gh secret set APT_SIGNING_KEY --repo nero0345/mantado
 ```
 
 Den Ordner `~/.mantado-apt-gnupg` so sichern wie den Android-Schlüssel. Ein neuer Schlüssel ginge zwar, aber jeder Rechner mit der Paketquelle müsste dann den neuen öffentlichen Schlüssel holen, sonst lehnt apt die Quelle ab.
 
-Danach unter Settings → Pages als Quelle „Deploy from a branch“ mit dem Branch `gh-pages` und dem Ordner `/ (root)` wählen. Den Branch legt `apt.yml` beim ersten veröffentlichten Release an. GitHub Pages gibt es im kostenlosen Tarif nur für öffentliche Repositorys. Die Paketquelle liegt dann unter `https://nero0345.github.io/mantado/apt`, der öffentliche Schlüssel unter `…/apt/mantado.gpg`. Die Quelle behält die letzten fünf Versionen; `sudo apt install mantado=<version>` geht so auch zurück.
+GitHub Pages gibt es im kostenlosen Tarif nur für öffentliche Repositorys; solange `mantado` privat ist, fehlt die Einstellung. Nach dem Öffentlich-Schalten und dem ersten veröffentlichten Release (erst dann legt `apt.yml` den Branch `gh-pages` an) unter Settings → Pages bei „Source“ „Deploy from a branch“ wählen, dann den Branch `gh-pages` und den Ordner `/ (root)`. Die Paketquelle liegt danach unter `https://nero0345.github.io/mantado/apt`, der öffentliche Schlüssel unter `…/apt/mantado.gpg`. Die Quelle behält die letzten fünf Versionen; `sudo apt install mantado=<version>` geht so auch zurück.
 
 Der Server meldet seine Version unter `/api/v1/health`: bei einem Release die Versionsnummer, sonst `sha-<Commit>`, aus dem Projektordner gestartet `dev`.
 
