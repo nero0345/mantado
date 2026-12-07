@@ -115,7 +115,7 @@ Browser notifications use Web Push and need no extra service; the content is end
 
 ## Status
 
-Mantado is used daily by one family and is under active development. There are no official releases yet. Prebuilt Android and Linux packages will be published on the [Releases](https://github.com/nero0345/mantado/releases) page; until then they can be [built from source](docs/ENTWICKLUNG.md).
+Mantado is used daily by one family and is under active development. Prebuilt packages for Android, the watch and Linux are on the [Releases](https://github.com/nero0345/mantado/releases) page, and the [CHANGELOG](CHANGELOG.md) lists what changed. To build it yourself, see [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## License
 

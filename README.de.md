@@ -115,7 +115,7 @@ Benachrichtigungen im Browser laufen über Web Push und brauchen keinen zusätzl
 
 ## Stand
 
-Mantado ist bei einer Familie täglich im Einsatz und wird aktiv weiterentwickelt. Offizielle Versionen gibt es noch nicht. Fertige Pakete für Android und Linux kommen auf die Seite [Releases](https://github.com/nero0345/mantado/releases); bis dahin lassen sie sich [selbst bauen](docs/ENTWICKLUNG.md).
+Mantado ist bei einer Familie täglich im Einsatz und wird aktiv weiterentwickelt. Fertige Pakete für Android, die Uhr und Linux liegen auf der Seite [Releases](https://github.com/nero0345/mantado/releases), was sich geändert hat, steht im [CHANGELOG](CHANGELOG.md). Wer lieber selbst baut, findet alles in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## Lizenz
 
