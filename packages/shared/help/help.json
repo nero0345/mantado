@@ -85,8 +85,8 @@
           "id": "voice",
           "title": { "de": "Aufgaben diktieren", "en": "Dictate tasks" },
           "body": {
-            "de": "Das Mikrofon in der App, im Widget „Heute“ oder auf der Uhr nimmt eine Aufgabe per Sprache auf. Dafür nutzt Mantado die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.\n\nDiktierte Aufgaben landen in der Inbox, von dort bekommen sie später Datum und Projekt. Auf der Uhr und in der Einkaufsliste trennen „und“ oder ein Komma mehrere Aufgaben: „Milch und Brot“ ergibt zwei.",
-            "en": "The microphone in the app, in the \"Today\" widget or on the watch takes a task by voice. Mantado uses the system's speech recognition for it. Mantado itself records nothing and needs no microphone permission.\n\nDictated tasks go into the Inbox, where they get a date and project later. On the watch and in the shopping list, \"and\" or a comma separates several tasks: \"milk and bread\" gives two."
+            "de": "Das Mikrofon in der App, im Widget „Heute“ oder auf der Uhr nimmt eine Aufgabe per Sprache auf. Dafür nutzt Mantado die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.\n\nDiktierte Aufgaben landen in der Inbox, von dort bekommen sie später Datum und Projekt. Auf der Uhr trennt ein gesprochenes „Komma“ mehrere Aufgaben: aus „Milch Komma Brot holen“ werden zwei. In der Einkaufsliste trennt auch „und“.",
+            "en": "The microphone in the app, in the \"Today\" widget or on the watch takes a task by voice. Mantado uses the system's speech recognition for it. Mantado itself records nothing and needs no microphone permission.\n\nDictated tasks go into the Inbox, where they get a date and project later. On the watch a spoken \"comma\" separates several tasks: \"milk comma fetch bread\" becomes two. In the shopping list \"and\" separates too."
           },
           "platforms": ["android"]
         },

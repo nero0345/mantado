@@ -192,7 +192,7 @@ private fun TodayScreen(captureRequest: Int) {
     }
 
     val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(Spoken.items(it, MAX_TITLE), typed = false) }
+        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(Spoken.tasks(it, MAX_TITLE), typed = false) }
     }
     fun dictate() {
         // Speech first; where it is missing, the system input (voice or keyboard), then our own field.
@@ -223,7 +223,7 @@ private fun TodayScreen(captureRequest: Int) {
                     else -> WatchUpdater.install(context, interactive = true)
                 }
             })
-            // Typed text stays one task; only dictation is split at "und" (D-146).
+            // Typed text stays one task; only dictation is split at a comma (D-146).
             Screen.Typing -> TypingScreen(onSave = { capture(listOf(it), typed = true) })
             is Screen.Captured -> CapturedScreen(
                 s,
@@ -378,7 +378,7 @@ private fun CapturedScreen(s: Screen.Captured, onAnother: () -> Unit, onDone: ()
                     modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            // "Milch und Brot" became two tasks: each on its own line.
+            // "Milch Komma Brot holen" became two tasks: each on its own line.
             items(s.titles) { title ->
                 Text(
                     title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,

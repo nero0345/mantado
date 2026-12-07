@@ -62,6 +62,7 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [ ] Kachel auf der Uhr zeigt die nächsten Aufgaben.
 - [ ] Komplikation „Mantado: offen heute“ auf einem Zifferblatt: Zahl bzw. Ring stimmt und ändert sich nach dem Abhaken auf Uhr oder Handy (D-136).
 - [ ] Komplikation „Mantado: Diktat“ startet das Diktat.
+- [ ] Diktat auf der Uhr: „Milch Komma Brot holen“ ergibt zwei Aufgaben, „Brot und Butter kaufen“ eine (D-146).
 - [ ] Kachel (D-145): Ring füllt sich beim Abhaken, Mikrofon startet das Diktat, bei allem erledigt erscheint der Manta.
 - [ ] Erinnerung erscheint auch auf der Uhr.
 

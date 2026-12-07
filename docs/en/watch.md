@@ -2,7 +2,7 @@
 
 [Deutsch](../de/uhr.md) · [Back to overview](../../README.md)
 
-The watch app shows "Today" (overdue and today's tasks) to tick off, takes new tasks by dictation or keyboard into the Inbox, and brings a tile for the watch face. After each new task it offers "Another one" for the next. When dictating, "and" or a comma separates several tasks: "milk and fetch bread" gives "Milk" and "Fetch bread". Typed text stays one task.
+The watch app shows "Today" (overdue and today's tasks) to tick off, takes new tasks by dictation or keyboard into the Inbox, and brings a tile for the watch face. After each new task it offers "Another one" for the next. When dictating, a spoken "comma" separates several tasks: "milk comma fetch bread" becomes "Milk" and "Fetch bread". An "and" stays part of the title ("buy bread and butter"); typed text always stays one task.
 
 It never talks to the server itself, only to the Mantado app on the paired phone, over Bluetooth or Wi-Fi nearby. Without the phone it shows the last known state; ticked-off and new tasks wait on the watch until the phone is back ("Waiting for the phone"). Attachments are shown only as a count.
 

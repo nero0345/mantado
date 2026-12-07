@@ -41,7 +41,7 @@ class HelpTest {
         val all = Help.sections(Lang.DE)
         fun found(q: String) = Help.search(all, q).flatMap { s -> s.items.map { it.id } }
         assertTrue("postpone" in found("SCHLUMMERN"))
-        assertEquals(listOf("watch"), found("uhr seitentaste"))
+        assertEquals(listOf("watch"), found("uhr komplikationen"))
         assertEquals(listOf("battery"), found("akku-optimierung zuverlassigkeit"))
         assertEquals(emptyList<String>(), found("gibt es nicht"))
         assertEquals(all, Help.search(all, "  "))
