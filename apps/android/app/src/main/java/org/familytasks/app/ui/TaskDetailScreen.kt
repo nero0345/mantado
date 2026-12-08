@@ -3,6 +3,9 @@ package org.familytasks.app.ui
 // Task detail: all fields, subtasks, my reminder, attachments, postpone, delete.
 // An assignee without access to the topic may only change status, date and time (concept: Rechte).
 
+import androidx.compose.runtime.collectAsState
+import org.familytasks.app.core.Topic
+import org.familytasks.app.core.Shopping
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,7 +69,6 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
     val update: (Fields) -> Unit = { fields -> vm.launch { vm.repo.updateTask(task.id, fields) } }
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
@@ -107,6 +109,8 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
                 update(mapOf("topic_id" to field(it)))
             }
             val people = listOf<String?>(null) + data.users.filter { !it.disabled || it.id == task.assigneeId }.sortedBy { it.displayName }.map { it.id }
+            val shoppingTopic = task.topicId?.let { data.topicsById[it] }?.takeIf { it.shopping }
+            if (shoppingTopic != null) SectionChoice(vm, shoppingTopic, task.title, full)
             ChoiceRow(tr("Zuständig"), people.map { it to (it?.let { id -> if (id == me.id) tr("Ich") else data.userName(id) } ?: tr("Niemand")) }, task.assigneeId, full, help = Help.DELEGATE) {
                 update(mapOf("assignee_id" to field(it)))
             }
@@ -141,7 +145,11 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         val createdBy = if (task.creatorId == me.id) tr("Von dir angelegt") else tr("Angelegt von {name}", "name" to data.userName(task.creatorId))
         Text(createdBy, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (full) TextButton(onClick = { confirmDelete = true }, Modifier.padding(horizontal = 8.dp)) { Text(tr("Aufgabe löschen"), color = MaterialTheme.colorScheme.error) }
+        // No question: the snackbar offers "Rückgängig" (D-154).
+        if (full) TextButton(onClick = {
+            vm.app.pendingDeletes.delete(listOf(task.id), tr("„{title}“ gelöscht", "title" to task.title))
+            onDeleted()
+        }, Modifier.padding(horizontal = 8.dp)) { Text(tr("Aufgabe löschen"), color = MaterialTheme.colorScheme.error) }
     }
 
     if (pickDate) DatePickDialog(task.dueDate, { pickDate = false }, allowClear = true) { date ->
@@ -152,13 +160,6 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
         pickTime = false
         update(mapOf("due_time" to field(time)))
     }
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text(tr("Aufgabe löschen?")) },
-        text = { Text(tr("„{title}“ und ihre Unteraufgaben werden für alle gelöscht.", "title" to task.title)) },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; vm.launch { vm.repo.deleteTask(task.id) }; onDeleted() }) { Text(tr("Löschen")) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Abbrechen")) } },
-    )
 }
 
 /** Text field that saves 700 ms after the last keystroke. */
@@ -297,4 +298,22 @@ private fun ReminderEditor(vm: AppViewModel, data: AppData, me: Me, task: Task) 
             if (time != null && current.none { it is ReminderItem.At && it.at == at }) write(current + ReminderItem.At(at))
         }
     }
+}
+
+/** Department of a shopping item: the guess from the word list or one picked for this list (D-157). */
+@Composable
+private fun SectionChoice(vm: AppViewModel, topic: Topic, title: String, enabled: Boolean) {
+    val lang by vm.app.lang.collectAsState()
+    val picked = topic.shoppingSections[Shopping.key(title)]?.takeIf { Shopping.isSection(it) }
+    val options = listOf<Pair<String?, String>>(null to tr("Automatisch: {name}", "name" to Shopping.sectionName(Shopping.guess(title), lang))) +
+        Shopping.sections.map { it.id to Shopping.sectionName(it.id, lang) }
+    ChoiceRow(tr("Abteilung"), options, picked, enabled) { section ->
+        vm.launch { vm.repo.setShoppingSection(topic, title, section) }
+    }
+    Text(
+        tr("Gilt in dieser Liste für alle Einträge mit diesem Namen, für alle Mitglieder."),
+        Modifier.padding(horizontal = 16.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

@@ -10,7 +10,7 @@ Der Mantado-Server ist ein einzelner Docker-Container. Darin stecken die API, di
 - Wenig Rechenleistung und Speicher. Plattenplatz braucht es vor allem für Anhänge (Standardgrenze 10 GB).
 - Für die Nutzung von unterwegs: eine Domain und ein Reverse Proxy mit HTTPS. Ohne HTTPS läuft die Web-App, lässt sich aber nicht installieren, funktioniert nicht offline und bekommt keine Benachrichtigungen.
 
-Das fertige Image gibt es für `amd64` (x86-64). Auf ARM-Rechnern wie dem Raspberry Pi baut man das Image selbst (Weg C unten); das ist noch nicht getestet.
+Das fertige Image gibt es für `amd64` (x86-64) und `arm64`, also auch für einen Raspberry Pi 4 oder 5 mit 64-Bit-System. Docker wählt die passende Variante selbst. Auf dem Pi ist es bisher nur unter Emulation gestartet, nicht auf echter Hardware.
 
 ## Weg A: fertiges Image mit Docker Compose
 

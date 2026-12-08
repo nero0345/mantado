@@ -16,7 +16,7 @@
 
 Mantado keeps what needs doing in one place, whether at home, in a shared flat or in a club: who takes out the bins, what is missing from the fridge, when the car needs its inspection. Everyone has their own account, sees their own tasks and the projects they share with others, and gets reminded on the device they actually use.
 
-It runs on your own server (a NAS, a small VPS or a Proxmox container is enough). There is no cloud account, no advertising and no tracking. All apps work offline and catch up when they reach the server again. The Android app can also be used completely without a server.
+It runs on your own server (a NAS, a Raspberry Pi, a small VPS or a Proxmox container is enough). There is no cloud account, no advertising and no tracking. All apps work offline and catch up when they reach the server again. The Android app can also be used completely without a server.
 
 The interface is available in German and English.
 

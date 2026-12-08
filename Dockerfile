@@ -2,7 +2,8 @@
 # Mantado (family-tasks): one container with API + web client.
 
 # ---------- build the web client ----------
-FROM node:26-alpine AS build
+# The web client is the same for every platform: build it natively, not under emulation (D-151).
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -36,12 +37,13 @@ RUN npm ci --omit=dev --no-audit --no-fund --workspace=@family-tasks/server --in
     && npm cache clean --force
 # The server runs its TypeScript sources directly (Node type stripping), no build step.
 COPY packages/shared/src packages/shared/src
-# Read by the shared code at runtime: translations (D-115), the manta (D-117), the colour schemes (D-118)
-# and the help (D-139). docker.test.ts in packages/shared checks that nothing is missing here.
+# Read by the shared code at runtime: translations (D-115), the manta (D-117), the colour schemes (D-118),
+# the help (D-139) and the shopping departments (D-157). docker.test.ts in packages/shared checks that nothing is missing here.
 COPY packages/shared/i18n packages/shared/i18n
 COPY packages/shared/manta packages/shared/manta
 COPY packages/shared/themes packages/shared/themes
 COPY packages/shared/help packages/shared/help
+COPY packages/shared/shopping packages/shared/shopping
 COPY packages/api-spec/openapi.yaml packages/api-spec/
 COPY apps/server/src apps/server/src
 COPY LICENSE ./

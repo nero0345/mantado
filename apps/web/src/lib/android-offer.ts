@@ -34,6 +34,14 @@ export function androidOfferPending(): boolean {
   }
 }
 
+/**
+ * Opens the Android app with server address and user name filled in (D-153). A custom scheme
+ * needs no verified domain, unlike an app link; the password is never part of it.
+ */
+export function appLoginLink(server: string, username: string): string {
+  return `mantado://login?server=${encodeURIComponent(server)}&user=${encodeURIComponent(username)}`;
+}
+
 /** The offer was shown or there is nothing to offer: never again. */
 export function clearAndroidOffer(): void {
   try {

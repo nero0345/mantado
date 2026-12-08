@@ -279,4 +279,19 @@ describe('shopping lists (D-124)', () => {
     await annaDevice.sync();
     expect(annaDevice.topics().find((t) => t.id === topic.id)?.shopping).toBe(false);
   });
+
+  it('remember departments that every member may change (D-157)', async () => {
+    const { anna, ben } = await setup();
+    const topic = await createTopic(anna, { name: 'Einkauf', shared: true, member_ids: [ben.id], shopping: true });
+    expect(topic.shopping_sections).toEqual({});
+
+    const res = await ben.req('PATCH', `/topics/${topic.id}`, { shopping_sections: { hafermilch: 'dairy' } });
+    expect(res.status).toBe(200);
+    expect(res.body.shopping_sections).toEqual({ hafermilch: 'dairy' });
+    expect((await ben.req('PATCH', `/topics/${topic.id}`, { shopping_sections: { milch: 'Not A Section!' } })).status).toBe(400);
+
+    const annaDevice = await anna.device('anna');
+    await annaDevice.sync();
+    expect(annaDevice.topics().find((t) => t.id === topic.id)?.shopping_sections).toEqual({ hafermilch: 'dairy' });
+  });
 });

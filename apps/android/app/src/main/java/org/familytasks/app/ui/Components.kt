@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -115,7 +116,7 @@ fun EmptyHint(text: String) {
 /**
  * One task in a list: checkbox, title (wrapped, never cut, D-096), meta line, "1/3" to unfold the
  * subtasks and "Übernehmen" for unassigned tasks in shared projects (D-098). Swiping right ticks off,
- * swiping left opens the postpone menu (D-105).
+ * swiping left opens the postpone menu (D-105); on a done task it deletes, with "Rückgängig" (D-150, D-154).
  */
 @Composable
 fun TaskRow(
@@ -130,6 +131,7 @@ fun TaskRow(
     showTopic: Boolean = true,
     onTake: (() -> Unit)? = null,
     onToggleSubtask: (Task) -> Unit = {},
+    onDelete: (() -> Unit)? = null,
 ) {
     val extra = LocalExtraColors.current
     var unfolded by remember { mutableStateOf(false) }
@@ -143,7 +145,10 @@ fun TaskRow(
     val density = LocalDensity.current
     val trigger = with(density) { SWIPE_TRIGGER.dp.toPx() }
     val max = with(density) { SWIPE_MAX.dp.toPx() }
-    val canPostpone = !task.isDone
+    val left = leftSwipe(task)
+    val canPostpone = left == LeftSwipe.POSTPONE
+    val canDelete = left == LeftSwipe.DELETE && onDelete != null
+    val canSwipeLeft = canPostpone || canDelete
     // Stripe in the project colour on the left edge of the card (design B, D-106).
     val stripe = topicColor(task.topicId?.let { data.topicsById[it] }) ?: MaterialTheme.colorScheme.outlineVariant
     val settle = { scope.launch { animate(dx, 0f) { v, _ -> dx = v } } }
@@ -155,24 +160,27 @@ fun TaskRow(
             .offset { IntOffset(dx.roundToInt(), 0) }
             .then(if (dx != 0f) Modifier.background(cardColor()) else Modifier)
             .drawBehind { drawRect(stripe, size = Size(STRIPE_WIDTH.dp.toPx(), size.height)) }
-            .pointerInput(task.id, canPostpone) {
+            .pointerInput(task.id, canPostpone, canDelete) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
                         val v = dx
                         settle()
-                        if (v >= trigger) onToggle() else if (v <= -trigger && canPostpone) postponing = true
+                        if (v >= trigger) onToggle()
+                        else if (v <= -trigger && canPostpone) postponing = true
+                        else if (v <= -trigger && canDelete) onDelete?.invoke()
                     },
                     onDragCancel = { settle() },
                 ) { change, amount ->
                     change.consume()
                     val before = abs(dx) >= trigger
-                    dx = (dx + amount).coerceIn(if (canPostpone) -max else 0f, max)
+                    dx = (dx + amount).coerceIn(if (canSwipeLeft) -max else 0f, max)
                     if (!before && abs(dx) >= trigger) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 }
             }
             .clickable(onClick = onOpen)
             .semantics {
                 if (canPostpone) customActions = listOf(CustomAccessibilityAction(tr("Verschieben")) { postponing = true; true })
+                else if (canDelete) customActions = listOf(CustomAccessibilityAction(tr("Löschen")) { onDelete?.invoke(); true })
             }
             .padding(start = (STRIPE_WIDTH + 2).dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -222,6 +230,15 @@ fun TaskRow(
     }
 }
 
+enum class LeftSwipe { POSTPONE, DELETE }
+
+/** What swiping left does: postpone an open task, delete a done one if allowed (D-150). */
+fun leftSwipe(task: Task): LeftSwipe? = when {
+    !task.isDone -> LeftSwipe.POSTPONE
+    task.access == "full" -> LeftSwipe.DELETE
+    else -> null
+}
+
 /** Open, nobody responsible, in a shared project I may edit: one tap makes it mine (D-098). */
 fun canTake(task: Task, data: AppData): Boolean =
     !task.isDone && task.assigneeId == null && task.access == "full" && task.topicId?.let { data.topicsById[it]?.shared } == true
@@ -265,9 +282,12 @@ private const val SWIPE_MAX = 160
 /** What shows behind a row while it is swiped; grey until far enough, then in the action's colour. */
 @Composable
 private fun SwipeBackground(right: Boolean, armed: Boolean, done: Boolean, modifier: Modifier) {
+    // Left on a done task deletes (D-150).
+    val deleting = !right && done
     val bg = when {
         !armed -> MaterialTheme.colorScheme.surfaceVariant
         right -> LocalExtraColors.current.success
+        deleting -> LocalExtraColors.current.danger
         else -> MaterialTheme.colorScheme.primary
     }
     val fg = if (armed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -281,9 +301,9 @@ private fun SwipeBackground(right: Boolean, armed: Boolean, done: Boolean, modif
             Spacer(Modifier.width(8.dp))
             Text(if (done) tr("Wieder öffnen") else tr("Erledigt"), color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         } else {
-            Text(tr("Verschieben"), color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(if (deleting) tr("Löschen") else tr("Verschieben"), color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(8.dp))
-            Icon(Icons.Outlined.EditCalendar, null, Modifier.size(18.dp), tint = fg)
+            Icon(if (deleting) Icons.Outlined.Delete else Icons.Outlined.EditCalendar, null, Modifier.size(18.dp), tint = fg)
         }
     }
 }

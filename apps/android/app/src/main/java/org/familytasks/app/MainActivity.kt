@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import org.familytasks.app.ui.AppRoot
 import org.familytasks.app.ui.MantadoTheme
 import org.familytasks.app.ui.withAppLanguage
@@ -21,8 +22,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handle(intent)
+        // After rotating, or when Android brings the app back from the recents list, onCreate
+        // gets the old intent again; it was handled the first time.
+        if (isFreshIntent(savedInstanceState != null, intent?.flags ?: 0)) handle(intent)
         setContent { MantadoTheme { AppRoot(openTask) { openTask.value = null } } }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Out of sight, "Rückgängig" is gone too: delete now (D-154).
+        app.scope.launch { app.pendingDeletes.flush() }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -41,6 +50,10 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Whether onCreate should act on its intent: not when recreated, not when relaunched from recents. */
+        fun isFreshIntent(recreated: Boolean, flags: Int): Boolean =
+            !recreated && flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+
         const val EXTRA_TASK_ID = "task_id"
         const val EXTRA_MANTA = "manta"
         const val ACTION_NEW_TASK = "org.familytasks.app.NEW_TASK"

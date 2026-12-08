@@ -274,7 +274,7 @@ private fun DayList(
         if (tasks.isEmpty()) item(key = "empty-$date") {
             Text(tr("Nichts geplant."), Modifier.padding(start = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        itemsIndexed(tasks, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = false, openTask, index = i, count = tasks.size) }
+        itemsIndexed(tasks, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = false, openTask, index = i, count = tasks.size, modifier = Modifier.animateItem()) }
       }
     }
 }

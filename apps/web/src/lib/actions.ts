@@ -2,6 +2,8 @@
 import {
   addDays,
   buildFollowUp,
+  mergeShoppingItem,
+  withSectionOverride,
   shiftReminderItems,
   postponeDate,
   sortKeyAfterAll,
@@ -152,6 +154,7 @@ export async function createTopic(input: TopicFields & { name: string }): Promis
     owner_id: me,
     shared: false,
     shopping: false,
+    shopping_sections: {},
     member_ids: [],
     sort_key: sortKeyAfterAll(topics.map((t) => t.sort_key)),
     created_at: nowIso(),
@@ -251,4 +254,28 @@ export async function editComment(id: string, body: string): Promise<void> {
 export async function deleteComment(id: string): Promise<void> {
   await sync.client.remove('comment', id);
   sync.schedule();
+}
+
+/**
+ * Adds an item to a shopping list (D-157). If the same item is open already, its count goes up
+ * ("Milch" + "Milch" = "2× Milch") instead of a second line. Returns the new title of a raised
+ * item, or null when a new one was added.
+ */
+export async function addShoppingItem(topicId: string, title: string, hidden: ReadonlySet<string> = new Set()): Promise<string | null> {
+  // [hidden]: items waiting for "Rückgängig" to run out (D-154), which must not take the count.
+  const open = (await db.tasks.where('topic_id').equals(topicId).toArray()).filter(
+    (t) => t.parent_id === null && t.deleted_at === null && t.status !== 'done' && !hidden.has(t.id),
+  );
+  const merged = mergeShoppingItem(open, title);
+  if (merged) {
+    await updateTask(merged.id, { title: merged.title });
+    return merged.title;
+  }
+  await createTask({ topic_id: topicId, title });
+  return null;
+}
+
+/** Puts an item into another department of its list, for this and every later item of that name; null = automatic. */
+export async function setShoppingSection(topic: Topic, title: string, section: string | null): Promise<void> {
+  await updateTopic(topic.id, { shopping_sections: withSectionOverride(topic.shopping_sections, title, section) });
 }

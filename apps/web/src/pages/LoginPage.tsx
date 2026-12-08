@@ -5,6 +5,7 @@ import { isDesktop, normalizeServerUrl, serverUrl, setServerUrl } from '../lib/p
 import { defaultDeviceName, setSession } from '../lib/session.ts';
 import { sync } from '../lib/sync.ts';
 import { noteNewAccount } from '../lib/android-offer.ts';
+import { inviteCode } from '../lib/invite.ts';
 import { Logo } from '../components/Logo.tsx';
 import { t } from '@family-tasks/shared';
 import { HELP_LINKS } from '@family-tasks/shared';
@@ -13,11 +14,11 @@ import { HelpHint } from '../components/Help.tsx';
 export function LoginPage() {
   const desktop = isDesktop();
   const [server, setServer] = useState(serverUrl);
-  const [mode, setMode] = useState<'login' | 'invite'>(() => (location.hash.startsWith('#invite=') ? 'invite' : 'login'));
+  const [mode, setMode] = useState<'login' | 'invite'>(() => (inviteCode(location.hash) ? 'invite' : 'login'));
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [code, setCode] = useState(() => (location.hash.startsWith('#invite=') ? decodeURIComponent(location.hash.slice(8)) : ''));
+  const [code, setCode] = useState(() => inviteCode(location.hash) ?? '');
   const [deviceName, setDeviceName] = useState(() => (desktop ? 'Linux-App' : defaultDeviceName()));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

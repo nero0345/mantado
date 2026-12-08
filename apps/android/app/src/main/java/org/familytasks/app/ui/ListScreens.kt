@@ -110,16 +110,16 @@ private fun LazyListScope.section(
             if (quiet) DozingManta()
         }
     }
-    itemsIndexed(tasks, key = { _, t -> "$title-${t.id}" }) { i, t -> TaskItem(t, vm, data, me, stats, showDate, openTask, index = i, count = tasks.size) }
+    itemsIndexed(tasks, key = { _, t -> "$title-${t.id}" }) { i, t -> TaskItem(t, vm, data, me, stats, showDate, openTask, index = i, count = tasks.size, modifier = Modifier.animateItem()) }
 }
 
 @Composable
 internal fun TaskItem(
     t: Task, vm: AppViewModel, data: AppData, me: String, stats: Map<String, org.familytasks.app.core.SubtaskStats>, showDate: Boolean,
-    openTask: (String) -> Unit, showTopic: Boolean = true, index: Int = 0, count: Int = 1,
+    openTask: (String) -> Unit, showTopic: Boolean = true, index: Int = 0, count: Int = 1, modifier: Modifier = Modifier,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.foundation.layout.Column(Modifier.cardSlot(index, count)) {
+    androidx.compose.foundation.layout.Column(modifier.cardSlot(index, count)) {
     if (index > 0) androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outlineVariant)
     TaskRow(
         t, data, me, stats[t.id], showDate,
@@ -132,6 +132,7 @@ internal fun TaskItem(
             android.widget.Toast.makeText(context, tr("„{title}“ übernommen", "title" to t.title), android.widget.Toast.LENGTH_SHORT).show()
         },
         onToggleSubtask = { sub -> vm.launch { vm.repo.toggleDone(sub) } },
+        onDelete = { vm.app.pendingDeletes.delete(listOf(t.id), tr("„{title}“ gelöscht", "title" to t.title)) },
     )
     }
 }
@@ -174,7 +175,7 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
     val filter = TopicFilter(assignee, label)
     val stats = remember(data.tasks) { subtaskStats(data.tasks) }
     val topic = data.topicsById[topicId]
-    if (topic?.shopping == true) return ShoppingList(vm, data, topicId, openTask)
+    if (topic?.shopping == true) return ShoppingList(vm, data, topic, openTask)
 
     Column(Modifier.fillMaxSize()) {
         TopSpacer()
@@ -198,7 +199,7 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
                     )
                 }
                 if (list.open.isEmpty()) item { EmptyHint(if (filter.active) tr("Keine offenen Aufgaben für diesen Filter.") else tr("Keine offenen Aufgaben.")) }
-                itemsIndexed(list.open, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, showTopic = false, index = i, count = list.open.size) }
+                itemsIndexed(list.open, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, showTopic = false, index = i, count = list.open.size, modifier = Modifier.animateItem()) }
                 if (list.done.isNotEmpty()) {
                     item {
                         Row(
@@ -209,7 +210,7 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
                             Icon(if (showDone) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
                         }
                     }
-                    if (showDone) itemsIndexed(list.done, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, showTopic = false, index = i, count = list.done.size) }
+                    if (showDone) itemsIndexed(list.done, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, showTopic = false, index = i, count = list.done.size, modifier = Modifier.animateItem()) }
                 }
             }
         }

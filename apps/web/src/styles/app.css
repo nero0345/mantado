@@ -1083,6 +1083,11 @@ button {
   color: var(--on-primary);
 }
 
+.task-row__main:has([data-armed]) .task-row__swipe--delete {
+  background: var(--danger);
+  color: var(--on-primary);
+}
+
 /* "Übernehmen": an empty, dashed avatar slot. */
 .take-btn {
   display: inline-flex;
@@ -1294,6 +1299,58 @@ button {
 .check.is-checked .check__circle {
   background: var(--primary);
   border-color: var(--primary);
+}
+
+/* The check mark is always there and only shows when done or while it pops. */
+.check__circle > svg {
+  opacity: 0;
+  transition: opacity var(--duration) ease-out;
+}
+
+.check.is-checked .check__circle > svg,
+.check--pop .check__circle > svg {
+  opacity: 1;
+}
+
+/* Ticking off: the circle fills and bounces once before the task leaves the list. */
+.check--pop .check__circle {
+  background: var(--primary);
+  border-color: var(--primary);
+  animation: check-pop 280ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.check--pop .check__circle > svg {
+  animation: check-draw 200ms ease-out;
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check--pop .check__circle,
+  .check--pop .check__circle > svg {
+    animation: none;
+  }
 }
 
 .check--lg .check__circle {
@@ -1758,6 +1815,34 @@ button {
 .toast--error {
   background: var(--danger);
   color: #fff;
+}
+
+/* A message with a button such as "Rückgängig" (D-154). */
+.toast--action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  pointer-events: auto;
+  padding-right: var(--space-2);
+}
+
+.toast__action {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast__action:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 /* ---------- login ---------- */
@@ -3075,6 +3160,58 @@ button.popover__item:hover {
   font-weight: 600;
 }
 
+/* Departments and counts (D-157). */
+.shopping__group + .shopping__group {
+  margin-top: var(--space-4);
+}
+
+.shopping__section {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border);
+}
+
+.shopping-item__amount {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.stepper__btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.stepper__count {
+  min-width: 2.2em;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- comments (D-123) ---------- */
 
 .comments__list {
@@ -3258,7 +3395,13 @@ button.attachment__main:hover .attachment__name {
   margin: var(--space-3) 0;
   padding-left: var(--space-5);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
+}
+
+.offer-steps__action {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-2);
 }
 
 .dialog__actions {

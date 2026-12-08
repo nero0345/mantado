@@ -4,7 +4,7 @@ import { Pencil, Plus, ShoppingCart, Users } from 'lucide-react';
 import { NO_TOPIC_FILTER, buildKanban, buildTopicList, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
 import { ColorDot, Dialog, Segmented } from '../components/common.tsx';
 import { Kanban } from '../components/Kanban.tsx';
-import { ShoppingList } from '../components/ShoppingList.tsx';
+import { ShoppingList, addToShoppingList } from '../components/ShoppingList.tsx';
 import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
 import { createTopic, deleteTopic, updateTopic } from '../lib/actions.ts';
 import { TOPIC_COLORS, userName } from '../lib/format.ts';
@@ -319,7 +319,7 @@ export function TopicPage({ id }: { id: string }) {
           </div>
         )}
         {topic.shopping ? (
-          <ShoppingList topicId={topic.id} />
+          <ShoppingList topic={topic} />
         ) : kanban ? (
           <Kanban board={board} ctx={ctx} />
         ) : (
@@ -338,6 +338,7 @@ export function TopicPage({ id }: { id: string }) {
         <QuickAdd
           targets={[{ key: 'topic', label: topic.name, fields: { topic_id: topic.id } }]}
           placeholder={topic.shopping ? t('Was fehlt?') : undefined}
+          onAdd={topic.shopping ? (text) => addToShoppingList(topic.id, text) : undefined}
         />
         {editing && <TopicDialog topic={topic} onClose={() => setEditing(false)} />}
       </div>

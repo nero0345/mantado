@@ -4,6 +4,7 @@ import { toLocalDate, type Label, type SyncUser, type Task, type Topic } from '@
 import { db } from './db.ts';
 import { getSession, onSessionChange, type Session } from './session.ts';
 import { sync, type SyncStatus } from './sync.ts';
+import { useHiddenTaskIds, withoutHidden } from './undo-delete.ts';
 
 const EMPTY: never[] = [];
 
@@ -20,7 +21,10 @@ export function useSyncStatus(): SyncStatus {
 
 /** All local tasks (merged view incl. pending changes). Household scale: a few thousand at most. */
 export function useTasks(): Task[] {
-  return useLiveQuery(() => db.tasks.toArray(), [], EMPTY as Task[]);
+  const tasks = useLiveQuery(() => db.tasks.toArray(), [], EMPTY as Task[]);
+  // Tasks waiting for "Rückgängig" to run out are gone already (D-154).
+  const hidden = useHiddenTaskIds();
+  return useMemo(() => withoutHidden(tasks, hidden), [tasks, hidden]);
 }
 
 export function useTopics(): Topic[] {

@@ -60,11 +60,12 @@ export function SettingsPage() {
         <AndroidApp />
         {session.user.role === 'admin' && <Admin />}
         <section className="panel">
-          <h2>{t('Hilfe')}</h2>
+          <h2>{t('Über Mantado')}</h2>
           <p className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</p>
           <Link href="/help" className="btn btn--secondary">
             <CircleHelp size={18} /> {t('Hilfe öffnen')}
           </Link>
+          <ServerVersion />
         </section>
         <section className="panel">
           <button className="btn btn--secondary" onClick={() => void logout()}>
@@ -318,6 +319,16 @@ function Storage() {
       )}
     </section>
   );
+}
+
+/** The version the server runs, which is also the version of this web app (the server delivers it). */
+function ServerVersion() {
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ version?: string }>('GET', '/health').then((health) => setVersion(health.version ?? null), () => setVersion(null));
+  }, []);
+  if (!version) return null;
+  return <p className="hint">{t('Mantado {version} auf diesem Server', { version })}</p>;
 }
 
 /** Download of the Android apps, when the server offers them: phone (D-125) and watch (D-144). */

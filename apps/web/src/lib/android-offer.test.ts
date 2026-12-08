@@ -1,6 +1,6 @@
 // Offer of the Android app after a new account in the phone's browser (D-148).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { androidOfferPending, clearAndroidOffer, isAndroidBrowser, noteNewAccount } from './android-offer.ts';
+import { androidOfferPending, appLoginLink, clearAndroidOffer, isAndroidBrowser, noteNewAccount } from './android-offer.ts';
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>();
@@ -62,5 +62,12 @@ describe('Android app offer', () => {
     expect(() => noteNewAccount(true)).not.toThrow();
     expect(androidOfferPending()).toBe(false);
     expect(() => clearAndroidOffer()).not.toThrow();
+  });
+});
+
+describe('sign-in link for the app', () => {
+  it('carries server and user name, encoded', () => {
+    expect(appLoginLink('https://mantado.example.org', 'anna')).toBe('mantado://login?server=https%3A%2F%2Fmantado.example.org&user=anna');
+    expect(appLoginLink('http://192.168.1.5:3000', 'a&b')).toBe('mantado://login?server=http%3A%2F%2F192.168.1.5%3A3000&user=a%26b');
   });
 });

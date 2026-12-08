@@ -97,6 +97,8 @@ class ActionReceiver : BroadcastReceiver() {
 /** Alarms are lost on reboot and must follow clock or time zone changes. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // An update started in the app ends it; Android does not start it again, a notification does (D-156).
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) context.app.updates.takeInstalled()?.let { context.app.notifications.showUpdated(it) }
         async { context.app.reminders.replan() }
     }
 }

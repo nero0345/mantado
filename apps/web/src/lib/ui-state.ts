@@ -30,16 +30,27 @@ const quick = createStore<QuickEntry[] | null>(null);
 export const openQuick = (entries: QuickEntry[] | null) => quick.set(entries);
 export const useQuick = () => useSyncExternalStore(quick.subscribe, quick.get);
 
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
 export interface Toast {
   id: number;
   message: string;
   tone: 'info' | 'error';
+  action?: ToastAction;
 }
 const toasts = createStore<Toast[]>([]);
 let toastId = 0;
-export function showToast(message: string, tone: Toast['tone'] = 'info'): void {
-  const toast = { id: ++toastId, message, tone };
+export function dismissToast(id: number): void {
+  toasts.set(toasts.get().filter((t) => t.id !== id));
+}
+/** Shows a short message; with an action (such as "Rückgängig") as a button next to it. Returns its id. */
+export function showToast(message: string, tone: Toast['tone'] = 'info', action?: ToastAction, durationMs = 4500): number {
+  const toast: Toast = { id: ++toastId, message, tone, action };
   toasts.set([...toasts.get(), toast]);
-  setTimeout(() => toasts.set(toasts.get().filter((t) => t.id !== toast.id)), 4500);
+  setTimeout(() => dismissToast(toast.id), durationMs);
+  return toast.id;
 }
 export const useToasts = () => useSyncExternalStore(toasts.subscribe, toasts.get);
+export const currentToasts = () => toasts.get();

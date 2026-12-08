@@ -6,6 +6,17 @@ package org.familytasks.app.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -221,31 +232,77 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+/** How long a tick shows its pop before the task changes (as TICK_MS in the web client). */
+const val TICK_MS = 280L
+
 /**
- * Round tick like in the web client: an empty ring, filled blue with a check when done. A red ring
- * marks priority 3. The touch area stays 48 dp.
+ * Ticking off with a short pop: the circle fills and bounces, the phone taps lightly, and only
+ * then is [onToggle] called, so the task does not vanish before you see it was done. Reopening
+ * calls [onToggle] at once. Returns whether the circle shows as checked, its scale, and the
+ * action to run on tap.
  */
+class Tick(val shown: Boolean, val scale: Float, val toggle: () -> Unit)
+
 @Composable
-fun RoundCheck(checked: Boolean, onToggle: () -> Unit, description: String, size: Dp = 22.dp, high: Boolean = false) {
+fun rememberTick(checked: Boolean, onToggle: () -> Unit): Tick {
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val currentToggle by rememberUpdatedState(onToggle)
+    var popping by remember { mutableStateOf(false) }
+    val scale = remember { Animatable(1f) }
+    val toggle: () -> Unit = {
+        if (checked) currentToggle()
+        else if (!popping) {
+            popping = true
+            haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
+            scope.launch {
+                launch {
+                    scale.animateTo(1.18f, tween(160))
+                    scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+                }
+                // Leaving the screen during the pop must not swallow the tick.
+                withContext(NonCancellable) {
+                    delay(TICK_MS)
+                    currentToggle()
+                }
+                popping = false
+            }
+        }
+    }
+    return Tick(checked || popping, scale.value, toggle)
+}
+
+/** The circle alone: an empty ring, filled blue with a check when done, a red ring for priority 3. */
+@Composable
+fun CheckCircle(checked: Boolean, size: Dp = 22.dp, high: Boolean = false, scale: Float = 1f) {
     val ring = when {
         checked -> MaterialTheme.colorScheme.primary
         high -> LocalExtraColors.current.danger
         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     }
     Box(
+        Modifier.size(size).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
+            .background(if (checked) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .border(2.dp, ring, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) Icon(Icons.Outlined.Check, null, Modifier.size(size * 0.7f), tint = MaterialTheme.colorScheme.onPrimary)
+    }
+}
+
+/**
+ * Round tick like in the web client, with the pop from [rememberTick]. The touch area stays 48 dp.
+ */
+@Composable
+fun RoundCheck(checked: Boolean, onToggle: () -> Unit, description: String, size: Dp = 22.dp, high: Boolean = false) {
+    val tick = rememberTick(checked, onToggle)
+    Box(
         Modifier.size(48.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+            .toggleable(value = tick.shown, role = Role.Checkbox, onValueChange = { tick.toggle() })
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(size).clip(CircleShape)
-                .background(if (checked) MaterialTheme.colorScheme.primary else Color.Transparent)
-                .border(2.dp, ring, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (checked) Icon(Icons.Outlined.Check, null, Modifier.size(size * 0.7f), tint = MaterialTheme.colorScheme.onPrimary)
-        }
+        CheckCircle(tick.shown, size, high, tick.scale)
     }
 }
 

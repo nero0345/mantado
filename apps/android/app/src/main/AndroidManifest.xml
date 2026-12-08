@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Updates from the own server install inside the app (D-156). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- "Foto aufnehmen" hands off to the camera app, speech to the speech input; no permissions needed. -->
     <queries>
@@ -44,6 +46,21 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Sign-in link from the web app with the server address (D-153): no window, hands it to the login form. -->
+        <activity
+            android:name=".LoginLinkActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mantado" android:host="login" />
             </intent-filter>
         </activity>
 
@@ -133,6 +150,8 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/count_widget_info" />
         </receiver>
 
+        <!-- Result of installing an update from the settings (D-156). -->
+        <receiver android:name=".data.UpdateResultReceiver" android:exported="false" />
         <receiver android:name=".notify.AlarmReceiver" android:exported="false" />
         <receiver android:name=".notify.ActionReceiver" android:exported="false" />
         <receiver android:name=".notify.RescheduleReceiver" android:exported="true">

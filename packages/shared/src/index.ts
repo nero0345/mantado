@@ -18,3 +18,4 @@ export * from './i18n.ts';
 export * from './manta.ts';
 export * from './themes.ts';
 export * from './help.ts';
+export * from './shopping.ts';

@@ -159,6 +159,7 @@ export function topicFromRow(r: Row, memberIds: string[]): TopicState {
     shared: Number(r.shared) === 1,
     member_ids: memberIds,
     shopping: Number(r.shopping ?? 0) === 1,
+    shopping_sections: JSON.parse(String(r.shopping_sections ?? '{}')) as Record<string, string>,
     sort_key: String(r.sort_key),
     created_at: String(r.created_at),
     deleted_at: str(r.deleted_at),
@@ -174,13 +175,13 @@ export function topicToWire(t: TopicState, access: TopicAccess): Topic {
 
 export function saveTopic(db: Db, t: TopicState): void {
   db.prepare(
-    `INSERT INTO topics (id, name, color, owner_id, shared, shopping, sort_key, created_at, deleted_at, hlc, seq)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO topics (id, name, color, owner_id, shared, shopping, shopping_sections, sort_key, created_at, deleted_at, hlc, seq)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        name = excluded.name, color = excluded.color, owner_id = excluded.owner_id, shared = excluded.shared,
-       shopping = excluded.shopping, sort_key = excluded.sort_key, created_at = excluded.created_at, deleted_at = excluded.deleted_at,
+       shopping = excluded.shopping, shopping_sections = excluded.shopping_sections, sort_key = excluded.sort_key, created_at = excluded.created_at, deleted_at = excluded.deleted_at,
        hlc = excluded.hlc, seq = excluded.seq`,
-  ).run(t.id, t.name, t.color, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
+  ).run(t.id, t.name, t.color, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, JSON.stringify(t.shopping_sections ?? {}), t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
   db.prepare('DELETE FROM topic_members WHERE topic_id = ?').run(t.id);
   const insert = db.prepare('INSERT INTO topic_members (topic_id, user_id) VALUES (?, ?)');
   for (const m of t.member_ids) insert.run(t.id, m);

@@ -1386,7 +1386,7 @@ components:
 
     Topic:
       type: object
-      required: [id, name, color, owner_id, shared, member_ids, shopping, sort_key, created_at, deleted_at, seq, access]
+      required: [id, name, color, owner_id, shared, member_ids, shopping, shopping_sections, sort_key, created_at, deleted_at, seq, access]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         name: { type: string }
@@ -1400,6 +1400,12 @@ components:
         shopping:
           type: boolean
           description: Shown as a shopping list (big ticks, done items at the bottom; D-124). Any member may change it.
+        shopping_sections:
+          type: object
+          description: Departments a shopping list remembers, by item name in lower case without quantity (D-157). Any member may change it.
+          maxProperties: 500
+          propertyNames: { maxLength: 100 }
+          additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
         sort_key: { type: string }
         created_at: { $ref: '#/components/schemas/Timestamp' }
         deleted_at: { type: [string, 'null'], format: date-time }
@@ -1422,6 +1428,12 @@ components:
           uniqueItems: true
           items: { $ref: '#/components/schemas/Uuid' }
         shopping: { type: boolean }
+        shopping_sections:
+          type: object
+          description: Departments a shopping list remembers, by item name in lower case without quantity (D-157). Any member may change it.
+          maxProperties: 500
+          propertyNames: { maxLength: 100 }
+          additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
         sort_key: { type: string, maxLength: 200 }
         deleted_at: { type: [string, 'null'], format: date-time }
 
@@ -1443,6 +1455,12 @@ components:
           uniqueItems: true
           items: { $ref: '#/components/schemas/Uuid' }
         shopping: { type: boolean }
+        shopping_sections:
+          type: object
+          description: Departments a shopping list remembers, by item name in lower case without quantity (D-157). Any member may change it.
+          maxProperties: 500
+          propertyNames: { maxLength: 100 }
+          additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
         sort_key: { type: string, maxLength: 200 }
 
     Label:

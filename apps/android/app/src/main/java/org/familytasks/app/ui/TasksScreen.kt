@@ -151,11 +151,11 @@ fun TasksScreen(vm: AppViewModel, data: AppData, me: String, state: MutableState
                     }
                 }
             }
-            itemsIndexed(result.open, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, index = i, count = result.open.size) }
+            itemsIndexed(result.open, key = { _, t -> t.id }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, index = i, count = result.open.size, modifier = Modifier.animateItem()) }
         }
         if (result.done.isNotEmpty()) {
             item(key = "done-head") { SectionHeader(tr("Erledigt"), result.done.size) }
-            itemsIndexed(done, key = { _, t -> "d-${t.id}" }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, index = i, count = done.size) }
+            itemsIndexed(done, key = { _, t -> "d-${t.id}" }) { i, t -> TaskItem(t, vm, data, me, stats, showDate = true, openTask, index = i, count = done.size, modifier = Modifier.animateItem()) }
             if (result.done.size > DONE_VISIBLE) item(key = "more") {
                 TextButton(onClick = { showAllDone = !showAllDone }, Modifier.padding(horizontal = 8.dp)) {
                     Text(if (showAllDone) tr("Weniger anzeigen") else tr("Weitere {n} anzeigen", "n" to result.done.size - DONE_VISIBLE))

@@ -101,12 +101,23 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
     }
 
     /** Streams a file (download or preview) into [target], via a temp file so a broken transfer leaves nothing behind. */
-    suspend fun downloadTo(path: String, target: File) = withContext(Dispatchers.IO) {
+    suspend fun downloadTo(path: String, target: File, onProgress: ((Long) -> Unit)? = null) = withContext(Dispatchers.IO) {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, "${target.name}.part")
         try {
             execute("GET", path, null).use { res ->
-                tmp.outputStream().use { out -> res.body.byteStream().copyTo(out) }
+                tmp.outputStream().use { out ->
+                    val input = res.body.byteStream()
+                    val buffer = ByteArray(64 * 1024)
+                    var done = 0L
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        done += n
+                        onProgress?.invoke(done)
+                    }
+                }
             }
         } catch (e: IOException) {
             tmp.delete()

@@ -299,4 +299,31 @@ class SharedFixturesTest {
         val raw = root.obj("views").arr("tasks").first().jsonObject
         assertEquals(raw, raw.decode<Task>().toJsonObject())
     }
+
+    @Test
+    fun shopping() {
+        val shopping = root.obj("shopping")
+        fun map(e: JsonElement) = e.jsonObject.mapValues { it.value.jsonPrimitive.content }
+        for (c in shopping.arr("items").map { it.jsonObject }) {
+            val title = c.s("title")!!
+            val parsed = c.obj("parsed")
+            val expected = ShoppingItem(parsed.s("name")!!, parsed.getValue("count").str()?.toInt(), parsed.s("amount"))
+            assertEquals(c.toString(), expected, Shopping.parse(title))
+            assertEquals(c.toString(), c.s("key"), Shopping.key(title))
+            assertEquals(c.toString(), c.s("section"), Shopping.guess(title))
+            assertEquals(c.toString(), c.s("plus"), Shopping.step(title, 1))
+            assertEquals(c.toString(), c.s("minus"), Shopping.step(title, -1))
+        }
+        val open = shopping.arr("open").map { it.jsonObject.s("id")!! to it.jsonObject.s("title")!! }
+        for (c in shopping.arr("merge").map { it.jsonObject }) {
+            val result = c.getValue("result").takeIf { it !is JsonNull }?.jsonObject?.let { it.s("id")!! to it.s("title")!! }
+            assertEquals(c.toString(), result, Shopping.merge(open, c.s("title")!!))
+        }
+        for (c in shopping.arr("overrides").map { it.jsonObject }) {
+            val result = Shopping.withOverride(map(c.getValue("overrides")), c.s("title")!!, c.s("section"))
+            assertEquals(c.toString(), map(c.getValue("result")), result)
+            assertEquals(c.toString(), c.s("section_of"), Shopping.sectionOf(c.s("title")!!, result))
+            assertEquals(c.toString(), c.s("unknown_kept"), Shopping.sectionOf("Milch", mapOf("milch" to "garden")))
+        }
+    }
 }

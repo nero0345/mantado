@@ -37,6 +37,9 @@ class Notifications(private val context: Context) {
                 NotificationChannel(CHANNEL_SYNC, tr("Abgleich"), NotificationManager.IMPORTANCE_MIN).apply {
                     description = tr("Kurzer Hinweis während eines Abgleichs im Hintergrund")
                 },
+                NotificationChannel(CHANNEL_UPDATES, tr("Updates"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = tr("Hinweis, wenn eine neue Version installiert ist")
+                },
             ),
         )
     }
@@ -86,6 +89,25 @@ class Notifications(private val context: Context) {
 
     fun cancel(tag: String) = manager.cancel(tag, NOTIFICATION_ID)
 
+    /** After an update from the settings (D-156): a tap opens the new version. */
+    fun showUpdated(versionName: String) {
+        if (!permitted()) return
+        createChannels()
+        val open = Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
+        val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(tr("Mantado {version} ist installiert", "version" to versionName))
+            .setContentText(tr("Zum Öffnen tippen."))
+            .setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(context, UPDATED_ID, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .build()
+        try {
+            manager.notify(UPDATED_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission revoked in the meantime.
+        }
+    }
+
     /** Tags of the notifications currently shown by this app. */
     fun activeTags(): List<String> = manager.activeNotifications.mapNotNull { it.tag }
 
@@ -103,7 +125,9 @@ class Notifications(private val context: Context) {
         const val CHANNEL_REMINDERS = "reminders"
         const val CHANNEL_CHANGES = "changes"
         const val CHANNEL_SYNC = "sync"
+        const val CHANNEL_UPDATES = "updates"
         private const val NOTIFICATION_ID = 1
         private const val SYNC_ID = 2
+        private const val UPDATED_ID = 3
     }
 }

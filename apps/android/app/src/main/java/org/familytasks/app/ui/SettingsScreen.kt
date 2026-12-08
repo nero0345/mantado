@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ import org.familytasks.app.app
 import org.familytasks.app.core.AttachmentUsage
 import org.familytasks.app.core.WEEKDAY_SHORT
 import org.familytasks.app.data.ApiException
+import org.familytasks.app.data.InstallState
 import org.familytasks.app.data.LocalNetwork
 import org.familytasks.app.data.SessionState
 import org.familytasks.app.data.formatBytes
@@ -128,14 +130,67 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.updates.downloadUrl(release)))) }
             .onFailure { toast(tr("Kein Browser gefunden.")) }
     }
+    // Updates install inside the app (D-156); the first time Android needs "Install unknown apps".
+    val install by app.updates.install.collectAsState()
+    var awaitingPermission by remember { mutableStateOf<org.familytasks.app.core.AppRelease?>(null) }
+    fun installUpdate(release: org.familytasks.app.core.AppRelease) {
+        if (!app.updates.canInstall()) {
+            awaitingPermission = release
+            toast(tr("Erlaube Mantado, Apps zu installieren, und komm dann zurück."))
+            runCatching { context.startActivity(app.updates.permissionIntent()) }
+            return
+        }
+        app.scope.launch { app.updates.installUpdate(release) }
+    }
+    LifecycleResumeEffect(awaitingPermission) {
+        awaitingPermission?.let { release ->
+            if (app.updates.canInstall()) {
+                awaitingPermission = null
+                app.scope.launch { app.updates.installUpdate(release) }
+            }
+        }
+        onPauseOrDispose { }
+    }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
         update?.let { release ->
             CardGroup(Modifier.padding(top = 8.dp)) {
                 Text(tr("Neue Version {version} verfügbar", "version" to release.versionName), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), style = MaterialTheme.typography.titleMedium)
-                Hint(tr("Installiert ist {version}. Nach dem Herunterladen die Datei öffnen und installieren; deine Daten bleiben erhalten.", "version" to app.updates.installedName))
-                Button(onClick = { download(release) }, Modifier.padding(start = 16.dp, bottom = 12.dp)) { Text(tr("Herunterladen")) }
+                when (val state = install) {
+                    is InstallState.Downloading -> {
+                        val percent = state.fraction?.let { (it * 100).toInt() }
+                        Hint(if (percent != null) tr("Wird geladen … {percent} %", "percent" to percent) else tr("Wird geladen …"))
+                        val progress = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                        if (state.fraction != null) LinearProgressIndicator(progress = { state.fraction }, modifier = progress)
+                        else LinearProgressIndicator(progress)
+                    }
+                    InstallState.Installing -> {
+                        Hint(tr("Wird installiert … Mantado schließt sich dabei und meldet sich danach mit einer Benachrichtigung."))
+                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+                    }
+                    InstallState.NeedsPermission -> {
+                        Hint(tr("Android muss Mantado einmal erlauben, Apps zu installieren."))
+                        Button(onClick = { installUpdate(release) }, Modifier.padding(start = 16.dp, bottom = 12.dp)) { Text(tr("Erlauben")) }
+                    }
+                    is InstallState.Failed -> {
+                        Hint(
+                            when (state.reason) {
+                                InstallState.Reason.DOWNLOAD -> tr("Das Herunterladen hat nicht geklappt. Bist du online?")
+                                InstallState.Reason.CHECK -> tr("Die Datei vom Server passt nicht zu dieser App und wurde verworfen.")
+                                InstallState.Reason.INSTALL -> tr("Android hat die Installation abgelehnt.")
+                            },
+                        )
+                        Row(Modifier.padding(start = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { installUpdate(release) }) { Text(tr("Nochmal versuchen")) }
+                            TextButton(onClick = { download(release) }) { Text(tr("Im Browser laden")) }
+                        }
+                    }
+                    InstallState.Idle -> {
+                        Hint(tr("Installiert ist {version}. Mantado lädt die neue Version und installiert sie, deine Daten bleiben erhalten.", "version" to app.updates.installedName))
+                        Button(onClick = { installUpdate(release) }, Modifier.padding(start = 16.dp, bottom = 12.dp)) { Text(tr("Installieren")) }
+                    }
+                }
             }
         }
         SectionHeader(if (local) tr("Profil") else tr("Konto"))

@@ -5721,5 +5721,673 @@
         "result": "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29"
       }
     ]
+  },
+  "shopping": {
+    "open": [
+      {
+        "id": "a",
+        "title": "Milch"
+      },
+      {
+        "id": "b",
+        "title": "500 g Mehl"
+      },
+      {
+        "id": "c",
+        "title": "2× Eier"
+      }
+    ],
+    "items": [
+      {
+        "title": "Milch",
+        "parsed": {
+          "name": "Milch",
+          "count": 1,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "2× Milch",
+        "minus": null
+      },
+      {
+        "title": "2 Milch",
+        "parsed": {
+          "name": "Milch",
+          "count": 2,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "3× Milch",
+        "minus": "Milch"
+      },
+      {
+        "title": "2x Milch",
+        "parsed": {
+          "name": "Milch",
+          "count": 2,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "3× Milch",
+        "minus": "Milch"
+      },
+      {
+        "title": "2 × Milch",
+        "parsed": {
+          "name": "Milch",
+          "count": 2,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "3× Milch",
+        "minus": "Milch"
+      },
+      {
+        "title": "Milch x2",
+        "parsed": {
+          "name": "Milch",
+          "count": 2,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "3× Milch",
+        "minus": "Milch"
+      },
+      {
+        "title": "Milch 3x",
+        "parsed": {
+          "name": "Milch",
+          "count": 3,
+          "amount": null
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": "4× Milch",
+        "minus": "2× Milch"
+      },
+      {
+        "title": "zwei Brote",
+        "parsed": {
+          "name": "Brote",
+          "count": 2,
+          "amount": null
+        },
+        "key": "brote",
+        "section": "bakery",
+        "plus": "3× Brote",
+        "minus": "Brote"
+      },
+      {
+        "title": "three apples",
+        "parsed": {
+          "name": "apples",
+          "count": 3,
+          "amount": null
+        },
+        "key": "apples",
+        "section": "produce",
+        "plus": "4× apples",
+        "minus": "2× apples"
+      },
+      {
+        "title": "500 g Mehl",
+        "parsed": {
+          "name": "Mehl",
+          "count": null,
+          "amount": "500 g"
+        },
+        "key": "mehl",
+        "section": "pantry",
+        "plus": null,
+        "minus": null
+      },
+      {
+        "title": "1,5 kg Kartoffeln",
+        "parsed": {
+          "name": "Kartoffeln",
+          "count": null,
+          "amount": "1,5 kg"
+        },
+        "key": "kartoffeln",
+        "section": "produce",
+        "plus": null,
+        "minus": null
+      },
+      {
+        "title": "2 Liter Milch",
+        "parsed": {
+          "name": "Milch",
+          "count": null,
+          "amount": "2 Liter"
+        },
+        "key": "milch",
+        "section": "dairy",
+        "plus": null,
+        "minus": null
+      },
+      {
+        "title": "  3   Eier ",
+        "parsed": {
+          "name": "Eier",
+          "count": 3,
+          "amount": null
+        },
+        "key": "eier",
+        "section": "dairy",
+        "plus": "4× Eier",
+        "minus": "2× Eier"
+      },
+      {
+        "title": "7",
+        "parsed": {
+          "name": "7",
+          "count": 1,
+          "amount": null
+        },
+        "key": "7",
+        "section": "other",
+        "plus": "2× 7",
+        "minus": null
+      },
+      {
+        "title": "Hafermilch",
+        "parsed": {
+          "name": "Hafermilch",
+          "count": 1,
+          "amount": null
+        },
+        "key": "hafermilch",
+        "section": "drinks",
+        "plus": "2× Hafermilch",
+        "minus": null
+      },
+      {
+        "title": "Erdnussbutter",
+        "parsed": {
+          "name": "Erdnussbutter",
+          "count": 1,
+          "amount": null
+        },
+        "key": "erdnussbutter",
+        "section": "breakfast",
+        "plus": "2× Erdnussbutter",
+        "minus": null
+      },
+      {
+        "title": "Butter",
+        "parsed": {
+          "name": "Butter",
+          "count": 1,
+          "amount": null
+        },
+        "key": "butter",
+        "section": "dairy",
+        "plus": "2× Butter",
+        "minus": null
+      },
+      {
+        "title": "Äpfel",
+        "parsed": {
+          "name": "Äpfel",
+          "count": 1,
+          "amount": null
+        },
+        "key": "äpfel",
+        "section": "produce",
+        "plus": "2× Äpfel",
+        "minus": null
+      },
+      {
+        "title": "Tomaten",
+        "parsed": {
+          "name": "Tomaten",
+          "count": 1,
+          "amount": null
+        },
+        "key": "tomaten",
+        "section": "produce",
+        "plus": "2× Tomaten",
+        "minus": null
+      },
+      {
+        "title": "Bananen",
+        "parsed": {
+          "name": "Bananen",
+          "count": 1,
+          "amount": null
+        },
+        "key": "bananen",
+        "section": "produce",
+        "plus": "2× Bananen",
+        "minus": null
+      },
+      {
+        "title": "Vollkornbrot",
+        "parsed": {
+          "name": "Vollkornbrot",
+          "count": 1,
+          "amount": null
+        },
+        "key": "vollkornbrot",
+        "section": "bakery",
+        "plus": "2× Vollkornbrot",
+        "minus": null
+      },
+      {
+        "title": "Apfelsaft",
+        "parsed": {
+          "name": "Apfelsaft",
+          "count": 1,
+          "amount": null
+        },
+        "key": "apfelsaft",
+        "section": "drinks",
+        "plus": "2× Apfelsaft",
+        "minus": null
+      },
+      {
+        "title": "Reis",
+        "parsed": {
+          "name": "Reis",
+          "count": 1,
+          "amount": null
+        },
+        "key": "reis",
+        "section": "pantry",
+        "plus": "2× Reis",
+        "minus": null
+      },
+      {
+        "title": "Vanilleeis",
+        "parsed": {
+          "name": "Vanilleeis",
+          "count": 1,
+          "amount": null
+        },
+        "key": "vanilleeis",
+        "section": "frozen",
+        "plus": "2× Vanilleeis",
+        "minus": null
+      },
+      {
+        "title": "Leberwurst",
+        "parsed": {
+          "name": "Leberwurst",
+          "count": 1,
+          "amount": null
+        },
+        "key": "leberwurst",
+        "section": "meat",
+        "plus": "2× Leberwurst",
+        "minus": null
+      },
+      {
+        "title": "Toilettenpapier",
+        "parsed": {
+          "name": "Toilettenpapier",
+          "count": 1,
+          "amount": null
+        },
+        "key": "toilettenpapier",
+        "section": "household",
+        "plus": "2× Toilettenpapier",
+        "minus": null
+      },
+      {
+        "title": "Zahnpasta",
+        "parsed": {
+          "name": "Zahnpasta",
+          "count": 1,
+          "amount": null
+        },
+        "key": "zahnpasta",
+        "section": "drugstore",
+        "plus": "2× Zahnpasta",
+        "minus": null
+      },
+      {
+        "title": "Olive oil",
+        "parsed": {
+          "name": "Olive oil",
+          "count": 1,
+          "amount": null
+        },
+        "key": "olive oil",
+        "section": "pantry",
+        "plus": "2× Olive oil",
+        "minus": null
+      },
+      {
+        "title": "Rote Bete",
+        "parsed": {
+          "name": "Rote Bete",
+          "count": 1,
+          "amount": null
+        },
+        "key": "rote bete",
+        "section": "produce",
+        "plus": "2× Rote Bete",
+        "minus": null
+      },
+      {
+        "title": "Geschenkpapier",
+        "parsed": {
+          "name": "Geschenkpapier",
+          "count": 1,
+          "amount": null
+        },
+        "key": "geschenkpapier",
+        "section": "other",
+        "plus": "2× Geschenkpapier",
+        "minus": null
+      },
+      {
+        "title": "TK Erbsen",
+        "parsed": {
+          "name": "TK Erbsen",
+          "count": 1,
+          "amount": null
+        },
+        "key": "tk erbsen",
+        "section": "frozen",
+        "plus": "2× TK Erbsen",
+        "minus": null
+      },
+      {
+        "title": "Sonnenblumenöl",
+        "parsed": {
+          "name": "Sonnenblumenöl",
+          "count": 1,
+          "amount": null
+        },
+        "key": "sonnenblumenöl",
+        "section": "pantry",
+        "plus": "2× Sonnenblumenöl",
+        "minus": null
+      },
+      {
+        "title": "Kokosmilch",
+        "parsed": {
+          "name": "Kokosmilch",
+          "count": 1,
+          "amount": null
+        },
+        "key": "kokosmilch",
+        "section": "pantry",
+        "plus": "2× Kokosmilch",
+        "minus": null
+      },
+      {
+        "title": "Brötchen",
+        "parsed": {
+          "name": "Brötchen",
+          "count": 1,
+          "amount": null
+        },
+        "key": "brötchen",
+        "section": "bakery",
+        "plus": "2× Brötchen",
+        "minus": null
+      },
+      {
+        "title": "Eistee",
+        "parsed": {
+          "name": "Eistee",
+          "count": 1,
+          "amount": null
+        },
+        "key": "eistee",
+        "section": "drinks",
+        "plus": "2× Eistee",
+        "minus": null
+      },
+      {
+        "title": "Küchenrolle",
+        "parsed": {
+          "name": "Küchenrolle",
+          "count": 1,
+          "amount": null
+        },
+        "key": "küchenrolle",
+        "section": "household",
+        "plus": "2× Küchenrolle",
+        "minus": null
+      },
+      {
+        "title": "Spülmaschinentabs",
+        "parsed": {
+          "name": "Spülmaschinentabs",
+          "count": 1,
+          "amount": null
+        },
+        "key": "spülmaschinentabs",
+        "section": "household",
+        "plus": "2× Spülmaschinentabs",
+        "minus": null
+      },
+      {
+        "title": "Chips",
+        "parsed": {
+          "name": "Chips",
+          "count": 1,
+          "amount": null
+        },
+        "key": "chips",
+        "section": "breakfast",
+        "plus": "2× Chips",
+        "minus": null
+      },
+      {
+        "title": "Kaffee",
+        "parsed": {
+          "name": "Kaffee",
+          "count": 1,
+          "amount": null
+        },
+        "key": "kaffee",
+        "section": "breakfast",
+        "plus": "2× Kaffee",
+        "minus": null
+      },
+      {
+        "title": "Rosenkohl",
+        "parsed": {
+          "name": "Rosenkohl",
+          "count": 1,
+          "amount": null
+        },
+        "key": "rosenkohl",
+        "section": "produce",
+        "plus": "2× Rosenkohl",
+        "minus": null
+      },
+      {
+        "title": "Grünkohl",
+        "parsed": {
+          "name": "Grünkohl",
+          "count": 1,
+          "amount": null
+        },
+        "key": "grünkohl",
+        "section": "produce",
+        "plus": "2× Grünkohl",
+        "minus": null
+      },
+      {
+        "title": "Frischkäse",
+        "parsed": {
+          "name": "Frischkäse",
+          "count": 1,
+          "amount": null
+        },
+        "key": "frischkäse",
+        "section": "dairy",
+        "plus": "2× Frischkäse",
+        "minus": null
+      },
+      {
+        "title": "Hackfleisch",
+        "parsed": {
+          "name": "Hackfleisch",
+          "count": 1,
+          "amount": null
+        },
+        "key": "hackfleisch",
+        "section": "meat",
+        "plus": "2× Hackfleisch",
+        "minus": null
+      },
+      {
+        "title": "2× Hafermilch!",
+        "parsed": {
+          "name": "Hafermilch!",
+          "count": 2,
+          "amount": null
+        },
+        "key": "hafermilch",
+        "section": "drinks",
+        "plus": "3× Hafermilch!",
+        "minus": "Hafermilch!"
+      },
+      {
+        "title": "peanut butter",
+        "parsed": {
+          "name": "peanut butter",
+          "count": 1,
+          "amount": null
+        },
+        "key": "peanut butter",
+        "section": "breakfast",
+        "plus": "2× peanut butter",
+        "minus": null
+      },
+      {
+        "title": "oat milk",
+        "parsed": {
+          "name": "oat milk",
+          "count": 1,
+          "amount": null
+        },
+        "key": "oat milk",
+        "section": "drinks",
+        "plus": "2× oat milk",
+        "minus": null
+      },
+      {
+        "title": "Bio-Eier",
+        "parsed": {
+          "name": "Bio-Eier",
+          "count": 1,
+          "amount": null
+        },
+        "key": "bio-eier",
+        "section": "dairy",
+        "plus": "2× Bio-Eier",
+        "minus": null
+      },
+      {
+        "title": "",
+        "parsed": {
+          "name": "",
+          "count": 1,
+          "amount": null
+        },
+        "key": "",
+        "section": "other",
+        "plus": "2× ",
+        "minus": null
+      }
+    ],
+    "merge": [
+      {
+        "title": "milch",
+        "result": {
+          "id": "a",
+          "title": "2× Milch"
+        }
+      },
+      {
+        "title": "3 Milch",
+        "result": {
+          "id": "a",
+          "title": "4× Milch"
+        }
+      },
+      {
+        "title": "Brot",
+        "result": null
+      },
+      {
+        "title": "Mehl",
+        "result": null
+      },
+      {
+        "title": "1 kg Mehl",
+        "result": null
+      },
+      {
+        "title": "eier",
+        "result": {
+          "id": "c",
+          "title": "3× Eier"
+        }
+      },
+      {
+        "title": "2 Eier",
+        "result": {
+          "id": "c",
+          "title": "4× Eier"
+        }
+      }
+    ],
+    "overrides": [
+      {
+        "overrides": {},
+        "title": "Hafermilch",
+        "section": "dairy",
+        "result": {
+          "hafermilch": "dairy"
+        },
+        "section_of": "dairy",
+        "unknown_kept": "dairy"
+      },
+      {
+        "overrides": {
+          "hafermilch": "dairy"
+        },
+        "title": "Hafermilch",
+        "section": "drinks",
+        "result": {},
+        "section_of": "drinks",
+        "unknown_kept": "dairy"
+      },
+      {
+        "overrides": {
+          "hafermilch": "dairy"
+        },
+        "title": "2× Hafermilch",
+        "section": null,
+        "result": {},
+        "section_of": "drinks",
+        "unknown_kept": "dairy"
+      },
+      {
+        "overrides": {
+          "milch": "garden"
+        },
+        "title": "Milch",
+        "section": "frozen",
+        "result": {
+          "milch": "frozen"
+        },
+        "section_of": "frozen",
+        "unknown_kept": "dairy"
+      }
+    ]
   }
 }

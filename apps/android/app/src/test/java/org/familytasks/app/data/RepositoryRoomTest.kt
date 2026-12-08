@@ -3,6 +3,7 @@ package org.familytasks.app.data
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.familytasks.app.core.ChangeResult
 import org.familytasks.app.core.Entity
@@ -88,5 +89,25 @@ class RepositoryRoomTest {
         client.sync()
         val reminderChanges = sent.single().changes.filter { it.entity == Entity.REMINDER }
         assertEquals(2, reminderChanges.size)
+    }
+
+    @Test
+    fun shoppingItemsMergeAndDepartmentsAreRemembered() = runBlocking {
+        val list = repo.createTopic("Einkauf", emptyList(), shopping = true)
+        val milk = repo.createTask("Milch", topicId = list.id)
+        assertEquals("3× Milch", repo.addShoppingItem(list.id, "2 milch"))
+        assertEquals("3× Milch", repo.task(milk.id)!!.title)
+        assertNull(repo.addShoppingItem(list.id, "Brot"))
+        // A hidden item (deleted with undo pending) does not count.
+        assertNull(repo.addShoppingItem(list.id, "Milch", hidden = setOf(milk.id)))
+
+        repo.setShoppingSection(repo.topics.first().single(), "2× Zahnpasta", "household")
+        assertEquals(mapOf("zahnpasta" to "household"), repo.topics.first().single().shoppingSections)
+
+        client.sync()
+        val topicChanges = sent.single().changes.filter { it.entity == Entity.TOPIC }
+        // Servers before D-157 reject the field, so a new list does not send it.
+        assertTrue("shopping_sections" !in topicChanges[0].fields)
+        assertEquals("household", topicChanges[1].fields["shopping_sections"]!!.jsonObject["zahnpasta"]!!.jsonPrimitive.content)
     }
 }

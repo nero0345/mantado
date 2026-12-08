@@ -10,7 +10,7 @@ The Mantado server is one Docker container. It contains the API, the database (S
 - Little CPU and memory. Disk space is mostly needed for attachments (the default limit is 10 GB).
 - For use outside your home network: a domain name and a reverse proxy with HTTPS. Without HTTPS the web app works, but cannot be installed, does not work offline and gets no notifications.
 
-The prebuilt image is for `amd64` (x86-64). On ARM machines such as a Raspberry Pi, build the image yourself (option C below); this has not been tested yet.
+The prebuilt image is for `amd64` (x86-64) and `arm64`, so it also runs on a Raspberry Pi 4 or 5 with a 64-bit system. Docker picks the right variant by itself. On a Pi it has only been started under emulation so far, not on real hardware.
 
 ## Option A: prebuilt image with Docker Compose
 

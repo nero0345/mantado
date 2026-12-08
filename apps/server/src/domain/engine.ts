@@ -499,6 +499,7 @@ export class ChangeApplier {
         shared: (fields.shared as boolean | undefined) ?? false,
         member_ids: this.validMembers((fields.member_ids as string[] | undefined) ?? [], this.userId),
         shopping: (fields.shopping as boolean | undefined) ?? false,
+        shopping_sections: (fields.shopping_sections as Record<string, string> | undefined) ?? {},
         sort_key: (fields.sort_key as string | undefined) || nextTopicSortKey(this.db),
         created_at: this.nowIso(),
         deleted_at: fields.deleted_at ? this.nowIso() : null,

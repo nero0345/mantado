@@ -71,7 +71,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val files = combine(repo.attachments, app.files.pending, repo.comments, ::Triple)
 
-    val data: StateFlow<AppData> = combine(repo.tasks, repo.topics, repo.labels, repo.users, combine(repo.reminders, today, files, ::Triple)) { tasks, topics, labels, users, (reminders, day, f) ->
+    // Tasks waiting for "Rückgängig" to run out are gone already (D-154).
+    private val visibleTasks = combine(repo.tasks, app.pendingDeletes.hidden) { tasks, hidden ->
+        org.familytasks.app.data.withoutHidden(tasks, hidden, { it.id }, { it.parentId })
+    }
+
+    val data: StateFlow<AppData> = combine(visibleTasks, repo.topics, repo.labels, repo.users, combine(repo.reminders, today, files, ::Triple)) { tasks, topics, labels, users, (reminders, day, f) ->
         AppData(
             true, tasks.filter { it.deletedAt == null }, topics, labels.filter { it.deletedAt == null }, users,
             reminders.associateBy { it.id }, day, f.first, f.second, f.third,

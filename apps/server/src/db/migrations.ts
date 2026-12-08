@@ -337,4 +337,12 @@ export const migrations: Migration[] = [
       ALTER TABLE topics ADD COLUMN shopping INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    id: 10,
+    name: 'shopping departments',
+    sql: /* sql */ `
+      -- Departments a shopping list remembers by item name (D-157), as JSON.
+      ALTER TABLE topics ADD COLUMN shopping_sections TEXT NOT NULL DEFAULT '{}';
+    `,
+  },
 ];

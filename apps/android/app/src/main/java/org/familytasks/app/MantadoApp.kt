@@ -64,6 +64,8 @@ class MantadoApp : Application() {
     lateinit var api: Api
     lateinit var db: MantadoDatabase
     lateinit var repo: Repository
+    /** Deletions that can still be undone (D-154). */
+    lateinit var pendingDeletes: org.familytasks.app.data.PendingDeletes
     lateinit var sync: SyncManager
     lateinit var notifications: Notifications
     lateinit var reminders: ReminderScheduler
@@ -79,6 +81,8 @@ class MantadoApp : Application() {
      * once, now or the next time the app is in front (the tenth may come from a notification).
      */
     val mantaSurprise = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** A sign-in link that has not reached the login form yet (D-153). */
+    val loginLink = kotlinx.coroutines.flow.MutableStateFlow<org.familytasks.app.data.LoginLink?>(null)
 
     /** True once per earned crossing. */
     fun takeMantaSurprise(): Boolean = mantaSurprise.getAndUpdate { false }
@@ -127,6 +131,7 @@ class MantadoApp : Application() {
         db = MantadoDatabase.open(this)
         val client = SyncClient(RoomSyncStorage(db), { api.sync(it) }, session.nodeId)
         repo = Repository(db, client, { session.current?.me?.id ?: "" }) { sync.schedule() }
+        pendingDeletes = org.familytasks.app.data.PendingDeletes(scope) { repo.deleteTask(it) }
         repo.assignSelf = { session.current?.me?.assignNewTasksToMe == true }
         repo.onTaskDone = ::noteTaskDone
         MainActivity.publishShortcuts(this)

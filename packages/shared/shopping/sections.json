@@ -1,0 +1,116 @@
+{
+  "note": "Departments of a shopping list (D-157), in the order of a typical walk through a supermarket. Words are lower case; a word also matches as the end of a compound (\"hafermilch\" → \"milch\"), and the longest match wins. Read by packages/shared/src/shopping.ts and the Android app.",
+  "sections": [
+    {
+      "id": "produce",
+      "name": { "de": "Obst und Gemüse", "en": "Fruit and vegetables" },
+      "words": [
+        "obst", "gemüse", "apfel", "äpfel", "birne", "banane", "orange", "mandarine", "clementine", "zitrone", "limette", "traube", "trauben",
+        "erdbeere", "himbeere", "heidelbeere", "blaubeere", "beeren", "kirsche", "pflaume", "pfirsich", "nektarine", "aprikose", "melone",
+        "ananas", "mango", "kiwi", "avocado", "tomate", "gurke", "paprika", "zucchini", "aubergine", "karotte", "möhre", "möhren",
+        "kartoffel", "zwiebel", "knoblauch", "lauch", "porree", "sellerie", "brokkoli", "blumenkohl", "kohl", "kohlrabi", "spinat",
+        "salat", "rucola", "feldsalat", "radieschen", "rettich", "pilze", "champignons", "ingwer", "petersilie", "schnittlauch", "basilikum",
+        "dill", "kräuter", "mais", "fenchel", "spargel", "kürbis", "rote bete", "süßkartoffel",
+        "fruit", "vegetables", "apple", "apples", "pear", "banana", "bananas", "lemon", "lime", "grapes", "strawberries", "blueberries",
+        "raspberries", "cherries", "peach", "plum", "melon", "pineapple", "tomato", "tomatoes", "cucumber", "pepper", "carrot", "carrots",
+        "potato", "potatoes", "onion", "onions", "garlic", "leek", "celery", "broccoli", "cauliflower", "cabbage", "spinach", "lettuce",
+        "mushrooms", "ginger", "parsley", "herbs", "courgette", "zucchini", "aubergine", "eggplant", "avocado", "sweet potato"
+      ]
+    },
+    {
+      "id": "bakery",
+      "name": { "de": "Brot und Backwaren", "en": "Bread and bakery" },
+      "words": [
+        "brot", "brötchen", "semmel", "semmeln", "baguette", "toast", "toastbrot", "croissant", "croissants", "brezel", "brezeln", "laugenbrezel",
+        "kuchen", "zwieback", "knäckebrot", "fladenbrot", "wraps", "tortillas", "bagel",
+        "bread", "rolls", "bun", "buns", "loaf", "bagels", "muffins", "cake", "pastry"
+      ]
+    },
+    {
+      "id": "dairy",
+      "name": { "de": "Kühlregal", "en": "Dairy and chilled" },
+      "words": [
+        "milch", "butter", "käse", "joghurt", "jogurt", "quark", "sahne", "schmand", "creme fraiche", "crème fraîche", "frischkäse", "mozzarella",
+        "parmesan", "feta", "gouda", "camembert", "buttermilch", "kefir", "skyr", "pudding", "eier", "ei", "margarine", "tofu", "hummus",
+        "frischkäse", "kräuterbutter", "schlagsahne", "mascarpone", "ricotta",
+        "milk", "cheese", "yoghurt", "yogurt", "cream", "sour cream", "eggs", "egg", "cream cheese", "margarine"
+      ]
+    },
+    {
+      "id": "meat",
+      "name": { "de": "Fleisch, Wurst und Fisch", "en": "Meat and fish" },
+      "words": [
+        "fleisch", "hackfleisch", "hack", "hähnchen", "hühnchen", "huhn", "pute", "putenbrust", "schnitzel", "steak", "braten", "gulasch",
+        "wurst", "würstchen", "bratwurst", "salami", "schinken", "speck", "aufschnitt", "leberwurst", "fisch", "lachs", "thunfisch", "garnelen",
+        "forelle", "hering", "kassler", "frikadellen",
+        "meat", "mince", "minced meat", "chicken", "turkey", "beef", "pork", "steak", "sausage", "sausages", "ham", "bacon", "salami",
+        "fish", "salmon", "tuna", "prawns", "shrimps"
+      ]
+    },
+    {
+      "id": "frozen",
+      "name": { "de": "Tiefkühl", "en": "Frozen" },
+      "words": [
+        "tiefkühl", "tk", "eis", "eiscreme", "pizza", "tiefkühlpizza", "pommes", "fischstäbchen", "erbsen", "tk-gemüse", "rahmspinat",
+        "frozen", "ice cream", "fish fingers", "peas", "frozen peas"
+      ]
+    },
+    {
+      "id": "pantry",
+      "name": { "de": "Vorrat und Konserven", "en": "Pantry" },
+      "words": [
+        "nudeln", "spaghetti", "penne", "lasagne", "reis", "mehl", "zucker", "salz", "pfeffer", "öl", "olivenöl", "essig", "senf", "ketchup",
+        "mayo", "mayonnaise", "brühe", "gewürze", "tomatenmark", "passierte tomaten", "dosentomaten", "konserve", "konserven", "linsen",
+        "bohnen", "kichererbsen", "backpulver", "hefe", "vanillezucker", "puderzucker", "haferflocken", "couscous", "bulgur", "quinoa",
+        "soße", "sauce", "pesto", "kokosmilch", "sonnenblumenöl", "rapsöl", "oliven", "nüsse", "mandeln", "rosinen", "suppe", "fertiggericht", "paniermehl", "stärke",
+        "pasta", "noodles", "rice", "flour", "sugar", "salt", "oil", "olive oil", "vinegar", "mustard", "stock", "spices", "beans",
+        "lentils", "chickpeas", "tinned tomatoes", "canned tomatoes", "yeast", "baking powder", "oats", "nuts", "soup"
+      ]
+    },
+    {
+      "id": "breakfast",
+      "name": { "de": "Frühstück und Süßes", "en": "Breakfast and sweets" },
+      "words": [
+        "müsli", "cornflakes", "marmelade", "konfitüre", "honig", "nutella", "nussnougatcreme", "erdnussbutter", "kaffee", "kaffeebohnen",
+        "kaffeepads", "kapseln", "tee", "kakao", "schokolade", "kekse", "plätzchen", "gummibärchen", "bonbons", "süßigkeiten", "chips",
+        "salzstangen", "cracker", "riegel", "müsliriegel",
+        "cereal", "muesli", "granola", "jam", "honey", "peanut butter", "coffee", "tea", "cocoa", "chocolate", "biscuits", "cookies",
+        "sweets", "candy", "crisps", "crackers"
+      ]
+    },
+    {
+      "id": "drinks",
+      "name": { "de": "Getränke", "en": "Drinks" },
+      "words": [
+        "wasser", "mineralwasser", "sprudel", "saft", "orangensaft", "apfelsaft", "schorle", "limo", "limonade", "cola", "fanta", "sprite",
+        "bier", "wein", "rotwein", "weißwein", "sekt", "prosecco", "eistee", "sirup", "energydrink", "hafermilch", "sojamilch", "mandelmilch",
+        "water", "sparkling water", "juice", "orange juice", "lemonade", "soda", "coke", "beer", "wine", "oat milk", "soy milk", "almond milk"
+      ]
+    },
+    {
+      "id": "drugstore",
+      "name": { "de": "Drogerie", "en": "Toiletries" },
+      "words": [
+        "zahnpasta", "zahnbürste", "zahnseide", "shampoo", "spülung", "duschgel", "seife", "deo", "deodorant", "creme", "sonnencreme",
+        "rasierer", "rasierschaum", "taschentücher", "watte", "wattestäbchen", "pflaster", "binden", "tampons", "windeln", "feuchttücher",
+        "haargel", "bodylotion", "handcreme", "lippenpflege", "abschminktücher", "mundspülung",
+        "toothpaste", "toothbrush", "floss", "shampoo", "conditioner", "shower gel", "soap", "deodorant", "sunscreen", "razor", "tissues",
+        "cotton pads", "plasters", "nappies", "diapers", "wet wipes"
+      ]
+    },
+    {
+      "id": "household",
+      "name": { "de": "Haushalt", "en": "Household" },
+      "words": [
+        "toilettenpapier", "klopapier", "küchenrolle", "küchenpapier", "spülmittel", "geschirrspültabs", "spültabs", "spülmaschinentabs",
+        "waschmittel", "weichspüler", "müllbeutel", "müllsäcke", "mülltüten", "alufolie", "frischhaltefolie", "backpapier", "gefrierbeutel",
+        "schwamm", "schwämme", "putzmittel", "reiniger", "allzweckreiniger", "glasreiniger", "wc-reiniger", "entkalker", "batterien",
+        "glühbirne", "kerzen", "servietten", "streichhölzer", "feuerzeug",
+        "toilet paper", "toilet roll", "kitchen roll", "paper towels", "washing-up liquid", "dish soap", "dishwasher tablets", "detergent",
+        "laundry detergent", "fabric softener", "bin bags", "trash bags", "foil", "cling film", "baking paper", "sponge", "cleaner",
+        "batteries", "light bulb", "candles", "napkins"
+      ]
+    }
+  ],
+  "other": { "id": "other", "name": { "de": "Sonstiges", "en": "Other" } }
+}

@@ -309,6 +309,7 @@ export class TestDevice {
       shared: false,
       member_ids: [],
       shopping: false,
+      shopping_sections: {},
       sort_key: 'a0',
       created_at: new Date(this.user.server.time).toISOString(),
       deleted_at: null,

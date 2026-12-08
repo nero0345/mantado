@@ -96,10 +96,13 @@ export function QuickAdd({
   targets,
   placeholder = t('Neue Aufgabe …'),
   topicPicker = false,
+  onAdd,
 }: {
   targets: QuickTarget[];
   placeholder?: string;
   topicPicker?: boolean;
+  /** Adds the text itself instead of creating a task (a shopping list merges items, D-157). */
+  onAdd?: (title: string) => Promise<void>;
 }) {
   const [title, setTitle] = useState('');
   const [targetKey, setTargetKey] = useState(targets[0]?.key ?? '');
@@ -115,6 +118,7 @@ export function QuickAdd({
     const text = title.trim();
     if (!text) return;
     setTitle('');
+    if (onAdd) return onAdd(text);
     await createTask({ ...target?.fields, ...(topic ? { topic_id: topic.id } : {}), title: text });
     const notes = [topic && t('in „{name}“', { name: topic.name }), target?.toast].filter(Boolean);
     if (notes.length) showToast(t('Angelegt {where}', { where: notes.join(', ') }));

@@ -60,6 +60,8 @@ export interface Topic {
   member_ids: Uuid[];
   /** Shown as a shopping list: big ticks, done items at the bottom (D-124). */
   shopping: boolean;
+  /** Departments the shopping list remembers, by item name (shoppingKey) (D-157). */
+  shopping_sections: Record<string, string>;
   sort_key: string;
   created_at: Timestamp;
   deleted_at: Timestamp | null;
@@ -245,7 +247,7 @@ export type TaskFields = Partial<
     | 'deleted_at'
   >
 >;
-export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'shared' | 'member_ids' | 'shopping' | 'sort_key' | 'deleted_at'>>;
+export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'sort_key' | 'deleted_at'>>;
 export type LabelFields = Partial<Pick<Label, 'name' | 'color' | 'deleted_at'>>;
 export type ReminderFields = Partial<Pick<Reminder, 'items'>>;
 export type CommentFields = Partial<Pick<Comment, 'task_id' | 'body' | 'deleted_at'>>;

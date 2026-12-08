@@ -153,6 +153,18 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             onTaskOpened()
         }
     }
+    // "Rückgängig" after deleting (D-154). The deletion runs out in PendingDeletes, not here, so
+    // it also happens if this screen goes away; the snackbar only offers the way back.
+    LaunchedEffect(Unit) {
+        vm.app.pendingDeletes.requests.collect { d ->
+            launch {
+                val result = kotlinx.coroutines.withTimeoutOrNull(org.familytasks.app.data.PendingDeletes.UNDO_MS) {
+                    snackbar.showSnackbar(d.message, actionLabel = tr("Rückgängig"), duration = androidx.compose.material3.SnackbarDuration.Indefinite)
+                }
+                if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.app.pendingDeletes.undo(d)
+            }
+        }
+    }
     val problems by vm.app.sync.problems.collectAsState()
     LaunchedEffect(problems) {
         if (problems.isNotEmpty()) {
@@ -253,7 +265,19 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                     FloatingActionButton(onClick = { quickAdd = true }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
             }
         },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = {
+            // Like the web toast: text colour as background, the action in the same light colour,
+            // bold. Material's inversePrimary is a dark blue that is hard to read here (D-154).
+            val theme = LocalColorTheme.current
+            SnackbarHost(snackbar) { data ->
+                androidx.compose.material3.Snackbar(
+                    data,
+                    containerColor = theme["text"],
+                    contentColor = theme["bg"],
+                    actionColor = theme["bg"],
+                )
+            }
+        },
     ) { padding ->
         // The content starts under the wave (or the fade of a sub screen's bar), so it scrolls away
         // under it instead of ending at a straight edge; each screen begins with TopSpacer().

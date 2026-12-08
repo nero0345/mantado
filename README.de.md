@@ -16,7 +16,7 @@
 
 Mantado sammelt, was zu tun ist, ob zu Hause, in der WG oder im Verein: wer den Müll rausbringt, was im Kühlschrank fehlt, wann das Auto zum TÜV muss. Jeder hat ein eigenes Konto, sieht seine Aufgaben und die Projekte, die er mit anderen teilt, und wird auf dem Gerät erinnert, das er gerade benutzt.
 
-Mantado läuft auf dem eigenen Server. Ein NAS, ein kleiner VPS oder ein Proxmox-Container reicht. Es gibt kein Cloud-Konto, keine Werbung und kein Tracking. Alle Apps funktionieren offline und holen nach, sobald der Server wieder erreichbar ist. Die Android-App lässt sich auch ganz ohne Server nutzen.
+Mantado läuft auf dem eigenen Server. Ein NAS, ein Raspberry Pi, ein kleiner VPS oder ein Proxmox-Container reicht. Es gibt kein Cloud-Konto, keine Werbung und kein Tracking. Alle Apps funktionieren offline und holen nach, sobald der Server wieder erreichbar ist. Die Android-App lässt sich auch ganz ohne Server nutzen.
 
 Die Oberfläche gibt es auf Deutsch und Englisch.
 

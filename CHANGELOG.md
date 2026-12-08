@@ -2,6 +2,21 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.9.8
+
+- Swiping a done task to the left deletes it, on Android and on touch screens in the web app. Swiping right still opens it again. Only who may delete the task can do this (D-150).
+- Deleting a task, swiping it away and “Remove done items” on a shopping list no longer ask first. Instead a message with “Undo” shows for six seconds; only then is it really deleted (D-154).
+- The Android app offer after creating an account in the phone's browser has a second button, “Sign in to the app”. It opens the app with server address and username filled in (D-153).
+- Opening an invitation link while already signed in now says so and offers to sign out, instead of silently showing the start page (D-152).
+- The Docker image is now also built for arm64, so it runs on a Raspberry Pi 4 or 5 (D-151).
+- Build tools: `glob` raised to 14.0.8, which clears the Dependabot warnings about `glob` and `minimatch` (D-151).
+- Ticking off a task now shows a short pop: the circle fills, bounces and shows the check, the phone taps lightly, and then the task leaves the list. In the Android app tasks glide out of lists instead of jumping, and shopping lists use the same round checks as everything else (D-155).
+- In the web app on phones, messages such as “Undo” no longer cover the bottom navigation or the input field of a shopping list (D-155).
+- Android: the app no longer says “You are already signed in to the app” on every start after a sign-in link was used, and a task from an old notification no longer opens again after rotating the phone (D-153).
+- Android: “Install” on a new version now downloads and installs it inside the app, with a progress bar, instead of handing the download to the browser. The first time Android asks to allow Mantado to install apps; afterwards a notification confirms the update (D-156).
+- Shopping lists are sorted by department in store order, from fruit and vegetables to household. A wrong department can be changed in the item's details and is remembered for the list. Counts come from the title (“2 milk”), adding an item that is already on the list raises its count, and + and − next to an item change it. The server needs this version before the apps can change departments (D-157).
+- The web app shows the version the server runs under Settings › About Mantado.
+
 ## 0.9.7
 
 - Mantado no longer presents itself as a family app. The new tagline “Share. Remind. Tick off.” (German “Teilen. Erinnern. Abhaken.”) is in the Linux package, the web app, the READMEs and the promo clip. In the settings the section is now called “Account”, and labels apply to “all users” (D-147).

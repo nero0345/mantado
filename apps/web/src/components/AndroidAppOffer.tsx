@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import { t, type AppRelease } from '@family-tasks/shared';
 import { api, ApiRequestError } from '../lib/api.ts';
-import { androidOfferPending, clearAndroidOffer } from '../lib/android-offer.ts';
+import { androidOfferPending, appLoginLink, clearAndroidOffer } from '../lib/android-offer.ts';
 import { formatBytes } from '../lib/attachments.ts';
+import { useSession } from '../lib/hooks.ts';
 import { apiUrl, webOrigin } from '../lib/platform.ts';
 import { Dialog } from './common.tsx';
 
 export function AndroidAppOffer() {
+  const session = useSession();
   const [release, setRelease] = useState<AppRelease | null>(null);
   useEffect(() => {
     if (!androidOfferPending()) return;
@@ -16,26 +18,35 @@ export function AndroidAppOffer() {
       if (err instanceof ApiRequestError && err.status === 404) clearAndroidOffer();
     });
   }, []);
-  if (!release) return null;
+  if (!release || !session) return null;
   const close = () => {
     clearAndroidOffer();
     setRelease(null);
   };
+  // The dialog stays open after the download: once the app is installed, the second button
+  // opens it with the server address filled in (D-153).
   return (
     <Dialog title={t('Mantado als Android-App')} onClose={close}>
       <p>{t('Auf dem Handy ist die App bequemer: Erinnerungen kommen als Benachrichtigung, es gibt Widgets, und eine Wear-OS-Uhr lässt sich verbinden.')}</p>
       <ol className="offer-steps">
-        <li>{t('App herunterladen und öffnen. Android fragt dabei einmal, ob du Apps aus dieser Quelle zulassen willst.')}</li>
-        <li>{t('In der App mit deinem Benutzernamen und Passwort anmelden. Die Server-Adresse ist {url}.', { url: webOrigin() })}</li>
+        <li>
+          {t('App herunterladen und öffnen. Android fragt dabei einmal, ob du Apps aus dieser Quelle zulassen willst.')}
+          <a className="btn btn--primary offer-steps__action" href={apiUrl(release.url)} download>
+            {t('App herunterladen ({size})', { size: formatBytes(release.size_bytes) })}
+          </a>
+        </li>
+        <li>
+          {t('Ist die App installiert, öffnet dieser Knopf sie mit Server-Adresse und Benutzernamen. Nur das Passwort gibst du noch ein.')}
+          <a className="btn btn--secondary offer-steps__action" href={appLoginLink(webOrigin(), session.user.username)}>
+            {t('In der App anmelden')}
+          </a>
+        </li>
       </ol>
-      <p className="hint">{t('Den Download findest du auch später unter Einstellungen.')}</p>
+      <p className="hint">{t('Die Server-Adresse ist {url}. Den Download findest du auch später unter Einstellungen.', { url: webOrigin() })}</p>
       <div className="dialog__actions">
         <button className="btn btn--secondary" onClick={close}>
-          {t('Später')}
+          {t('Fertig')}
         </button>
-        <a className="btn btn--primary" href={apiUrl(release.url)} download onClick={close}>
-          {t('App herunterladen ({size})', { size: formatBytes(release.size_bytes) })}
-        </a>
       </div>
     </Dialog>
   );

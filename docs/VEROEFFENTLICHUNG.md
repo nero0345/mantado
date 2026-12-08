@@ -47,7 +47,7 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 08.12.2026. Di
 ## Kann später kommen
 
 - [x] Android-Updates über [Obtainium](https://github.com/ImranR98/Obtainium) in der Android-Anleitung erklärt (D-133).
-- [ ] **Image auch für arm64** (Raspberry Pi), bewusst zurückgestellt. In `image.yml` `platforms: linux/amd64,linux/arm64`; vorher einmal auf einem Pi testen. Danach den Hinweis „noch nicht getestet“ in `docs/*/server-install*.md` anpassen und den Pi wieder in die Einleitung der READMEs aufnehmen.
+- [x] **Image auch für arm64** (Raspberry Pi), am 08.12.2026 eingeschaltet (D-151). `image.yml` startet das arm64-Image vor dem Hochladen unter Emulation. Offen: einmal auf einem echten Pi starten.
 - [ ] F-Droid. Braucht reproduzierbare Builds; die Play-Dienste der Uhr-Verbindung gelten dort als unfrei, die App bräuchte also eine Variante ohne Uhr.
 - [ ] **Google Play:** einmalig 25 US-Dollar für das Entwicklerkonto. Neue private Konten müssen die App vor der Freigabe 14 Tage lang mit mindestens 12 Testern in einem geschlossenen Test laufen lassen. Uhr und Handy könnten dann über Play aktualisieren.
 - [ ] **Android-Entwicklerverifizierung:** Google verlangt ab 2027 weltweit, dass Apps auch außerhalb von Play von einem verifizierten Entwickler stammen. Für wenige Geräte gibt es eine kostenlose Stufe, für die freie Verteilung ein verifiziertes Konto (25 US-Dollar). Vor dem ersten öffentlichen Release den Stand prüfen und das Konto anlegen. Stand 08.12.2026: Seit dem 30.09.2026 gilt es in Brasilien, Indonesien, Singapur und Thailand, weltweit ab 2027. Ohne Verifizierung bleibt die Installation per adb und über einen eigenen Ablauf mit Wartezeit möglich. Ein kostenloses Konto für Hobbyentwickler reicht für bis zu 20 Geräte.

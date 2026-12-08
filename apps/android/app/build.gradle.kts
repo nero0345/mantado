@@ -71,6 +71,8 @@ android {
     sourceSets.getByName("main").resources.srcDir(rootProject.file("../../packages/shared/themes"))
     // In-app help (D-139), shared with the web client.
     sourceSets.getByName("main").resources.srcDir(rootProject.file("../../packages/shared/help"))
+    // Shopping departments (D-157), shared with the web client.
+    sourceSets.getByName("main").resources.srcDir(rootProject.file("../../packages/shared/shopping"))
 
     testOptions {
         unitTests.isIncludeAndroidResources = true

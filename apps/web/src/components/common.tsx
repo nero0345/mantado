@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { colorForId, initials } from '../lib/format.ts';
-import { useToasts } from '../lib/ui-state.ts';
+import { dismissToast, useToasts } from '../lib/ui-state.ts';
+import { useToastBottom } from '../lib/toast-lift.ts';
 import { t } from '@family-tasks/shared';
 
 export function Avatar({ id, name, size = 24 }: { id: string; name: string; size?: number }) {
@@ -78,11 +79,24 @@ export function Dialog({
 
 export function Toasts() {
   const toasts = useToasts();
+  const bottom = useToastBottom(toasts.length > 0);
   return (
-    <div className="toasts" role="status" aria-live="polite">
+    <div className="toasts" role="status" aria-live="polite" style={bottom === null ? undefined : { bottom }}>
       {toasts.map((toast) => (
-        <div key={toast.id} className={`toast toast--${toast.tone}`}>
-          {toast.message}
+        <div key={toast.id} className={`toast toast--${toast.tone}${toast.action ? ' toast--action' : ''}`}>
+          <span>{toast.message}</span>
+          {toast.action && (
+            <button
+              type="button"
+              className="toast__action"
+              onClick={() => {
+                toast.action!.run();
+                dismissToast(toast.id);
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

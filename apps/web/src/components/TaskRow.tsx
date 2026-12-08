@@ -12,11 +12,14 @@ import {
   Redo2,
   Repeat,
   RotateCcw,
+  Trash2,
   UserRoundCheck,
   UserRoundPlus,
 } from 'lucide-react';
 import { describeRecurrence, isDelegatedByMe, subtasksOf, type Label, type SubtaskStats, type SyncUser, type Task, type Topic, t } from '@family-tasks/shared';
-import { toggleDone, updateTask } from '../lib/actions.ts';
+import { updateTask } from '../lib/actions.ts';
+import { haptic, tick } from '../lib/tick.ts';
+import { deleteWithUndo } from '../lib/undo-delete.ts';
 import { formatRelativeDate, userName } from '../lib/format.ts';
 import { openTask, showToast } from '../lib/ui-state.ts';
 import { Avatar, ColorDot } from './common.tsx';
@@ -45,8 +48,15 @@ const SWIPE_TRIGGER = 80;
 
 type SwipeDir = 'right' | 'left';
 
+/** What swiping left does: postpone an open task, delete a done one if allowed (D-150). */
+export function leftSwipe(task: Pick<Task, 'status' | 'access'>): 'postpone' | 'delete' | null {
+  if (task.status !== 'done') return 'postpone';
+  return task.access === 'full' ? 'delete' : null;
+}
+
 /**
- * Swiping a row on touch screens (D-098): right = done (or open again), left = postpone.
+ * Swiping a row on touch screens (D-098): right = done (or open again), left = postpone,
+ * or on a done task delete, with "Rückgängig" (D-150, D-154).
  * Mouse pointers are ignored; there the buttons in the row do the same. The row moves with
  * the finger without re-rendering; React only learns the direction for the background.
  */
@@ -105,7 +115,10 @@ function useSwipe(onSwipe: (dir: SwipeDir) => void, allowed: (dir: SwipeDir) => 
       const d: SwipeDir = dx > 0 ? 'right' : 'left';
       s.dx = allowed(d) ? Math.max(-SWIPE_MAX, Math.min(SWIPE_MAX, dx)) : 0;
       el.style.transform = `translateX(${s.dx}px)`;
-      if (Math.abs(s.dx) >= SWIPE_TRIGGER) el.dataset.armed = '';
+      const armed = Math.abs(s.dx) >= SWIPE_TRIGGER;
+      // A light tap when the swipe locks in, as in the Android app.
+      if (armed && el.dataset.armed === undefined) haptic();
+      if (armed) el.dataset.armed = '';
       else delete el.dataset.armed;
       setDir((prev) => (prev === d ? prev : d));
     },
@@ -144,9 +157,12 @@ export function TaskRow({
   const canTake = !done && task.assignee_id === null && task.access === 'full' && topic?.shared === true;
   const [postponing, setPostponing] = useState(false);
   const [unfolded, setUnfolded] = useState(false);
+  const left = leftSwipe(task);
+  const checkRef = useRef<HTMLButtonElement>(null);
+  const remove = () => deleteWithUndo([task], t('„{title}“ gelöscht', { title: task.title }));
   const swipe = useSwipe(
-    (dir) => (dir === 'right' ? void toggleDone(task) : setPostponing(true)),
-    (dir) => dir === 'right' || !done,
+    (dir) => (dir === 'right' ? void tick(task, checkRef.current) : left === 'delete' ? remove() : setPostponing(true)),
+    (dir) => dir === 'right' || left !== null,
   );
 
   const take = () =>
@@ -156,10 +172,14 @@ export function TaskRow({
     <li className={`task-row${done ? ' is-done' : ''}`}>
       <div className="task-row__main">
         {swipe.dir && (
-          <div className={`task-row__swipe task-row__swipe--${swipe.dir}`} aria-hidden>
+          <div className={`task-row__swipe task-row__swipe--${swipe.dir}${swipe.dir === 'left' && done ? ' task-row__swipe--delete' : ''}`} aria-hidden>
             {swipe.dir === 'right' ? (
               <span>
                 {done ? <RotateCcw size={18} /> : <Check size={18} />} {done ? t('Wieder öffnen') : t('Erledigt')}
+              </span>
+            ) : done ? (
+              <span>
+                {t('Löschen')} <Trash2 size={18} />
               </span>
             ) : (
               <span>
@@ -171,11 +191,14 @@ export function TaskRow({
         <div className="task-row__inner" ref={swipe.ref} {...swipe.handlers} style={topic ? ({ '--stripe': topic.color } as CSSProperties) : undefined}>
           <button
             className={`check${done ? ' is-checked' : ''}${task.priority === 3 ? ' check--high' : ''}`}
-            onClick={() => void toggleDone(task)}
+            ref={checkRef}
+            onClick={() => void tick(task, checkRef.current)}
             aria-label={done ? t('„{title}“ wieder öffnen', { title: task.title }) : t('„{title}“ erledigen', { title: task.title })}
             aria-pressed={done}
           >
-            <span className="check__circle">{done && <Check size={14} strokeWidth={3} />}</span>
+            <span className="check__circle">
+              <Check size={14} strokeWidth={3} />
+            </span>
           </button>
           <button className="task-row__body" onClick={() => openTask(task.id)}>
             <span className="task-row__title">{task.title}</span>
@@ -301,11 +324,13 @@ export function RowSubtasks({ parent, ctx }: { parent: Task; ctx: RowContext }) 
           <li key={s.id} className={`row-subtask${done ? ' is-done' : ''}`}>
             <button
               className={`check check--sm${done ? ' is-checked' : ''}`}
-              onClick={() => void toggleDone(s)}
+              onClick={(e) => void tick(s, e.currentTarget)}
               aria-label={done ? t('„{title}“ wieder öffnen', { title: s.title }) : t('„{title}“ erledigen', { title: s.title })}
               aria-pressed={done}
             >
-              <span className="check__circle">{done && <Check size={12} strokeWidth={3} />}</span>
+              <span className="check__circle">
+                <Check size={12} strokeWidth={3} />
+              </span>
             </button>
             <button className="row-subtask__title" onClick={() => openTask(parent.id)}>
               {s.title}

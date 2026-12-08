@@ -223,7 +223,8 @@ class Repository(
             createdAt = nowIso(),
             access = "owner",
         )
-        client.create(Entity.TOPIC, topic.id, topic.toJsonObject())
+        // The empty department map is the server's default. Leaving it out keeps servers before D-157 working.
+        client.create(Entity.TOPIC, topic.id, JsonObject(topic.toJsonObject() - "shopping_sections"))
         onLocalChange()
         return topic
     }
@@ -231,6 +232,28 @@ class Repository(
     suspend fun updateTopic(id: String, fields: Fields) {
         client.update(Entity.TOPIC, id, JsonObject(fields))
         onLocalChange()
+    }
+
+    /**
+     * Adds an item to a shopping list (D-157). The same item open already gets a higher count
+     * ("Milch" + "Milch" = "2× Milch") instead of a second line; returns its new title then.
+     * [hidden]: items waiting for "Rückgängig" (D-154), which must not take the count.
+     */
+    suspend fun addShoppingItem(topicId: String, title: String, hidden: Set<String> = emptySet()): String? {
+        val open = allTasks().filter { it.topicId == topicId && it.parentId == null && it.deletedAt == null && !it.isDone && it.id !in hidden }
+        val merged = org.familytasks.app.core.Shopping.merge(open.map { it.id to it.title }, title)
+        if (merged != null) {
+            updateTask(merged.first, mapOf("title" to field(merged.second)))
+            return merged.second
+        }
+        createTask(title, topicId = topicId)
+        return null
+    }
+
+    /** Puts an item into another department of its list, also for later items of that name; null = automatic. */
+    suspend fun setShoppingSection(topic: Topic, title: String, section: String?) {
+        val next = org.familytasks.app.core.Shopping.withOverride(topic.shoppingSections, title, section)
+        updateTopic(topic.id, mapOf("shopping_sections" to JsonObject(next.mapValues { JsonPrimitive(it.value) })))
     }
 
     /** D-040: tasks move to their creator's Inbox; mirrored locally until the next sync. */

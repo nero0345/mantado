@@ -21,6 +21,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -73,6 +75,16 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
     val parsed = InviteLink.parse(invite)
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Sign-in link from the web app (D-153): server and user name are filled in, the password is not.
+    val link by app.loginLink.collectAsState()
+    LaunchedEffect(link) {
+        val l = link ?: return@LaunchedEffect
+        server = l.server
+        l.username?.let { username = it }
+        if (mode != Mode.LOGIN) mode = Mode.LOGIN
+        error = null
+        app.loginLink.value = null
+    }
     val insecure = server.startsWith("http://")
     var submit: (Boolean) -> Unit = {}
     // Android 17+: a server in the home network needs the "local network" permission.

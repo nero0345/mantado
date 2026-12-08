@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, Lock, Trash2, X } from 'lucide-react';
-import { subtasksOf, type Task, type TaskFields, t } from '@family-tasks/shared';
+import { SHOPPING_SECTIONS, guessSection, isSectionId, language, sectionName, shoppingKey, subtasksOf, type Task, type TaskFields, t } from '@family-tasks/shared';
 import { db } from '../lib/db.ts';
-import { createTask, deleteTask, setStatus, toggleDone, updateTask } from '../lib/actions.ts';
+import { createTask, deleteTask, setShoppingSection, setStatus, updateTask } from '../lib/actions.ts';
+import { tick } from '../lib/tick.ts';
+import { deleteWithUndo } from '../lib/undo-delete.ts';
 import { priorityLabels, statusLabel, formatTimestamp, userName } from '../lib/format.ts';
 import { useLabels, useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
@@ -114,6 +116,9 @@ export function TaskDetail({ id }: { id: string }) {
   const set = (fields: TaskFields) => void updateTask(task.id, fields);
   const parent = isSub ? tasks.find((t) => t.id === task.parent_id) : undefined;
   const topicHidden = task.topic_id !== null && !maps.topics.has(task.topic_id);
+  // An item of a shopping list can be put into another department (D-157).
+  const shoppingTopic = task.parent_id === null && task.topic_id ? maps.topics.get(task.topic_id) : undefined;
+  const sectionChoice = shoppingTopic?.shopping ? shoppingTopic.shopping_sections?.[shoppingKey(task.title)] : undefined;
 
   return (
     <aside className="detail" aria-label={t('Aufgabe {title}', { title: task.title })}>
@@ -133,10 +138,9 @@ export function TaskDetail({ id }: { id: string }) {
             className="icon-btn icon-btn--danger"
             aria-label={t('Aufgabe löschen')}
             onClick={() => {
-              if (confirm(subtasks.length ? t('„{title}“ löschen? Die Unteraufgaben werden mitgelöscht.', { title: task.title }) : t('„{title}“ löschen?', { title: task.title }))) {
-                void deleteTask(task.id);
-                openTask(parent ? parent.id : null);
-              }
+              // No question: the message offers "Rückgängig" (D-154).
+              deleteWithUndo([task], t('„{title}“ gelöscht', { title: task.title }));
+              openTask(parent ? parent.id : null);
             }}
           >
             <Trash2 size={20} />
@@ -151,11 +155,13 @@ export function TaskDetail({ id }: { id: string }) {
         <div className="detail__title-row">
           <button
             className={`check check--lg${task.status === 'done' ? ' is-checked' : ''}`}
-            onClick={() => void toggleDone(task)}
+            onClick={(e) => void tick(task, e.currentTarget)}
             aria-label={task.status === 'done' ? t('Wieder öffnen') : t('Erledigen')}
             aria-pressed={task.status === 'done'}
           >
-            <span className="check__circle">{task.status === 'done' && <Check size={16} strokeWidth={3} />}</span>
+            <span className="check__circle">
+              <Check size={16} strokeWidth={3} />
+            </span>
           </button>
           <CommitInput
             className="detail__title"
@@ -171,6 +177,25 @@ export function TaskDetail({ id }: { id: string }) {
           <p className="hint">
             <Lock size={14} /> {t('Von {name} an dich delegiert. Du kannst Status, Datum, Uhrzeit und Unteraufgaben ändern.', { name: creatorName })}
           </p>
+        )}
+
+        {shoppingTopic?.shopping && (
+          <label className="field">
+            <span className="field__label">{t('Abteilung')}</span>
+            <select
+              className="input"
+              value={isSectionId(sectionChoice) ? sectionChoice : ''}
+              onChange={(e) => void setShoppingSection(shoppingTopic, task.title, e.target.value || null)}
+            >
+              <option value="">{t('Automatisch: {name}', { name: sectionName(guessSection(task.title), language()) })}</option>
+              {SHOPPING_SECTIONS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name[language()]}
+                </option>
+              ))}
+            </select>
+            <span className="hint">{t('Gilt in dieser Liste für alle Einträge mit diesem Namen, für alle Mitglieder.')}</span>
+          </label>
         )}
 
         <div className="field">
@@ -396,11 +421,13 @@ function Subtask({ task }: { task: Task }) {
     <li className={`subtask${done ? ' is-done' : ''}`}>
       <button
         className={`check check--sm${done ? ' is-checked' : ''}`}
-        onClick={() => void toggleDone(task)}
+        onClick={(e) => void tick(task, e.currentTarget)}
         aria-label={done ? t('„{title}“ wieder öffnen', { title: task.title }) : t('„{title}“ erledigen', { title: task.title })}
         aria-pressed={done}
       >
-        <span className="check__circle">{done && <Check size={12} strokeWidth={3} />}</span>
+        <span className="check__circle">
+          <Check size={12} strokeWidth={3} />
+        </span>
       </button>
       <CommitInput
         className="subtask__title"
