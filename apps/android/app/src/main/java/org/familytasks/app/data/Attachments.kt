@@ -31,7 +31,7 @@ import org.familytasks.wearlink.tr
 const val MAX_IMAGE_EDGE = 2560
 private const val JPEG_QUALITY = 85
 private val SCALABLE = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif")
-/** Always converted to JPEG: other family members' devices may not show HEIC. */
+/** Always converted to JPEG: other users' devices may not show HEIC. */
 private val CONVERT = setOf("image/heic", "image/heif")
 
 object FileKind {

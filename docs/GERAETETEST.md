@@ -1,6 +1,6 @@
 # Test auf echten Geräten
 
-Was der Emulator und die automatischen Tests nicht abdecken. Am besten mit zwei Konten (zum Beispiel du und ein zweites Familienmitglied) und zwei Geräten, damit Benachrichtigungen von „jemand anderem“ kommen. Abgehakte Punkte mit Datum versehen, Fehler mit Gerät und Android-Version notieren.
+Was der Emulator und die automatischen Tests nicht abdecken. Am besten mit zwei Konten (zum Beispiel du und eine zweite Person) und zwei Geräten, damit Benachrichtigungen von „jemand anderem“ kommen. Abgehakte Punkte mit Datum versehen, Fehler mit Gerät und Android-Version notieren.
 
 ## Vorbereitung
 

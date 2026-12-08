@@ -5,7 +5,8 @@
 <h1 align="center">Mantado</h1>
 
 <p align="center">
-  Selbst gehostete Aufgaben-App für Familien und kleine Haushalte.<br>
+  <b>Teilen. Erinnern. Abhaken.</b><br>
+  Selbst gehostete Aufgaben-App, für dich allein oder gemeinsam mit anderen.<br>
   Eigener Server, eigene Daten, funktioniert auch offline.
 </p>
 
@@ -13,7 +14,7 @@
   <a href="README.md">English</a> · <b>Deutsch</b>
 </p>
 
-Mantado sammelt, was in einem Haushalt zu tun ist: wer den Müll rausbringt, was im Kühlschrank fehlt, wann das Auto zum TÜV muss. Jeder hat ein eigenes Konto, sieht seine Aufgaben und die Projekte, die er mit anderen teilt, und wird auf dem Gerät erinnert, das er gerade benutzt.
+Mantado sammelt, was zu tun ist, ob zu Hause, in der WG oder im Verein: wer den Müll rausbringt, was im Kühlschrank fehlt, wann das Auto zum TÜV muss. Jeder hat ein eigenes Konto, sieht seine Aufgaben und die Projekte, die er mit anderen teilt, und wird auf dem Gerät erinnert, das er gerade benutzt.
 
 Mantado läuft auf dem eigenen Server. Ein NAS, ein kleiner VPS oder ein Proxmox-Container reicht. Es gibt kein Cloud-Konto, keine Werbung und kein Tracking. Alle Apps funktionieren offline und holen nach, sobald der Server wieder erreichbar ist. Die Android-App lässt sich auch ganz ohne Server nutzen.
 
@@ -120,7 +121,7 @@ Benachrichtigungen im Browser laufen über Web Push und brauchen keinen zusätzl
 
 ## Stand
 
-Mantado ist bei einer Familie täglich im Einsatz und wird aktiv weiterentwickelt. Fertige Pakete für Android, die Uhr und Linux liegen auf der Seite [Releases](https://github.com/nero0345/mantado/releases), was sich geändert hat, steht im [CHANGELOG](CHANGELOG.md). Wer lieber selbst baut, findet alles in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
+Mantado ist täglich im Einsatz und wird aktiv weiterentwickelt. Fertige Pakete für Android, die Uhr und Linux liegen auf der Seite [Releases](https://github.com/nero0345/mantado/releases), was sich geändert hat, steht im [CHANGELOG](CHANGELOG.md). Wer lieber selbst baut, findet alles in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## Lizenz
 

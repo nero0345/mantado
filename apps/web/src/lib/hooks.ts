@@ -18,7 +18,7 @@ export function useSyncStatus(): SyncStatus {
   );
 }
 
-/** All local tasks (merged view incl. pending changes). Family scale: a few thousand at most. */
+/** All local tasks (merged view incl. pending changes). Household scale: a few thousand at most. */
 export function useTasks(): Task[] {
   return useLiveQuery(() => db.tasks.toArray(), [], EMPTY as Task[]);
 }

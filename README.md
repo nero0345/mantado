@@ -5,7 +5,8 @@
 <h1 align="center">Mantado</h1>
 
 <p align="center">
-  A self-hosted task app for families and small households.<br>
+  <b>Share. Remind. Tick off.</b><br>
+  A self-hosted task app, on your own or together with others.<br>
   Your server, your data, works offline.
 </p>
 
@@ -13,7 +14,7 @@
   <b>English</b> · <a href="README.de.md">Deutsch</a>
 </p>
 
-Mantado keeps the shared to-dos of a household in one place: who takes out the bins, what is missing from the fridge, when the car needs its inspection. Everyone has their own account, sees their own tasks and the projects they share with others, and gets reminded on the device they actually use.
+Mantado keeps what needs doing in one place, whether at home, in a shared flat or in a club: who takes out the bins, what is missing from the fridge, when the car needs its inspection. Everyone has their own account, sees their own tasks and the projects they share with others, and gets reminded on the device they actually use.
 
 It runs on your own server (a NAS, a small VPS or a Proxmox container is enough). There is no cloud account, no advertising and no tracking. All apps work offline and catch up when they reach the server again. The Android app can also be used completely without a server.
 
@@ -120,7 +121,7 @@ Browser notifications use Web Push and need no extra service; the content is end
 
 ## Status
 
-Mantado is used daily by one family and is under active development. Prebuilt packages for Android, the watch and Linux are on the [Releases](https://github.com/nero0345/mantado/releases) page, and the [CHANGELOG](CHANGELOG.md) lists what changed. To build it yourself, see [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
+Mantado is in daily use and under active development. Prebuilt packages for Android, the watch and Linux are on the [Releases](https://github.com/nero0345/mantado/releases) page, and the [CHANGELOG](CHANGELOG.md) lists what changed. To build it yourself, see [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## License
 

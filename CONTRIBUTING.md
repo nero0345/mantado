@@ -2,7 +2,7 @@
 
 [Deutsch weiter unten](#deutsch)
 
-Thank you for wanting to help. Mantado is maintained in spare time by one family, so small, focused changes are easiest to review.
+Thank you for wanting to help. Mantado is maintained in spare time, so small, focused changes are easiest to review.
 
 ## Before you start
 
@@ -43,7 +43,7 @@ Mantado is licensed under the [GNU Affero General Public License v3.0 or later](
 
 ## Deutsch
 
-Danke, dass du mithelfen willst. Mantado wird von einer Familie in der Freizeit gepflegt; kleine, klar umrissene Änderungen lassen sich am leichtesten prüfen.
+Danke, dass du mithelfen willst. Mantado wird in der Freizeit gepflegt; kleine, klar umrissene Änderungen lassen sich am leichtesten prüfen.
 
 - **Fehler und Wünsche** bitte als [Issue](https://github.com/nero0345/mantado/issues/new/choose) melden. Bei allem, was über eine kleine Korrektur hinausgeht, zuerst ein Issue aufmachen und beschreiben, was du ändern willst, damit wir uns über den Weg einig sind, bevor du Code schreibst.
 - **Sicherheitslücken** nie öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md#deutsch) beschrieben.

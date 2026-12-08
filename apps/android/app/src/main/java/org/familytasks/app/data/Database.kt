@@ -2,7 +2,7 @@ package org.familytasks.app.data
 
 // Local database (Room). Records are stored as JSON per entity, like the web client stores them in
 // IndexedDB (D-061): the sync protocol stays the same on all platforms, and a new server field
-// needs no migration here. Two families' worth of tasks are decoded in memory without effort.
+// needs no migration here. Several households' worth of tasks are decoded in memory without effort.
 
 import android.content.Context
 import androidx.room.AutoMigration

@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'Mantado',
         short_name: 'Mantado',
-        description: 'Aufgaben für die Familie',
+        description: 'Teilen. Erinnern. Abhaken.',
         lang: 'de',
         start_url: '/',
         scope: '/',

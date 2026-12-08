@@ -77,8 +77,8 @@
           "id": "search",
           "title": { "de": "Suchen und filtern", "en": "Search and filter" },
           "body": {
-            "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort und Unteraufgaben; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für die ganze Familie und werden in den Einstellungen verwaltet.",
-            "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location and subtasks; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for the whole family and are managed in the settings."
+            "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort und Unteraufgaben; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer und werden in den Einstellungen verwaltet.",
+            "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location and subtasks; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for all users and are managed in the settings."
           }
         },
         {

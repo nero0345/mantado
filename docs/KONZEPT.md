@@ -1,10 +1,10 @@
-# Mantado: Konzept der Familien-Aufgaben-App
+# Mantado: Konzept der Aufgaben-App
 
 21.11.2026
 
 ## Ziel und Rahmen
 
-Mantado ist eine selbst gehostete Aufgaben-App für die Familie: schnell Gedanken ablegen, Aufgaben mit Datum und Erinnerung planen, verschieben, zuweisen und abhaken. Umgesetzt wird sie mit Claude Code.
+Mantado ist eine selbst gehostete Aufgaben-App für den Alltag, allein oder gemeinsam mit anderen: schnell Gedanken ablegen, Aufgaben mit Datum und Erinnerung planen, verschieben, zuweisen und abhaken. Umgesetzt wird sie mit Claude Code.
 
 - **Nur Aufgaben zum Abhaken**, mit Unteraufgaben. Lange Notizen bleiben in Joplin.
 - **Nutzer:** zunächst zwei (Ehepartner), später erweiterbar. Jeder legt sich einen Account an.

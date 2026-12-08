@@ -2,9 +2,13 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Mantado no longer presents itself as a family app. The new tagline “Share. Remind. Tick off.” (German “Teilen. Erinnern. Abhaken.”) is in the Linux package, the web app, the READMEs and the promo clip. In the settings the section is now called “Account”, and labels apply to “all users” (D-147).
+
 ## 0.9.6
 
-The first release. Mantado has been in daily use by one family since November 2026; this is everything up to that point.
+The first release. Mantado has been in daily use since November 2026; this is everything up to that point.
 
 ### Tasks and projects
 

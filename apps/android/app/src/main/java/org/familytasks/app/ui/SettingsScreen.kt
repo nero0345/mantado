@@ -138,10 +138,10 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
                 Button(onClick = { download(release) }, Modifier.padding(start = 16.dp, bottom = 12.dp)) { Text(tr("Herunterladen")) }
             }
         }
-        SectionHeader(if (local) tr("Profil") else tr("Konto und Familie"))
+        SectionHeader(if (local) tr("Profil") else tr("Konto"))
         CardGroup {
             NavRow(if (local) tr("Profil") else tr("Profil und Passwort"), me.displayName) { open("settings/profile") }
-            NavRow(tr("Labels"), if (local) tr("Eigene Labels für Aufgaben") else tr("Für alle in der Familie")) { open("settings/labels") }
+            NavRow(tr("Labels"), if (local) tr("Eigene Labels für Aufgaben") else tr("Für alle Nutzer gemeinsam")) { open("settings/labels") }
             if (!local) NavRow(tr("Geräte"), tr("Anmeldungen ansehen und sperren")) { open("settings/devices") }
             if (!local && me.role == "admin") NavRow(tr("Nutzer verwalten"), tr("Konten anlegen, einladen, Rollen")) { open("settings/users") }
             usage?.let { StorageRow(it) }

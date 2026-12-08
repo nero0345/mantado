@@ -77,7 +77,7 @@ impl Notifications {
     }
 }
 
-/// The body comes from other family members (titles, comments). Many notification daemons
+/// The body comes from other users (titles, comments). Many notification daemons
 /// (GNOME, KDE) read it as markup, so `<a href=…>` or `<b>` would become links and formatting, and
 /// a lone `&` makes them drop the text (D-131). The summary is plain text by the spec.
 fn escape_markup(text: &str) -> String {

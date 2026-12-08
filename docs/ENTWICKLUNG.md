@@ -228,7 +228,7 @@ Der deutsche Text im Code ist der Schlüssel, die englische Fassung steht in `pa
 
 ## Screenshots
 
-Die Bilder auf den Startseiten erzeugt `docs/screenshots/make-screenshots.mjs`. Es füllt einen leeren Server mit einer erfundenen Familie und fotografiert die Web-App mit Firefox im Headless-Modus. Gebraucht werden nur Firefox und Node. Server mit leerem Datenordner starten:
+Die Bilder auf den Startseiten erzeugt `docs/screenshots/make-screenshots.mjs`. Es füllt einen leeren Server mit erfundenen Beispieldaten und fotografiert die Web-App mit Firefox im Headless-Modus. Gebraucht werden nur Firefox und Node. Server mit leerem Datenordner starten:
 
 ```bash
 DATA_DIR=/tmp/mantado-shots WEB_DIR=apps/web/dist PORT=3998 TRUST_PROXY=false ADMIN_USERNAME=admin ADMIN_DISPLAY_NAME=Anna ADMIN_PASSWORD=dev-admin-password node apps/server/src/main.ts

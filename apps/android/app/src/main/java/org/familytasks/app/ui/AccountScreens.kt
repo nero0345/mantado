@@ -327,7 +327,7 @@ fun LabelsScreen(vm: AppViewModel, data: AppData) {
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
-        Note(tr("Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“, und gelten für die ganze Familie. Tipp auf den Punkt wählt die Farbe, auf den Namen benennt um."))
+        Note(tr("Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“, und gelten für alle Nutzer. Tipp auf den Punkt wählt die Farbe, auf den Namen benennt um."))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 newName, { if (it.length <= 60) newName = it }, Modifier.weight(1f), label = { Text(tr("Neues Label")) }, singleLine = true,

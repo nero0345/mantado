@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
-  "description": "Mantado – self-hosted family task app",
+  "description": "Mantado – self-hosted task app: share, remind, tick off",
   "type": "module",
   "workspaces": [
     "packages/*",

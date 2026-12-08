@@ -10,7 +10,7 @@ import { compareWithinDay, isDelegatedByMe, isListable, isRelevantForMe } from '
 export const DEFAULT_BLOCK_MIN = 30;
 const DAY_MIN = 24 * 60;
 
-/** 'all' = everything I can see (family calendar), 'mine' = what I have to do myself. */
+/** 'all' = everything I can see (shared calendar), 'mine' = what I have to do myself. */
 export type CalendarScope = 'all' | 'mine';
 /** day, days7 = seven days from the date (D-101), week = Monday to Sunday, weeks3 = three weeks. */
 export type CalendarMode = 'day' | 'days7' | 'week' | 'weeks3';

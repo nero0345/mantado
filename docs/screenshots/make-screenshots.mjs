@@ -1,4 +1,4 @@
-// Screenshots for the README (D-133): fills an empty Mantado server with a made-up family and
+// Screenshots for the README (D-133): fills an empty Mantado server with made-up sample data and
 // photographs the web app with headless Firefox over WebDriver BiDi. No extra packages needed.
 //
 // 1. Start a server with an EMPTY data folder and the admin "admin" / "dev-admin-password" (Anna):

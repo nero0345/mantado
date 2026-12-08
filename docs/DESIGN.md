@@ -4,7 +4,7 @@ Kurzfassung für alle Clients (Web/PWA, Linux über Tauri, Android, Wear OS). Di
 
 ## Leitidee
 
-Ruhig, klar, schnell. Mantado ist ein Werkzeug für den Familienalltag, kein Projektmanagement. Deshalb:
+Ruhig, klar, schnell. Mantado ist ein Werkzeug für den Alltag, kein Projektmanagement. Deshalb:
 
 - **Wenig Chrom, viel Inhalt.** Aufgaben stehen im Vordergrund, Bedienelemente erscheinen dort, wo sie gebraucht werden.
 - **Ein Tipp für das Häufigste.** Abhaken, Erfassen und Öffnen gehen sofort. Alles andere liegt im Detail.

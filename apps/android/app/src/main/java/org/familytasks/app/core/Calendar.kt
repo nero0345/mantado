@@ -7,7 +7,7 @@ package org.familytasks.app.core
 const val DEFAULT_BLOCK_MIN = 30
 private const val DAY_MIN = 24 * 60
 
-/** ALL = everything I can see (family calendar), MINE = what I have to do myself. */
+/** ALL = everything I can see (shared calendar), MINE = what I have to do myself. */
 enum class CalendarScope { ALL, MINE }
 
 /** DAY, DAYS7 = seven days from the date (D-101), WEEK = Monday to Sunday, WEEKS3 = three weeks. */

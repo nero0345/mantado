@@ -264,7 +264,7 @@ class Repository(
         onLocalChange()
     }
 
-    /** Labels belong to the whole family. Tasks that still carry the id just stop showing it (like the web client). */
+    /** Labels belong to all users. Tasks that still carry the id just stop showing it (like the web client). */
     suspend fun deleteLabel(id: String) {
         client.remove(Entity.LABEL, id)
         onLocalChange()

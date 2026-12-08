@@ -208,7 +208,7 @@ function Labels() {
   return (
     <section className="panel">
       <h2>{t('Labels')}</h2>
-      <p className="hint">{t('Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für die ganze Familie.')}</p>
+      <p className="hint">{t('Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer.')}</p>
       <ul className="settings-list">
         {labels.map((l, i) => (
           <li key={l.id} className="label-row">

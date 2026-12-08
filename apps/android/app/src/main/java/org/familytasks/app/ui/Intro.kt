@@ -77,7 +77,7 @@ object Intro {
     val pages = listOf(
         IntroPage(
             N_("Willkommen bei Mantado"),
-            N_("Die Aufgaben der ganzen Familie an einem Ort. Wer macht was, bis wann, und was ist schon erledigt?"),
+            N_("Alle Aufgaben an einem Ort, für dich allein oder gemeinsam mit anderen. Wer macht was, bis wann, und was ist schon erledigt?"),
         ),
         IntroPage(
             N_("Gemeinsam geschafft"),
@@ -228,7 +228,7 @@ private fun DrawScope.welcome(t: Float, c: IntroColors, variant: MantaVariant) {
     manta(variant, center, width, -12f + 8f * cos(t * 0.45f), t, c)
 }
 
-/** Page 2: three family cards, ticked one after another, each with a little burst. */
+/** Page 2: three task cards, ticked one after another, each with a little burst. */
 private fun DrawScope.together(t: Float, c: IntroColors, variant: MantaVariant) {
     val w = size.width
     val h = size.height
@@ -387,7 +387,7 @@ private fun DrawScope.everywhere(t: Float, c: IntroColors) {
     }
 }
 
-/** Page 4: the family's own little house with the server inside, the manta circling it. */
+/** Page 4: the own little house with the server inside, the manta circling it. */
 private fun DrawScope.yours(t: Float, c: IntroColors, variant: MantaVariant) {
     val w = size.width
     val h = size.height
