@@ -4,6 +4,7 @@ import { api, ApiRequestError } from '../lib/api.ts';
 import { isDesktop, normalizeServerUrl, serverUrl, setServerUrl } from '../lib/platform.ts';
 import { defaultDeviceName, setSession } from '../lib/session.ts';
 import { sync } from '../lib/sync.ts';
+import { noteNewAccount } from '../lib/android-offer.ts';
 import { Logo } from '../components/Logo.tsx';
 import { t } from '@family-tasks/shared';
 import { HELP_LINKS } from '@family-tasks/shared';
@@ -46,6 +47,8 @@ export function LoginPage() {
               null,
             );
       await sync.claimFor(res.user.id);
+      // A new account on an Android phone: offer the app after the start (D-148).
+      if (mode === 'invite' && !desktop) noteNewAccount();
       history.replaceState(null, '', '/');
       setSession({ token: res.token, deviceId: res.device.id, user: res.user });
     } catch (err) {

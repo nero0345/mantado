@@ -811,5 +811,14 @@
   "Uhr": "Watch",
   "Wird heruntergeladen …": "Downloading …",
   "Der Server bietet keine Uhr-App an.": "The server does not offer a watch app.",
-  "Uhr-App {version} liegt jetzt unter „Downloads“.": "Watch app {version} is now in \"Downloads\"."
+  "Uhr-App {version} liegt jetzt unter „Downloads“.": "Watch app {version} is now in \"Downloads\".",
+  "Mantado als Android-App": "Mantado as an Android app",
+  "Auf dem Handy ist die App bequemer: Erinnerungen kommen als Benachrichtigung, es gibt Widgets, und eine Wear-OS-Uhr lässt sich verbinden.": "On a phone the app is more convenient: reminders arrive as notifications, there are widgets, and you can connect a Wear OS watch.",
+  "App herunterladen und öffnen. Android fragt dabei einmal, ob du Apps aus dieser Quelle zulassen willst.": "Download and open the app. Android asks once whether to allow apps from this source.",
+  "In der App mit deinem Benutzernamen und Passwort anmelden. Die Server-Adresse ist {url}.": "Sign in to the app with your username and password. The server address is {url}.",
+  "Den Download findest du auch später unter Einstellungen.": "You can also find the download later under Settings.",
+  "Später": "Later",
+  "App herunterladen ({size})": "Download app ({size})",
+  "Einkaufsliste „{name}“ mit allen Einträgen löschen?": "Delete shopping list “{name}” with all its items?",
+  "Alle Einträge der Einkaufsliste werden mit gelöscht.": "All items on the shopping list are deleted too."
 }

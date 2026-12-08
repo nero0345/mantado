@@ -2,9 +2,12 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.9.7
 
 - Mantado no longer presents itself as a family app. The new tagline “Share. Remind. Tick off.” (German “Teilen. Erinnern. Abhaken.”) is in the Linux package, the web app, the READMEs and the promo clip. In the settings the section is now called “Account”, and labels apply to “all users” (D-147).
+- After creating an account from an invitation in the browser of an Android phone, the web app offers the Android app once, with download button and server address. Other devices see nothing new (D-148).
+- Deleting a shopping list now deletes its items too, for every member, instead of moving them to the Inbox as tasks. The confirmation says so (D-149).
+- Download buttons that are links now show their text in the right colour.
 
 ## 0.9.6
 

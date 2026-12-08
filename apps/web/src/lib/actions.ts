@@ -173,8 +173,15 @@ export async function updateTopic(id: string, fields: TopicFields): Promise<void
 
 export async function deleteTopic(id: string): Promise<void> {
   const me = getSession()!.user.id;
+  const shopping = (await db.topics.get(id))?.shopping ?? false;
   const tasks = await db.tasks.where('topic_id').equals(id).toArray();
   await sync.client.remove('topic', id);
+  if (shopping) {
+    // A shopping list takes its items with it (D-149).
+    await db.tasks.bulkDelete(tasks.map((t) => t.id));
+    sync.schedule();
+    return;
+  }
   // Mirror the server until the next sync (D-040): tasks move to their creator's Inbox,
   // subtasks follow their parent. What is neither mine nor assigned to me disappears here.
   const byId = new Map(tasks.map((t) => [t.id, t]));

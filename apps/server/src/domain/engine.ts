@@ -548,7 +548,15 @@ export class ChangeApplier {
       for (const u of topicBefore) affected.add(u);
       for (const u of topicAfter) affected.add(u);
 
-      if (applied.includes('deleted_at')) {
+      if (applied.includes('deleted_at') && next.shopping) {
+        // A shopping list takes its items with it (D-149): "milk" and "bread" are no tasks for
+        // the Inbox. The tombstones keep their topic, so every member still receives them.
+        for (const t of tasks) {
+          if (t.deleted_at) continue;
+          this.writeTask({ ...t, deleted_at: next.deleted_at, hlc: { ...t.hlc, deleted_at: hlc } });
+          for (const u of this.access.visibleUsersOfTask(t)) affected.add(u);
+        }
+      } else if (applied.includes('deleted_at')) {
         // Deleting a topic moves its tasks to their creators' Inbox (D-040). Subtasks carry the
         // same topic_id and follow their parent. Write all first: subtask visibility depends on the parent.
         // A creator who could no longer see the topic does not get the task back: it goes to the

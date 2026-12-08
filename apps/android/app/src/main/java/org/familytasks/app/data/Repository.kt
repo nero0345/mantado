@@ -236,11 +236,14 @@ class Repository(
     /** D-040: tasks move to their creator's Inbox; mirrored locally until the next sync. */
     suspend fun deleteTopic(id: String) {
         val myId = me()
+        val shopping = allTopics().firstOrNull { it.id == id }?.shopping == true
         val tasks = allTasks().filter { it.topicId == id }
         val byId = tasks.associateBy { it.id }
         client.remove(Entity.TOPIC, id)
         db.withTransaction {
             for (t in tasks) {
+                // A shopping list takes its items with it (D-149).
+                if (shopping) { dao.delete(Entity.TASK, t.id); continue }
                 val root = t.parentId?.let(byId::get) ?: t
                 if (root.creatorId != myId && root.assigneeId != myId) dao.delete(Entity.TASK, t.id)
                 else {

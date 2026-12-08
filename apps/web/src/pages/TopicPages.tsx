@@ -163,7 +163,10 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
               type="button"
               className="btn btn--danger"
               onClick={() => {
-                if (confirm(t('Projekt „{name}“ löschen? Die Aufgaben landen in der Inbox der Person, die sie angelegt hat.', { name: topic.name }))) {
+                const question = topic.shopping
+                  ? t('Einkaufsliste „{name}“ mit allen Einträgen löschen?', { name: topic.name })
+                  : t('Projekt „{name}“ löschen? Die Aufgaben landen in der Inbox der Person, die sie angelegt hat.', { name: topic.name });
+                if (confirm(question)) {
                   void deleteTopic(topic.id);
                   onClose();
                   navigate('/topics');

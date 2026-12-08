@@ -70,6 +70,16 @@ class RepositoryRoomTest {
     }
 
     @Test
+    fun deletingAShoppingListDeletesItsItems() = runBlocking {
+        val list = repo.createTopic("Einkauf", emptyList(), shopping = true)
+        val milk = repo.createTask("Milch", topicId = list.id)
+        val other = repo.createTask("Hecke")
+        repo.deleteTopic(list.id)
+        assertNull(repo.task(milk.id))
+        assertEquals(other.id, repo.task(other.id)!!.id)
+    }
+
+    @Test
     fun remindersAreCreatedOnceThenUpdated() = runBlocking {
         val task = repo.createTask("Termin", dueDate = "2026-11-22", dueTime = "10:00")
         repo.setReminders(task.id, listOf(ReminderItem.Offset(30)))

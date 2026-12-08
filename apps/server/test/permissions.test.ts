@@ -136,6 +136,28 @@ describe('shared topics', () => {
     expect((await anna.req('PATCH', `/tasks/${annas.id}`, { topic_id: topic.id })).status).toBe(403);
     expect((await cleo.req('POST', '/tasks', { title: 'Nie Mitglied', topic_id: crypto.randomUUID() })).status).toBe(403);
   });
+
+  it('deleting a shopping list deletes its items for every member (D-149)', async () => {
+    const { anna, ben, cleo } = await setup();
+    const list = await createTopic(anna, { name: 'Einkauf', shared: true, member_ids: [ben.id], shopping: true });
+    const milk = await createTask(ben, { title: 'Milch', topic_id: list.id });
+    const bread = await createTask(anna, { title: 'Brot', topic_id: list.id, assignee_id: cleo.id });
+    const done = await createTask(anna, { title: 'Eier', topic_id: list.id });
+    await anna.req('PATCH', `/tasks/${done.id}`, { status: 'done' });
+    const benDevice = await ben.device('ben');
+    await benDevice.sync();
+    expect(benDevice.tasks().map((t) => t.title).sort()).toEqual(['Brot', 'Eier', 'Milch']);
+
+    expect((await anna.req('DELETE', `/topics/${list.id}`)).status).toBe(204);
+
+    // Nobody keeps an item, not the creator, not the assignee.
+    for (const user of [anna, ben, cleo]) expect((await user.req('GET', '/tasks')).body).toEqual([]);
+    expect((await ben.req('GET', `/tasks/${milk.id}`)).body).toMatchObject({ topic_id: list.id, deleted_at: expect.any(String) });
+    expect((await cleo.req('GET', `/tasks/${bread.id}`)).body).toMatchObject({ deleted_at: expect.any(String) });
+    // A member's device drops them at the next sync.
+    await benDevice.sync();
+    expect(benDevice.tasks()).toEqual([]);
+  });
 });
 
 describe('assignments', () => {

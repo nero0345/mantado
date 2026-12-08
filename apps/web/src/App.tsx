@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Redirect, Route, Switch } from 'wouter';
 import { AppShell } from './components/AppShell.tsx';
+import { AndroidAppOffer } from './components/AndroidAppOffer.tsx';
 import { Toasts } from './components/common.tsx';
 import { problemMessage } from './lib/format.ts';
 import { useSession } from './lib/hooks.ts';
@@ -72,6 +73,7 @@ export function App() {
           </Route>
         </Switch>
       </AppShell>
+      <AndroidAppOffer />
       <Toasts />
     </>
   );

@@ -212,7 +212,7 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(tr("„{name}“ löschen?", "name" to topic.name)) },
-            text = { Text(tr("Die Aufgaben landen in der Inbox der Person, die sie angelegt hat.")) },
+            text = { Text(if (topic.shopping) tr("Alle Einträge der Einkaufsliste werden mit gelöscht.") else tr("Die Aufgaben landen in der Inbox der Person, die sie angelegt hat.")) },
             confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete?.invoke() }) { Text(tr("Löschen")) } },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Abbrechen")) } },
         )
