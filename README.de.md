@@ -20,6 +20,11 @@ Mantado läuft auf dem eigenen Server. Ein NAS, ein kleiner VPS oder ein Proxmox
 Die Oberfläche gibt es auf Deutsch und Englisch.
 
 <p align="center">
+  <a href="docs/promo/mantado-de.mp4"><img src="docs/promo/mantado-de.webp" width="300" alt="Kurzer Clip: überall Zettel, Mantado räumt sie in eine Liste auf Handy, Uhr, Web und Linux"></a><br>
+  <sub><a href="docs/promo/mantado-de.mp4">Mit Ton ansehen</a></sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/de-start.png" width="800" alt="Startseite mit Überfälligem, heute und morgen">
 </p>
 
