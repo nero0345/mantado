@@ -16,7 +16,7 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 08.12.2026. Di
   7. Erledigt am 07.12.2026 (Tag auf `0c7b42f`, alles grün, das `.deb` enthält jetzt `copyright` und `LICENSE` unter `/usr/share/doc/mantado`): Den Probelauf wiederholen: Tag `v0.9.6` im neuen Repository pushen, Entwurf prüfen. Der alte Entwurf und Tag bleiben in `mantado-archiv`.
   Künftig wird mit der noreply-Adresse committet. Der Umzug geht auch, solange das neue Repository privat ist.
 - [x] **Repository auf öffentlich stellen**, am 08.12.2026. `mantado-archiv` bleibt privat.
-- [ ] **Docker-Image öffentlich machen:** Paket `mantado` auf GitHub → Package settings → Change visibility → Public. Danach braucht Portainer für das Image keinen Token mehr.
+- [x] **Docker-Image öffentlich machen** (08.12.2026, `docker pull` ohne Anmeldung geht): Paket `mantado` auf GitHub → Package settings → Change visibility → Public. Danach braucht Portainer für das Image keinen Token mehr.
 - [x] **Gerätetest** von Handy und Uhr mit der neuen App-ID `org.mantado.app` (07.12.2026, alles in Ordnung). Die Uhr 0.6.2 mit den Knöpfen oben (D-133) muss noch auf die echte Uhr.
 - [x] **Schlüssel für die apt-Paketquelle** erzeugt (`~/.mantado-apt-gnupg`, Schlüssel-ID `70A7046F47BD0B67`) und als Secret `APT_SIGNING_KEY` hinterlegt, am 07.12.2026. Den Ordner sichern wie den Android-Schlüssel.
 - [x] **Signierschlüssel als Secrets** hinterlegt (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, am 07.12.2026). Der erste Lauf von `android.yml` damit hat Handy- und Uhr-APK mit demselben Zertifikat signiert wie die lokalen Release-Builds.
