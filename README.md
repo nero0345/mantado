@@ -19,6 +19,8 @@ It runs on your own server (a NAS, a small VPS or a Proxmox container is enough)
 
 The interface is available in German and English.
 
+https://github.com/user-attachments/assets/a866c2fc-62b6-4888-8552-a508c83fc60d
+
 <p align="center">
   <img src="docs/screenshots/en-start.png" width="800" alt="Start page with overdue tasks, today and tomorrow">
 </p>
