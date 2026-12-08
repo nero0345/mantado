@@ -110,4 +110,16 @@ class RepositoryRoomTest {
         assertTrue("shopping_sections" !in topicChanges[0].fields)
         assertEquals("household", topicChanges[1].fields["shopping_sections"]!!.jsonObject["zahnpasta"]!!.jsonPrimitive.content)
     }
+
+    @Test
+    fun aListWithoutDepartmentsSendsTheSwitchOnlyWhenOff() = runBlocking {
+        repo.createTopic("Einkauf", emptyList(), shopping = true)
+        repo.createTopic("Baumarkt", emptyList(), shopping = true, sorted = false)
+        assertEquals(listOf(true, false), repo.topics.first().sortedBy { it.sortKey }.map { it.shoppingSorted })
+        client.sync()
+        val created = sent.single().changes.filter { it.entity == Entity.TOPIC }
+        // A server from before D-159 rejects the field, so the default is not sent.
+        assertTrue("shopping_sorted" !in created[0].fields)
+        assertEquals("false", created[1].fields["shopping_sorted"]!!.jsonPrimitive.content)
+    }
 }

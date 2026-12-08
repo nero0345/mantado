@@ -24,6 +24,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import org.familytasks.app.core.Shopping
+import org.familytasks.app.core.ShoppingGroup
 import org.familytasks.app.core.ShoppingItem
 import org.familytasks.app.core.Topic
 import org.familytasks.app.data.field
@@ -74,7 +75,11 @@ import org.familytasks.wearlink.tr
 fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (String) -> Unit) {
     val topicId = topic.id
     val list = remember(data.tasks, topicId) { buildTopicList(data.tasks, topicId) }
-    val groups = remember(list.open, topic.shoppingSections) { Shopping.group(list.open, topic.shoppingSections) { it.title } }
+    // A list can do without departments, e.g. for a DIY store (D-159).
+    val groups = remember(list.open, topic.shoppingSections, topic.shoppingSorted) {
+        if (topic.shoppingSorted) Shopping.group(list.open, topic.shoppingSections) { it.title }
+        else listOf(ShoppingGroup(Shopping.OTHER, list.open))
+    }
     // Headings only help when the word list recognised something.
     val headings = groups.any { it.section != Shopping.OTHER }
     val lang by vm.app.lang.collectAsState()

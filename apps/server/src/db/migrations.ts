@@ -345,4 +345,12 @@ export const migrations: Migration[] = [
       ALTER TABLE topics ADD COLUMN shopping_sections TEXT NOT NULL DEFAULT '{}';
     `,
   },
+  {
+    id: 11,
+    name: 'shopping sorted',
+    sql: /* sql */ `
+      -- A shopping list can be kept in the order items were added, e.g. for a DIY store (D-159).
+      ALTER TABLE topics ADD COLUMN shopping_sorted INTEGER NOT NULL DEFAULT 1;
+    `,
+  },
 ];

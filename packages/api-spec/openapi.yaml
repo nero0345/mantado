@@ -1386,7 +1386,7 @@ components:
 
     Topic:
       type: object
-      required: [id, name, color, owner_id, shared, member_ids, shopping, shopping_sections, sort_key, created_at, deleted_at, seq, access]
+      required: [id, name, color, owner_id, shared, member_ids, shopping, shopping_sections, shopping_sorted, sort_key, created_at, deleted_at, seq, access]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         name: { type: string }
@@ -1406,6 +1406,9 @@ components:
           maxProperties: 500
           propertyNames: { maxLength: 100 }
           additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
+        shopping_sorted:
+          type: boolean
+          description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
         sort_key: { type: string }
         created_at: { $ref: '#/components/schemas/Timestamp' }
         deleted_at: { type: [string, 'null'], format: date-time }
@@ -1434,6 +1437,9 @@ components:
           maxProperties: 500
           propertyNames: { maxLength: 100 }
           additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
+        shopping_sorted:
+          type: boolean
+          description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
         sort_key: { type: string, maxLength: 200 }
         deleted_at: { type: [string, 'null'], format: date-time }
 
@@ -1461,6 +1467,9 @@ components:
           maxProperties: 500
           propertyNames: { maxLength: 100 }
           additionalProperties: { type: string, pattern: '^[a-z_]{1,30}$' }
+        shopping_sorted:
+          type: boolean
+          description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
         sort_key: { type: string, maxLength: 200 }
 
     Label:

@@ -109,7 +109,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
                 update(mapOf("topic_id" to field(it)))
             }
             val people = listOf<String?>(null) + data.users.filter { !it.disabled || it.id == task.assigneeId }.sortedBy { it.displayName }.map { it.id }
-            val shoppingTopic = task.topicId?.let { data.topicsById[it] }?.takeIf { it.shopping }
+            val shoppingTopic = task.topicId?.let { data.topicsById[it] }?.takeIf { it.shopping && it.shoppingSorted }
             if (shoppingTopic != null) SectionChoice(vm, shoppingTopic, task.title, full)
             ChoiceRow(tr("Zuständig"), people.map { it to (it?.let { id -> if (id == me.id) tr("Ich") else data.userName(id) } ?: tr("Niemand")) }, task.assigneeId, full, help = Help.DELEGATE) {
                 update(mapOf("assignee_id" to field(it)))

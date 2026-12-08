@@ -170,7 +170,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-3. `release.yml` baut die signierten APKs (über `android.yml`) und das `.deb` und legt einen Entwurf auf der Release-Seite an: `mantado-android-<version>.apk`, `mantado-wear-<version>.apk`, `Mantado_<version>_amd64.deb`, die `output-metadata.json` (Handy) und `output-metadata-wear.json` (Uhr) für den Server und `deploy/publish-apk.sh` und `SHA256SUMS`. Gleichzeitig baut `image.yml` das Image mit den Tags `1.0.0` und `1.0`; `latest` bleibt beim Stand von `master`.
+3. `release.yml` baut die signierten APKs (über `android.yml`) und das `.deb` und legt einen Entwurf auf der Release-Seite an: `mantado-android-<version>.apk`, `mantado-wear-<version>.apk`, `Mantado_<version>_amd64.deb`, die `output-metadata.json` (Handy) und `output-metadata-wear.json` (Uhr) für den Server und `deploy/publish-apk.sh` und `SHA256SUMS`. Gleichzeitig baut `image.yml` das Image mit den Tags `1.0.0` und `1.0`. Liegt der Tag auf dem neuesten Commit von `master`, bekommt auch `latest` dieses Image, und der Server meldet die Release-Nummer statt des Commits (D-158).
 4. Den Entwurf auf GitHub prüfen und veröffentlichen. Fehlt der Abschnitt im Changelog, stehen dort die von GitHub erzeugten Notizen.
 5. Ab dann läuft es von selbst: `apt.yml` legt das `.deb` in die Paketquelle, die Linux-Rechner bekommen es mit den Systemupdates. Die Server holen sich Handy- und Uhr-APK innerhalb von sechs Stunden (`APP_UPDATE_REPO`). Die Handys bieten das Update an und bringen die neue Uhr-App selbst auf die Uhr (D-144).
 

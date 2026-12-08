@@ -118,6 +118,7 @@ export function TaskDetail({ id }: { id: string }) {
   const topicHidden = task.topic_id !== null && !maps.topics.has(task.topic_id);
   // An item of a shopping list can be put into another department (D-157).
   const shoppingTopic = task.parent_id === null && task.topic_id ? maps.topics.get(task.topic_id) : undefined;
+  const departments = shoppingTopic?.shopping === true && shoppingTopic.shopping_sorted !== false;
   const sectionChoice = shoppingTopic?.shopping ? shoppingTopic.shopping_sections?.[shoppingKey(task.title)] : undefined;
 
   return (
@@ -179,7 +180,7 @@ export function TaskDetail({ id }: { id: string }) {
           </p>
         )}
 
-        {shoppingTopic?.shopping && (
+        {shoppingTopic && departments && (
           <label className="field">
             <span className="field__label">{t('Abteilung')}</span>
             <select

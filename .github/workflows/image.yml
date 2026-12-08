@@ -9,7 +9,8 @@ name: Image
 on:
   push:
     branches: [master]
-    # A release tag (v1.0.0) also tags the image as 1.0.0 and 1.0 (D-133). Path filters do not apply to tags.
+    # A release tag (v1.0.0) also tags the image as 1.0.0 and 1.0 (D-133), and latest if it is the
+    # newest master commit (D-158). Path filters do not apply to tags.
     tags: ['v*']
     paths-ignore:
       - 'apps/android/**'
@@ -47,6 +48,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # All tags and master, for the release check below.
+          fetch-depth: 0
+      # latest is always the newest master commit. If that commit carries a release tag, latest
+      # is built by the tag too and the server reports the release number instead of the commit,
+      # so a server on latest shows 0.9.8 rather than sha-1a2b3c4 (D-158).
+      - id: release
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*' | sort -V | tail -1)
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "newest=false" >> "$GITHUB_OUTPUT"
+          fi
       # arm64 is built under emulation; only the runtime stage (npm ci, sharp) runs there.
       - uses: docker/setup-qemu-action@v4
         with:
@@ -62,7 +78,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=raw,value=latest,priority=50,enable=${{ github.ref == 'refs/heads/master' || github.event_name != 'push' }}
+            type=raw,value=latest,priority=50,enable=${{ steps.release.outputs.newest == 'true' }}
             type=sha,format=short
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -74,7 +90,7 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: mantado:smoke
-          build-args: MANTADO_VERSION=${{ steps.meta.outputs.version }}
+          build-args: MANTADO_VERSION=${{ steps.release.outputs.version || steps.meta.outputs.version }}
           pull: true
           no-cache: ${{ github.event_name == 'schedule' }}
           cache-from: type=gha
@@ -94,7 +110,7 @@ jobs:
           platforms: linux/arm64
           load: true
           tags: mantado:smoke-arm64
-          build-args: MANTADO_VERSION=${{ steps.meta.outputs.version }}
+          build-args: MANTADO_VERSION=${{ steps.release.outputs.version || steps.meta.outputs.version }}
           pull: true
           no-cache: ${{ github.event_name == 'schedule' }}
           cache-from: type=gha
@@ -113,7 +129,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
-          build-args: MANTADO_VERSION=${{ steps.meta.outputs.version }}
+          build-args: MANTADO_VERSION=${{ steps.release.outputs.version || steps.meta.outputs.version }}
           labels: ${{ steps.meta.outputs.labels }}
           pull: true
           no-cache: ${{ github.event_name == 'schedule' }}

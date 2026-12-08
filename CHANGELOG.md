@@ -2,6 +2,11 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.9.9
+
+- A shopping list can do without departments, say for a DIY store: “Sort by department” in the project settings. Turned off, items stay in the order they were added (D-159).
+- A server on the image `latest` now shows the release number under Settings › About Mantado when it runs a release, instead of the commit (D-158).
+
 ## 0.9.8
 
 - Swiping a done task to the left deletes it, on Android and on touch screens in the web app. Swiping right still opens it again. Only who may delete the task can do this (D-150).

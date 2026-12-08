@@ -76,6 +76,7 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
   const [shared, setShared] = useState(topic?.shared ?? false);
   const [members, setMembers] = useState<string[]>(topic?.member_ids ?? []);
   const [shopping, setShopping] = useState(topic?.shopping ?? false);
+  const [sorted, setSorted] = useState(topic?.shopping_sorted ?? true);
   const others = users.filter((u) => u.id !== (topic?.owner_id ?? me) && !u.disabled);
 
   const save = async () => {
@@ -85,10 +86,11 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
         name: name.trim(),
         color,
         shopping,
+        shopping_sorted: sorted,
         ...(isOwner ? { shared, member_ids: shared ? members : [] } : {}),
       });
     } else {
-      const created = await createTopic({ name, color, shared, member_ids: shared ? members : [], shopping });
+      const created = await createTopic({ name, color, shared, member_ids: shared ? members : [], shopping, shopping_sorted: sorted });
       navigate(`/topics/${created.id}`);
     }
     onClose();
@@ -131,6 +133,15 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
             <small className="toggle__hint">{t('Ein Tipp hakt ab, Erledigtes rutscht nach unten.')}</small>
           </span>
         </label>
+        {shopping && (
+          <label className="toggle toggle--sub">
+            <input type="checkbox" checked={sorted} onChange={(e) => setSorted(e.target.checked)} />
+            <span>
+              {t('Nach Abteilungen sortieren')}
+              <small className="toggle__hint">{t('Wie im Supermarkt. Ausgeschaltet, etwa für den Baumarkt, bleiben die Einträge in der Reihenfolge, in der sie dazukamen.')}</small>
+            </span>
+          </label>
+        )}
         {isOwner ? (
           <>
             <label className="toggle">

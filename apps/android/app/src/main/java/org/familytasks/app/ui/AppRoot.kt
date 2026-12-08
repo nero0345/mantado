@@ -337,7 +337,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
     if (newTopic) TopicDialog(data, me.id, null, { newTopic = false }) { draft ->
         newTopic = false
         vm.launch {
-            val topic = vm.repo.createTopic(draft.name, draft.memberIds, draft.color, draft.shopping)
+            val topic = vm.repo.createTopic(draft.name, draft.memberIds, draft.color, draft.shopping, draft.sorted)
             nav.navigate("topic/${topic.id}")
         }
     }
@@ -351,6 +351,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                 put("name", kotlinx.serialization.json.JsonPrimitive(draft.name))
                 put("color", kotlinx.serialization.json.JsonPrimitive(draft.color))
                 if (draft.shopping != topic.shopping) put("shopping", kotlinx.serialization.json.JsonPrimitive(draft.shopping))
+                if (draft.sorted != topic.shoppingSorted) put("shopping_sorted", kotlinx.serialization.json.JsonPrimitive(draft.sorted))
                 if (topic.ownerId == me.id) {
                     put("shared", kotlinx.serialization.json.JsonPrimitive(draft.shared))
                     put("member_ids", org.familytasks.app.data.field(draft.memberIds))

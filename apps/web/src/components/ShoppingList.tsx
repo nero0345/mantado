@@ -20,7 +20,12 @@ export async function addToShoppingList(topicId: string, title: string): Promise
 export function ShoppingList({ topic }: { topic: Topic }) {
   const tasks = useTasks();
   const { open, done } = useMemo(() => buildTopicList(tasks, topic.id, 'manual'), [tasks, topic.id]);
-  const groups = useMemo(() => groupBySection(open, topic.shopping_sections), [open, topic.shopping_sections]);
+  // A list can do without departments, e.g. for a DIY store (D-159).
+  const sorted = topic.shopping_sorted !== false;
+  const groups = useMemo(
+    () => (sorted ? groupBySection(open, topic.shopping_sections) : [{ section: OTHER_SECTION, items: open }]),
+    [open, sorted, topic.shopping_sections],
+  );
   // Headings only help when the word list recognised something.
   const headings = groups.some((g) => g.section !== OTHER_SECTION);
 

@@ -210,7 +210,7 @@ class Repository(
 
     // ------------------------------------------------------------------ topics and labels
 
-    suspend fun createTopic(name: String, memberIds: List<String>, color: String? = null, shopping: Boolean = false): Topic {
+    suspend fun createTopic(name: String, memberIds: List<String>, color: String? = null, shopping: Boolean = false, sorted: Boolean = true): Topic {
         val topic = Topic(
             id = UUID.randomUUID().toString(),
             name = name.trim(),
@@ -219,12 +219,14 @@ class Repository(
             shared = memberIds.isNotEmpty(),
             memberIds = memberIds,
             shopping = shopping,
+            shoppingSorted = sorted,
             sortKey = sortKeyAfterAll(all<Topic>(Entity.TOPIC).map { it.sortKey }),
             createdAt = nowIso(),
             access = "owner",
         )
-        // The empty department map is the server's default. Leaving it out keeps servers before D-157 working.
-        client.create(Entity.TOPIC, topic.id, JsonObject(topic.toJsonObject() - "shopping_sections"))
+        // Defaults are left out, so servers from before D-157 and D-159 still accept a new project.
+        val defaults = listOf("shopping_sections") + if (sorted) listOf("shopping_sorted") else emptyList()
+        client.create(Entity.TOPIC, topic.id, JsonObject(topic.toJsonObject() - defaults.toSet()))
         onLocalChange()
         return topic
     }

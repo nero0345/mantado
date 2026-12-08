@@ -258,6 +258,11 @@ button {
   accent-color: var(--primary);
 }
 
+/* A setting that belongs to the one above it. */
+.toggle--sub {
+  margin-left: calc(18px + var(--space-2));
+}
+
 .toggle__hint {
   display: block;
   color: var(--text-muted);

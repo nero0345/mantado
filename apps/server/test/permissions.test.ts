@@ -294,4 +294,19 @@ describe('shopping lists (D-124)', () => {
     await annaDevice.sync();
     expect(annaDevice.topics().find((t) => t.id === topic.id)?.shopping_sections).toEqual({ hafermilch: 'dairy' });
   });
+
+  it('let every member turn off sorting by department (D-159)', async () => {
+    const { anna, ben } = await setup();
+    const topic = await createTopic(anna, { name: 'Baumarkt', shared: true, member_ids: [ben.id], shopping: true });
+    expect(topic.shopping_sorted).toBe(true);
+
+    const res = await ben.req('PATCH', `/topics/${topic.id}`, { shopping_sorted: false });
+    expect(res.status).toBe(200);
+    expect(res.body.shopping_sorted).toBe(false);
+    expect((await ben.req('PATCH', `/topics/${topic.id}`, { shopping_sorted: 'no' })).status).toBe(400);
+
+    const annaDevice = await anna.device('anna');
+    await annaDevice.sync();
+    expect(annaDevice.topics().find((t) => t.id === topic.id)?.shopping_sorted).toBe(false);
+  });
 });

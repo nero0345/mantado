@@ -62,6 +62,8 @@ export interface Topic {
   shopping: boolean;
   /** Departments the shopping list remembers, by item name (shoppingKey) (D-157). */
   shopping_sections: Record<string, string>;
+  /** Grouped by department (default); false keeps the order items were added (D-159). */
+  shopping_sorted: boolean;
   sort_key: string;
   created_at: Timestamp;
   deleted_at: Timestamp | null;
@@ -247,7 +249,7 @@ export type TaskFields = Partial<
     | 'deleted_at'
   >
 >;
-export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'sort_key' | 'deleted_at'>>;
+export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'shopping_sorted' | 'sort_key' | 'deleted_at'>>;
 export type LabelFields = Partial<Pick<Label, 'name' | 'color' | 'deleted_at'>>;
 export type ReminderFields = Partial<Pick<Reminder, 'items'>>;
 export type CommentFields = Partial<Pick<Comment, 'task_id' | 'body' | 'deleted_at'>>;

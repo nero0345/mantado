@@ -136,7 +136,7 @@ fun ColorSwatches(selected: String?, onSelect: (String) -> Unit) {
 
 // ---------------------------------------------------------------- topic dialog
 
-data class TopicDraft(val name: String, val color: String, val shared: Boolean, val memberIds: List<String>, val shopping: Boolean = false)
+data class TopicDraft(val name: String, val color: String, val shared: Boolean, val memberIds: List<String>, val shopping: Boolean = false, val sorted: Boolean = true)
 
 /** New topic (topic = null) or edit. Only the owner shares and picks members; members may rename and recolour. */
 @Composable
@@ -146,6 +146,7 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
     var color by remember { mutableStateOf(topic?.color ?: topic?.id?.let(::colorForId) ?: TOPIC_COLORS[data.topics.size % TOPIC_COLORS.size]) }
     var shared by remember { mutableStateOf(topic?.shared ?: false) }
     var shopping by remember { mutableStateOf(topic?.shopping ?: false) }
+    var sorted by remember { mutableStateOf(topic?.shoppingSorted ?: true) }
     val members = remember { mutableStateListOf<String>().apply { addAll(topic?.memberIds.orEmpty()) } }
     var confirmDelete by remember { mutableStateOf(false) }
     val others = data.users.filter { it.id != (topic?.ownerId ?: me) && !it.disabled }
@@ -166,6 +167,18 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
                         Text(tr("Ein Tipp hakt ab, Erledigtes rutscht nach unten."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(shopping, { shopping = it })
+                }
+                if (shopping) {
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp).clickable { sorted = !sorted }, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Nach Abteilungen sortieren"))
+                            Text(
+                                tr("Wie im Supermarkt. Ausgeschaltet, etwa für den Baumarkt, bleiben die Einträge in der Reihenfolge, in der sie dazukamen."),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(sorted, { sorted = it })
+                    }
                 }
                 if (local) Unit
                 else if (isOwner) {
@@ -202,7 +215,7 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(TopicDraft(name.trim(), color, shared, if (shared) members.toList() else emptyList(), shopping)) }, enabled = name.isNotBlank()) {
+            TextButton(onClick = { onSave(TopicDraft(name.trim(), color, shared, if (shared) members.toList() else emptyList(), shopping, sorted)) }, enabled = name.isNotBlank()) {
                 Text(if (topic == null) tr("Anlegen") else tr("Speichern"))
             }
         },

@@ -843,5 +843,7 @@
   "Abteilung": "Department",
   "Automatisch: {name}": "Automatic: {name}",
   "Gilt in dieser Liste für alle Einträge mit diesem Namen, für alle Mitglieder.": "Applies in this list to every item with this name, for all members.",
-  "Mantado {version} auf diesem Server": "Mantado {version} on this server"
+  "Mantado {version} auf diesem Server": "Mantado {version} on this server",
+  "Nach Abteilungen sortieren": "Sort by department",
+  "Wie im Supermarkt. Ausgeschaltet, etwa für den Baumarkt, bleiben die Einträge in der Reihenfolge, in der sie dazukamen.": "As in a supermarket. Turned off, say for a DIY store, items stay in the order they were added."
 }

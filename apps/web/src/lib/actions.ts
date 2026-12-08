@@ -155,6 +155,7 @@ export async function createTopic(input: TopicFields & { name: string }): Promis
     shared: false,
     shopping: false,
     shopping_sections: {},
+    shopping_sorted: true,
     member_ids: [],
     sort_key: sortKeyAfterAll(topics.map((t) => t.sort_key)),
     created_at: nowIso(),

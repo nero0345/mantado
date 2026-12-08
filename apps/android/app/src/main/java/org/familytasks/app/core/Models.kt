@@ -75,6 +75,8 @@ data class Topic(
     val shopping: Boolean = false,
     /** Departments the shopping list remembers, by item name (Shopping.key) (D-157). */
     val shoppingSections: Map<String, String> = emptyMap(),
+    /** Grouped by department; false keeps the order items were added, e.g. for a DIY store (D-159). */
+    val shoppingSorted: Boolean = true,
     val sortKey: String = "",
     val createdAt: String,
     val deletedAt: String? = null,
@@ -179,7 +181,7 @@ val WRITABLE_FIELDS: Map<String, List<String>> = mapOf(
         "title", "description", "topic_id", "parent_id", "label_ids", "due_date", "due_time", "duration_min",
         "location", "priority", "status", "done_at", "assignee_id", "recurrence", "sort_key", "deleted_at",
     ),
-    Entity.TOPIC to listOf("name", "color", "shared", "member_ids", "shopping", "shopping_sections", "sort_key", "deleted_at"),
+    Entity.TOPIC to listOf("name", "color", "shared", "member_ids", "shopping", "shopping_sections", "shopping_sorted", "sort_key", "deleted_at"),
     Entity.LABEL to listOf("name", "color", "deleted_at"),
     Entity.REMINDER to listOf("items"),
     Entity.COMMENT to listOf("task_id", "body", "deleted_at"),
