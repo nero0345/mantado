@@ -1,6 +1,6 @@
 # Checkliste für die Veröffentlichung
 
-Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 07.12.2026. Diese Datei selbst kommt vor dem Umschalten weg oder wird auf das Erledigte gekürzt.
+Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 08.12.2026. Diese Datei selbst kommt vor dem Umschalten weg oder wird auf das Erledigte gekürzt.
 
 ## Muss vor dem Umschalten erledigt sein
 
@@ -15,29 +15,30 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 07.12.2026. Di
   6. Erledigt am 07.12.2026: Den Token „Portainer Mantado“ (fine-grained) auf das neue Repository `mantado` umstellen. Er hängt am alten Repository und zeigt nach dem Umbenennen auf `mantado-archiv`; „Pull and redeploy“ ginge sonst nicht mehr. Nach dem Öffentlich-Schalten braucht Portainer ihn gar nicht mehr.
   7. Erledigt am 07.12.2026 (Tag auf `0c7b42f`, alles grün, das `.deb` enthält jetzt `copyright` und `LICENSE` unter `/usr/share/doc/mantado`): Den Probelauf wiederholen: Tag `v0.9.6` im neuen Repository pushen, Entwurf prüfen. Der alte Entwurf und Tag bleiben in `mantado-archiv`.
   Künftig wird mit der noreply-Adresse committet. Der Umzug geht auch, solange das neue Repository privat ist.
-- [ ] **Repository auf öffentlich stellen** (Settings → General → Danger Zone → Change visibility).
+- [x] **Repository auf öffentlich stellen**, am 08.12.2026. `mantado-archiv` bleibt privat.
 - [ ] **Docker-Image öffentlich machen:** Paket `mantado` auf GitHub → Package settings → Change visibility → Public. Danach braucht Portainer für das Image keinen Token mehr.
 - [x] **Gerätetest** von Handy und Uhr mit der neuen App-ID `org.mantado.app` (07.12.2026, alles in Ordnung). Die Uhr 0.6.2 mit den Knöpfen oben (D-133) muss noch auf die echte Uhr.
 - [x] **Schlüssel für die apt-Paketquelle** erzeugt (`~/.mantado-apt-gnupg`, Schlüssel-ID `70A7046F47BD0B67`) und als Secret `APT_SIGNING_KEY` hinterlegt, am 07.12.2026. Den Ordner sichern wie den Android-Schlüssel.
 - [x] **Signierschlüssel als Secrets** hinterlegt (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, am 07.12.2026). Der erste Lauf von `android.yml` damit hat Handy- und Uhr-APK mit demselben Zertifikat signiert wie die lokalen Release-Builds.
-- [ ] **Erste Version auf GitHub Releases:** Tag `v…` pushen, den Entwurf prüfen und veröffentlichen (Ablauf in `docs/ENTWICKLUNG.md`). Die Versionen kommen aus dem Tag (D-134). Die Workflows `release.yml` und `apt.yml` sind bis dahin noch nie gelaufen; beim ersten Tag genau hinschauen. Die APKs werden mit dem Schlüssel aus den Secrets signiert, also demselben wie die Apps der Familie. Der erste `versionCode` aus dem Tag ist viel größer als die bisherigen (16 bzw. 4), das ist gewollt.
-  - Probelauf am 07.12.2026 mit `v0.9.6`: `release.yml` und `image.yml` grün, der Entwurf „Mantado 0.9.6“ hat beide APKs (versionCode 90060/90061, signiert wie die lokalen Builds), das `.deb`, `output-metadata.json` und `SHA256SUMS`, der Text kommt aus dem Changelog. Noch nicht veröffentlicht; damit laufen dann erstmals `apt.yml` und das APK-Update des Servers.
-- [ ] **GitHub Pages einschalten** (Settings → Pages, Branch `gh-pages`), sobald das Repository öffentlich ist und `apt.yml` einmal gelaufen ist. Dann die Paketquelle auf einem Linux-Rechner nach `docs/de/linux.md` einrichten und prüfen.
+- [x] **Erste Version auf GitHub Releases:** 0.9.6 am 08.12.2026 veröffentlicht. Tag `v…` pushen, den Entwurf prüfen und veröffentlichen (Ablauf in `docs/ENTWICKLUNG.md`). Die Versionen kommen aus dem Tag (D-134). Die Workflows `release.yml` und `apt.yml` sind bis dahin noch nie gelaufen; beim ersten Tag genau hinschauen. Die APKs werden mit dem Schlüssel aus den Secrets signiert, also demselben wie die Apps der Familie. Der erste `versionCode` aus dem Tag ist viel größer als die bisherigen (16 bzw. 4), das ist gewollt.
+  - Probelauf am 07.12.2026 mit `v0.9.6`: `release.yml` und `image.yml` grün, der Entwurf „Mantado 0.9.6“ hat beide APKs (versionCode 90060/90061, signiert wie die lokalen Builds), das `.deb`, `output-metadata.json` und `SHA256SUMS`, der Text kommt aus dem Changelog. Beim Veröffentlichen brach `apt.yml` ab, weil `apt-ftparchive` auf dem Runner fehlt; der Workflow installiert jetzt `apt-utils`, der zweite Lauf war grün.
+- [x] **GitHub Pages eingeschaltet** (Branch `gh-pages`), am 08.12.2026. Mit den Befehlen aus `docs/de/linux.md` findet ein frisches Debian 12 Mantado 0.9.6 und nimmt die Signatur an.
 - [ ] **Automatisches APK-Update des Servers prüfen:** Nach dem ersten Release sollte im Server-Log `android app updated from GitHub` stehen. Solange das Repository privat ist, findet der Server dort nichts und bleibt still.
-- [ ] **Abschnitt „Status“ in beiden READMEs** anpassen, sobald das erste Release veröffentlicht ist (heute steht dort noch, es gebe keine offiziellen Versionen), und diese Datei auf das Erledigte kürzen oder entfernen.
+- [x] **Abschnitt „Status“ in beiden READMEs** verweist auf die Releases (08.12.2026).
+- [ ] Diese Datei auf das Offene kürzen oder entfernen, wenn alles erledigt ist.
 - [ ] **Anleitungen von außen prüfen:** in einem privaten Browserfenster den Schnellstart aus der README ausführen (die `curl`-Befehle gehen erst, wenn das Repository öffentlich ist) und den Stack in Portainer ohne Token aus dem Repository anlegen.
 
 ## Sollte bald danach kommen
 
 - [x] **`SECURITY.md`** ist da (D-133).
-- [ ] Nach dem Umschalten auf GitHub „Private vulnerability reporting“ einschalten (Settings → Code security). Vorher gibt es die Einstellung für private Repositorys nicht.
+- [x] „Private vulnerability reporting“ ist an (08.12.2026).
 - [x] **`CONTRIBUTING.md`** (Englisch und Deutsch) und **Vorlagen für Issues** (Fehler, Wunsch, Sicherheitslücken verweisen auf die vertrauliche Meldung), D-142.
 - [x] **CI für Pull Requests** (`ci.yml`) und **Dependabot** (`dependabot.yml`), D-142.
 - [x] „Dependabot alerts“ und „Dependabot security updates“ sind an (07.12.2026), damit Sicherheitsupdates auch außerhalb des Wochenrhythmus kommen. Auf GitHub unter Settings → Advanced Security (hieß früher „Code security“), oder mit `gh api -X PUT repos/nero0345/mantado/vulnerability-alerts` und danach `gh api -X PUT repos/nero0345/mantado/automated-security-fixes`.
 - [x] **`CHANGELOG.md`** mit dem Abschnitt `## 0.9.6` für das erste Release; `release.yml` nimmt den Abschnitt der jeweiligen Version als Text des Releases.
 - [x] **Screenshots** der Web-App auf beiden Startseiten, erzeugt mit `docs/screenshots/make-screenshots.mjs` (D-133).
 - [x] **Screenshots** der Widgets und der Uhr in beiden READMEs (`*-phone-widgets.png`, `*-watch.png`), aufgenommen im Emulator mit derselben erfundenen Familie (`make-screenshots.mjs --seed-only`, `watch-snapshot.mjs`).
-- [x] **Werbeclip** auf Deutsch und Englisch in `docs/promo/` (D-138). Für GitHub lässt er sich in die README ziehen, dann lädt GitHub ihn hoch und zeigt ihn als Video.
+- [x] **Werbeclip** auf Deutsch und Englisch in `docs/promo/` (D-138). Für GitHub lässt er sich in die README ziehen, dann lädt GitHub ihn hoch und zeigt ihn als Video. **Offen:** Das geht nur im Editor auf github.com, die README zeigt ihn noch nicht.
 - [x] **Releases automatisch bauen:** `release.yml` und Versions-Tags am Image (D-133).
 - [x] **Namen vereinheitlichen:** `docker-compose.yml` übernimmt alles aus dem Stack, Container `mantado`, Volume `mantado-daten` (D-133). Eure Installation in Portainer ist davon nicht betroffen.
 - [x] **Admin-Passwort ohne App zurücksetzen:** `docker exec mantado mantado-admin reset-password <name>` (D-133). Wirkt auf dem Server erst nach dem nächsten Image-Update.
@@ -49,5 +50,5 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 07.12.2026. Di
 - [ ] **Image auch für arm64** (Raspberry Pi), bewusst zurückgestellt. In `image.yml` `platforms: linux/amd64,linux/arm64`; vorher einmal auf einem Pi testen. Danach den Hinweis „noch nicht getestet“ in `docs/*/server-install*.md` anpassen und den Pi wieder in die Einleitung der READMEs aufnehmen.
 - [ ] F-Droid. Braucht reproduzierbare Builds; die Play-Dienste der Uhr-Verbindung gelten dort als unfrei, die App bräuchte also eine Variante ohne Uhr.
 - [ ] **Google Play:** einmalig 25 US-Dollar für das Entwicklerkonto. Neue private Konten müssen die App vor der Freigabe 14 Tage lang mit mindestens 12 Testern in einem geschlossenen Test laufen lassen. Uhr und Handy könnten dann über Play aktualisieren.
-- [ ] **Android-Entwicklerverifizierung:** Google verlangt ab 2027 weltweit, dass Apps auch außerhalb von Play von einem verifizierten Entwickler stammen. Für wenige Geräte gibt es eine kostenlose Stufe, für die freie Verteilung ein verifiziertes Konto (25 US-Dollar). Vor dem ersten öffentlichen Release den Stand prüfen und das Konto anlegen.
+- [ ] **Android-Entwicklerverifizierung:** Google verlangt ab 2027 weltweit, dass Apps auch außerhalb von Play von einem verifizierten Entwickler stammen. Für wenige Geräte gibt es eine kostenlose Stufe, für die freie Verteilung ein verifiziertes Konto (25 US-Dollar). Vor dem ersten öffentlichen Release den Stand prüfen und das Konto anlegen. Stand 08.12.2026: Seit dem 30.09.2026 gilt es in Brasilien, Indonesien, Singapur und Thailand, weltweit ab 2027. Ohne Verifizierung bleibt die Installation per adb und über einen eigenen Ablauf mit Wartezeit möglich. Ein kostenloses Konto für Hobbyentwickler reicht für bis zu 20 Geräte.
 - [ ] Eine Demo-Instanz mit Beispieldaten, die sich jede Nacht zurücksetzt.
