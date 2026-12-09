@@ -13,6 +13,7 @@ Was der Emulator und die automatischen Tests nicht abdecken. Am besten mit zwei 
 - [ ] Browser am Handy geschlossen, zweites Konto ändert eine geteilte Aufgabe: Benachrichtigung kommt an.
 - [ ] Erinnerung zu einer Aufgabe mit Uhrzeit kommt bei geschlossenem Browser.
 - [ ] Antippen der Benachrichtigung öffnet die Aufgabe.
+- [ ] Morgen-Zusammenfassung (D-164): Unter Einstellungen › Benachrichtigungen eine Uhrzeit in ein paar Minuten wählen. Bei geschlossenem Browser kommt „Heute: … Aufgaben“ mit den ersten drei und der Zahl der überfälligen. Liegt die Uhrzeit in der Ruhezeit, kommt nichts.
 
 ## Android-App
 
@@ -51,13 +52,26 @@ Kommentare und Einkaufsliste:
 - [ ] Projekt als Einkaufsliste markieren, im Laden abhaken, zweites Gerät sieht es gleich.
 - [ ] Offline (Flugmodus) abhaken und Einträge hinzufügen, wieder online: alles kommt an.
 
+Neu in 0.10:
+
+- [ ] Start (D-160): Beim Öffnen erscheint der Manta auf Blau statt eines leeren Bildschirms, danach direkt die Startseite.
+- [ ] Neue Icons (D-173): Launcher-Symbol, Themed Icon (Android-Einstellung „Designsymbole“) und das Symbol in der Statusleiste sehen sauber aus.
+- [ ] Schnelleingabe (D-162): „Zahnarzt morgen 10 Uhr #Haushalt !hoch“ zeigt Chips für Datum, Uhrzeit, Projekt und Priorität; gespeichert wird „Zahnarzt“ mit allem davon. Ein × lässt das Wort im Titel. Dasselbe per Mikrofon und per „Aufgabe sprechen“, dort ohne Chips.
+- [ ] Mehrfachauswahl (D-163): Langes Drücken auf eine Aufgabe wählt sie aus, weitere Antippen wählen mehr. Die Leiste ersetzt die untere Navigation; Erledigt, Datum, Projekt und Löschen wirken auf alle, „Rückgängig“ stellt sie wieder her. Zurück hebt die Auswahl auf.
+- [ ] Morgen-Zusammenfassung (D-164): Uhrzeit wie im Web einstellen, App schließen. Die Nachricht kommt pünktlich, auch am nächsten Morgen nach einer Nacht im Doze, und nur einmal pro Gerät.
+- [ ] Verlauf (D-165): In einem geteilten Projekt ändert das zweite Konto das Datum einer Aufgabe. Am Handy unter den Kommentaren „Verlauf“ aufklappen: „… hat das Datum auf … gelegt“. Im Flugmodus steht dort ein Hinweis.
+- [ ] Profilfoto (D-167): Im Web unter Einstellungen › Profil ein Handyfoto hochladen (gern ein großes, hochkantiges). Es erscheint zugeschnitten bei Kommentaren, an zugewiesenen Aufgaben und als Gesicht im Kopf geteilter Projekte, im Web und in der App, nach einem Neustart der App auch offline.
+- [ ] Projektsymbole (D-166, D-171): Ein Projekt bekommt im Web ein Symbol; die App zeigt es in Liste, Projekten und Details in der Projektfarbe. Im dunklen Modus bleiben dunkle Projektfarben gut sichtbar.
+- [ ] Details (D-169): Oben ein Streifen in der Projektfarbe, darunter Symbol und Projektname.
+- [ ] Widget „Offene Aufgaben“ (D-168): Eine überfällige Aufgabe abhaken: Der Ring zählt sie als geschafft, wie der Ring auf der Startseite im Web.
+
 ## Uhr (OnePlus Watch 3)
 
 Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 
-- [ ] Uhr-App per `adb` installiert, Handy-App ist angemeldet: Die Uhr zeigt nach kurzer Zeit die Liste.
+- [x] Uhr-App per `adb` installiert, Handy-App ist angemeldet: Die Uhr zeigt nach kurzer Zeit die Liste. (07.12.2026)
 - [ ] Abhaken auf der Uhr kommt am Handy und im Web an.
-- [ ] Selbst-Update (D-144): Server bietet eine neuere Uhr-App an. Uhr-App öffnen, die Karte „Uhr-App … ist vom Handy da“ erscheint; nach „Erlauben“ bzw. beim Schließen ist die neue Version installiert. Ein weiteres Update kommt später ohne Rückfrage.
+- [x] Selbst-Update (D-144): Server bietet eine neuere Uhr-App an. Uhr-App öffnen, die Karte „Uhr-App … ist vom Handy da“ erscheint; nach „Erlauben“ bzw. beim Schließen ist die neue Version installiert. Ein weiteres Update kommt später ohne Rückfrage. (08.12.2026)
 - [ ] Neue Aufgabe per Sprache und per Tastatur auf der Uhr.
 - [ ] Kachel auf der Uhr zeigt die nächsten Aufgaben.
 - [ ] Komplikation „Mantado: offen heute“ auf einem Zifferblatt: Zahl bzw. Ring stimmt und ändert sich nach dem Abhaken auf Uhr oder Handy (D-136).
@@ -65,11 +79,16 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [ ] Diktat auf der Uhr: „Milch Komma Brot holen“ ergibt zwei Aufgaben, „Brot und Butter kaufen“ eine (D-146).
 - [ ] Kachel (D-145): Ring füllt sich beim Abhaken, Mikrofon startet das Diktat, bei allem erledigt erscheint der Manta.
 - [ ] Erinnerung erscheint auch auf der Uhr.
+- [ ] Projektsymbol (D-171): Neben dem Projektnamen steht das Symbol in der Projektfarbe (Handy-App ab 0.10).
+- [ ] Diktat mit Datum (D-162): „Arzt morgen 9 Uhr“ ergibt am Handy die Aufgabe „Arzt“ für morgen um 9:00.
+- [ ] Neues Uhr-Icon (D-173) in der App-Liste der Uhr.
 
 ## Linux-App
 
 - [ ] Benachrichtigungen kommen bei minimiertem Fenster.
 - [ ] Kommentare und Einkaufsliste wie im Web.
+- [ ] Strg K öffnet die Suche, die Tasten n, /, j, k, x, g und ? funktionieren (D-161).
+- [ ] Mehrfachauswahl mit Strg-Klick und Umschalt-Klick wie im Web (D-163).
 
 ## Sicherung
 
