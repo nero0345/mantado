@@ -2,6 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- The manta in the app icons, the watch icon, the notification symbol and the logo has smooth edges; before, its outline looked slightly wavy when shown large. The logo and the lettering “Mantado” are now also available as SVG in `docs/brand` (D-173).
+
 ## 0.10.1
 
 - In dark mode, a dark manta under empty lists has a clearly visible light edge again; before it nearly vanished into the background (D-172).
