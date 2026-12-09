@@ -108,6 +108,7 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
     val local = session.isLocal
     LaunchedEffect(Unit) { if (!local) usage = runCatching { app.api.attachmentUsage() }.getOrNull() }
     var confirmWipe by remember { mutableStateOf(false) }
+    var wipeServer by remember { mutableStateOf(false) }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permitted = app.notifications.enabled() }
     val localPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -317,6 +318,7 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         CardGroup {
             NavRow(tr("Labels"), if (local) tr("Eigene Labels für Aufgaben") else tr("Für alle Nutzer gemeinsam")) { open("settings/labels") }
             if (!local && me.role == "admin") NavRow(tr("Nutzer verwalten"), tr("Konten anlegen, einladen, Rollen")) { open("settings/users") }
+            if (!local && me.role == "admin") NavRow(tr("Alles löschen"), tr("Aufgaben, Projekte und Listen aller")) { wipeServer = true }
             usage?.let { StorageRow(it) }
         }
         // The first installation on a watch (D-144); later the phone hands updates over itself.
@@ -409,6 +411,19 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         dismissButton = { TextButton(onClick = { confirmWipe = false }) { Text(tr("Abbrechen")) } },
     )
 
+    if (wipeServer) WipeServerDialog(onDismiss = { wipeServer = false }) { password, done ->
+        scope.launch {
+            runCatching { app.api.wipe(password) }
+                .onSuccess {
+                    wipeServer = false
+                    toast(tr("Gelöscht: {tasks} Aufgaben, {topics} Projekte und Listen.", "tasks" to it.tasks.toString(), "topics" to it.topics.toString()))
+                    vm.syncNow()
+                }
+                .onFailure { if (it is ApiException && it.status == 403) toast(tr("Das Passwort stimmt nicht.")) else failed(it) }
+            done()
+        }
+    }
+
     when (pickQuiet) {
         1 -> TimePickDialog(device.quietStart ?: "22:00", { pickQuiet = 0 }) { t ->
             pickQuiet = 0
@@ -463,5 +478,36 @@ private fun NavRow(title: String, subtitle: String, onClick: () -> Unit) {
         supportingContent = { Text(subtitle) },
         trailingContent = { androidx.compose.material3.Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null) },
         modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** "Alles löschen" (D-178): explains what goes, asks for the admin's password. */
+@Composable
+private fun WipeServerDialog(onDismiss: () -> Unit, onWipe: (String, () -> Unit) -> Unit) {
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Alles löschen?")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(tr("Löscht alle Aufgaben, Projekte und Einkaufslisten auf dem Server, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben. Die Geräte räumen beim nächsten Abgleich auf."))
+                Text(tr("Das lässt sich nicht rückgängig machen."), color = MaterialTheme.colorScheme.error)
+                androidx.compose.material3.OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text(tr("Zur Bestätigung dein Passwort")) },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = password.isNotEmpty() && !busy, onClick = { busy = true; onWipe(password) { busy = false } }) {
+                Text(tr("Endgültig löschen"), color = if (password.isNotEmpty() && !busy) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen")) } },
     )
 }

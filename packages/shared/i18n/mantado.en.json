@@ -951,5 +951,16 @@
   "Version {version} kommt vom Handy …": "Version {version} is on its way from the phone …",
   "Mit dem Handy verbunden.": "Connected to the phone.",
   "Liste von {time} Uhr.": "List from {time}.",
-  "Ohne Handy in der Nähe geht das nicht.": "That needs the phone nearby."
+  "Ohne Handy in der Nähe geht das nicht.": "That needs the phone nearby.",
+  "Alles löschen": "Delete everything",
+  "Alles löschen …": "Delete everything …",
+  "Alles löschen?": "Delete everything?",
+  "Löscht alle Aufgaben, Projekte und Einkaufslisten auf dem Server, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben. Die Geräte räumen beim nächsten Abgleich auf.": "Deletes all tasks, projects and shopping lists on the server, including everyone else's, with their comments and attachments. Accounts, devices, labels and settings stay. Devices clean up at their next sync.",
+  "Wirklich alle Aufgaben, Projekte und Einkaufslisten für alle löschen? Das lässt sich nicht rückgängig machen.": "Really delete all tasks, projects and shopping lists for everyone? This cannot be undone.",
+  "Gelöscht: {tasks} Aufgaben, {topics} Projekte und Listen.": "Deleted: {tasks} tasks, {topics} projects and lists.",
+  "Das Passwort stimmt nicht.": "The password is not correct.",
+  "Zur Bestätigung dein Passwort": "Your password, to confirm",
+  "Endgültig löschen": "Delete for good",
+  "Aufgaben, Projekte und Listen aller": "Everyone's tasks, projects and lists",
+  "Das lässt sich nicht rückgängig machen.": "This cannot be undone."
 }

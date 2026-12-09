@@ -201,6 +201,10 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
         request("POST", "/me/password", body.toString())
     }
 
+    /** "Alles löschen" (D-178, admins): tasks, projects and shopping lists of everyone. */
+    suspend fun wipe(password: String): org.familytasks.app.core.WipeResult =
+        WireJson.decodeFromString(request("POST", "/wipe", buildJsonObject { put("password", password) }.toString()))
+
     suspend fun revokeDevice(id: String) {
         request("POST", "/devices/$id/revoke")
     }

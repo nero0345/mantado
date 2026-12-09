@@ -60,6 +60,7 @@ export function SettingsPage() {
         <Devices />
         <AndroidApp />
         {session.user.role === 'admin' && <Admin />}
+        {session.user.role === 'admin' && <WipeAll />}
         <section className="panel">
           <h2>{t('Über Mantado')}</h2>
           <p className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</p>
@@ -463,6 +464,57 @@ function Devices() {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+/** "Alles löschen" (D-178): tasks, projects and shopping lists of everyone; accounts stay. */
+function WipeAll() {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="panel">
+      <h2>{t('Alles löschen')}</h2>
+      <p className="hint">
+        {t('Löscht alle Aufgaben, Projekte und Einkaufslisten auf dem Server, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben. Die Geräte räumen beim nächsten Abgleich auf.')}
+      </p>
+      {!open ? (
+        <button className="btn btn--secondary" onClick={() => setOpen(true)}>
+          <Trash2 size={18} /> {t('Alles löschen …')}
+        </button>
+      ) : (
+        <form
+          className="form-row form-row--stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!confirm(t('Wirklich alle Aufgaben, Projekte und Einkaufslisten für alle löschen? Das lässt sich nicht rückgängig machen.'))) return;
+            setBusy(true);
+            try {
+              const res = await api<{ tasks: number; topics: number }>('POST', '/wipe', { password });
+              setPassword('');
+              setOpen(false);
+              showToast(t('Gelöscht: {tasks} Aufgaben, {topics} Projekte und Listen.', { tasks: String(res.tasks), topics: String(res.topics) }));
+              sync.schedule(0);
+            } catch (err) {
+              showToast(err instanceof ApiRequestError && err.status === 403 ? t('Das Passwort stimmt nicht.') : errorText(err), 'error');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label className="field field--grow">
+            <span className="field__label">{t('Zur Bestätigung dein Passwort')}</span>
+            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          <button className="btn btn--danger" type="submit" disabled={busy}>
+            {t('Endgültig löschen')}
+          </button>
+          <button className="btn btn--secondary" type="button" onClick={() => setOpen(false)}>
+            {t('Abbrechen')}
+          </button>
+        </form>
       )}
     </section>
   );

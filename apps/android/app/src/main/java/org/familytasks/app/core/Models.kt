@@ -172,6 +172,9 @@ data class Device(
 )
 
 @Serializable
+data class WipeResult(val tasks: Int = 0, val topics: Int = 0, val comments: Int = 0, val attachments: Int = 0)
+
+@Serializable
 data class LoginResponse(val token: String, val user: Me, val device: Device)
 
 // ---------- sync protocol ----------

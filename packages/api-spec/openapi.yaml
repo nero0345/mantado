@@ -359,6 +359,26 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /wipe:
+    post:
+      tags: [users]
+      operationId: wipeContent
+      summary: Delete all tasks, projects and shopping lists of everyone; accounts, devices and labels stay (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WipeRequest' }
+      responses:
+        '200':
+          description: What was deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WipeResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /invites:
     get:
       tags: [users]
@@ -1223,6 +1243,23 @@ components:
         current_password: { type: string, minLength: 1, maxLength: 200 }
         new_password: { $ref: '#/components/schemas/NewPassword' }
         revoke_other_devices: { type: boolean, default: true }
+
+    WipeRequest:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password: { type: string, minLength: 1, maxLength: 200, description: The admin's own password, as a confirmation }
+
+    WipeResult:
+      type: object
+      additionalProperties: false
+      required: [tasks, topics, comments, attachments]
+      properties:
+        tasks: { type: integer, minimum: 0 }
+        topics: { type: integer, minimum: 0 }
+        comments: { type: integer, minimum: 0 }
+        attachments: { type: integer, minimum: 0 }
 
     ResetPasswordRequest:
       type: object

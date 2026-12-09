@@ -5,6 +5,7 @@ import { generateToken, hashPassword, sha256, verifyPassword } from '../auth/cry
 import { createUser, findUser, revokeAllDevices, touchUser } from '../auth/service.ts';
 import { transaction, type Row } from '../db/database.ts';
 import { loadAllUsers, userToMe, userToPublic } from '../domain/records.ts';
+import { wipeContent } from '../domain/wipe.ts';
 import { conflict, forbidden, notFound } from '../errors.ts';
 import { ref } from '../spec.ts';
 
@@ -134,6 +135,17 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
   );
 
   // ---------- invites ----------
+
+  // "Alles löschen" (D-178): tasks, projects and shopping lists of everyone; accounts stay.
+  app.post<{ Body: { password: string } }>('/wipe', { schema: { body: ref('WipeRequest') } }, async (request) => {
+    requireAdmin(request);
+    const me = request.auth!.user;
+    if (!(await verifyPassword(request.body.password, me.password_hash))) throw forbidden('password is wrong');
+    const stats = wipeContent(db, now(), ctx.engine.clock.now());
+    request.log.warn({ user: me.id, ...stats }, 'all content wiped');
+    notifyAll();
+    return stats;
+  });
 
   app.get('/invites', async (request) => {
     requireAdmin(request);

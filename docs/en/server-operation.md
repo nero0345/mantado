@@ -147,6 +147,8 @@ or `docker logs -f mantado`. The prebuilt stack limits the log to 3 files of 10 
 
 Under Settings, admins manage accounts: create, rename, make admin, reset password, deactivate. A deactivated account is signed out on all devices at once.
 
+With “Delete everything” (Settings, admins only, confirmed with their own password) an admin empties the server: all tasks, projects and shopping lists are gone, including everyone else's, with their comments and attachments. Accounts, devices, labels and settings stay, nobody has to sign in again. Devices clean up at their next sync. Attachments keep their disk space for 30 more days, then the server removes them like everything else deleted. Only a backup brings it back.
+
 Every device has its own sign-in. Under Settings → Devices each person sees their devices and can block a lost one. Changing the password signs out all other devices.
 
 ### Forgotten admin password

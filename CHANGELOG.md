@@ -2,6 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- “Delete everything” for admins, in the web and Android settings: removes all tasks, projects and shopping lists of everyone, with comments and attachments, after asking for the admin's password. Accounts, devices, labels and settings stay, so nobody has to set anything up again (D-178).
+
 ## 0.10.5
 
 - Android: a reminder the phone missed comes late instead of never. That happened when a task was created in the browser shortly before its reminder and the phone only learned about it at its next sync, or when the system dropped the alarm. Reminders up to half an hour old are caught up, each only once. Reminder defaults changed in the browser now apply as soon as the app is opened, not only after opening its settings (D-177).

@@ -147,6 +147,8 @@ oder `docker logs -f mantado`. Der fertige Stack begrenzt das Log auf 3 Dateien 
 
 Unter Einstellungen verwalten Admins die Konten: anlegen, umbenennen, zum Admin machen, Passwort neu setzen, deaktivieren. Ein deaktiviertes Konto ist sofort auf allen Geräten abgemeldet.
 
+Mit „Alles löschen“ (Einstellungen, nur für Admins, mit dem eigenen Passwort bestätigt) leert ein Admin den Server: Alle Aufgaben, Projekte und Einkaufslisten verschwinden, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben, niemand muss sich neu anmelden. Die Geräte räumen beim nächsten Abgleich auf. Die Anhänge belegen noch 30 Tage Platz auf der Platte, dann löscht der Server sie wie alles andere Gelöschte. Rückgängig machen lässt sich das nur mit einem Backup.
+
 Jedes Gerät hat eine eigene Anmeldung. Unter Einstellungen → Geräte sieht jede Person ihre Geräte und kann ein verlorenes sperren. Wer sein Passwort ändert, meldet damit alle anderen Geräte ab.
 
 ### Admin-Passwort vergessen
