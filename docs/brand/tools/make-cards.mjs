@@ -1,5 +1,6 @@
 // Pictures for GitHub: the social preview (docs/brand/social-preview.png, 1280 × 640) and the
-// framed screenshots at the top of the READMEs (docs/screenshots/<lang>-hero.png).
+// framed screenshots at the top of the READMEs (docs/screenshots/<lang>-hero.png). For Google Play
+// the feature graphic (docs/brand/play/feature-graphic-<lang>.png, 1024 × 500, no transparency).
 //
 // Run docs/screenshots/make-screenshots.mjs first; this script frames its pictures. The cards are
 // laid out in HTML with the app's own font (Inter) and photographed with headless Firefox over
@@ -17,6 +18,7 @@ const SHOTS = path.join(ROOT, 'docs/screenshots');
 const dataUri = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 const FONT = dataUri(path.join(ROOT, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'), 'font/woff2');
 const SYMBOL = dataUri(path.join(ROOT, 'docs/brand/mantado-symbol-white.svg'), 'image/svg+xml');
+const LOGO_WHITE = dataUri(path.join(ROOT, 'docs/brand/mantado-logo-white.svg'), 'image/svg+xml');
 
 const BASE_CSS = `
   @font-face { font-family: Inter; src: url(${FONT}) format('woff2'); font-weight: 100 900; }
@@ -81,6 +83,38 @@ function socialHtml() {
     <div class="browser"><div class="browser__bar"><i></i><i></i><i></i></div>
       <img src="${dataUri(path.join(SHOTS, 'en-start.png'), 'image/png')}"></div>
     <div class="phone"><img src="${dataUri(path.join(SHOTS, 'en-phone-start.png'), 'image/png')}"></div>
+  </body></html>`;
+}
+
+/**
+ * Google Play feature graphic. Play shows it wide above the listing and sometimes cut to the
+ * middle, so logo and slogan keep clear of the edges, and the phones only add to it.
+ */
+function playHtml(lang) {
+  const de = lang === 'de';
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE_CSS}
+    body { background: linear-gradient(135deg, #1B3550 0%, #2B5378 55%, #35628A 100%); color: #fff; }
+    .wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 240px; }
+    .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; }
+    .logo { width: 390px; display: block; margin-left: -6px; }
+    .tagline { margin-top: 26px; font-size: 36px; font-weight: 700; color: #A9CDE3; letter-spacing: -.6px; }
+    .sub { margin-top: 12px; font-size: 21px; line-height: 1.4; color: rgba(255, 255, 255, .85); text-wrap: balance; }
+    .phone { width: 214px; padding: 7px; border-radius: 34px; }
+    .phone img { border-radius: 28px; }
+    .phone--back { left: 610px; top: 96px; transform: rotate(-6deg); opacity: .96; }
+    .phone--front { left: 760px; top: 44px; transform: rotate(4deg); }
+  </style></head><body>
+    <svg class="wave" viewBox="0 0 1024 240" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 140 C 210 70, 420 210, 660 130 S 950 90, 1024 120 V 240 H 0 Z" fill="#A9CDE3" opacity=".10"/>
+      <path d="M0 190 C 260 140, 480 240, 720 180 S 960 165, 1024 175 V 240 H 0 Z" fill="#A9CDE3" opacity=".10"/>
+    </svg>
+    <div class="text">
+      <img class="logo" src="${LOGO_WHITE}" alt="Mantado">
+      <p class="tagline">${de ? 'Teilen. Erinnern. Abhaken.' : 'Share. Remind. Tick off.'}</p>
+      <p class="sub">${de ? 'Aufgaben für dich allein oder gemeinsam, auf deinem eigenen Server.' : 'Tasks for yourself or together with others, on your own server.'}</p>
+    </div>
+    <div class="phone phone--back"><img src="${dataUri(path.join(SHOTS, `${lang}-phone-shopping.png`), 'image/png')}"></div>
+    <div class="phone phone--front"><img src="${dataUri(path.join(SHOTS, `${lang}-phone-start.png`), 'image/png')}"></div>
   </body></html>`;
 }
 
@@ -149,6 +183,17 @@ async function main() {
   try {
     for (const lang of ['en', 'de']) await shoot(heroHtml(lang), 1200, 720, 2, path.join(SHOTS, `${lang}-hero.png`));
     await shoot(socialHtml(), 1280, 640, 1, path.join(ROOT, 'docs/brand/social-preview.png'));
+    // Play wants exactly 1024 × 500 and no alpha channel: photographed at twice the size for sharp
+    // edges, then scaled down and flattened with sharp (a dependency of the server).
+    const sharp = (await import('sharp')).default;
+    fs.mkdirSync(path.join(ROOT, 'docs/brand/play'), { recursive: true });
+    for (const lang of ['en', 'de']) {
+      const big = path.join(work, `play-${lang}.png`);
+      await shoot(playHtml(lang), 1024, 500, 2, big);
+      const target = path.join(ROOT, `docs/brand/play/feature-graphic-${lang}.png`);
+      await sharp(big).resize(1024, 500).flatten({ background: '#1B3550' }).removeAlpha().png().toFile(target);
+      console.log('wrote', path.relative(ROOT, target));
+    }
   } finally {
     await ff.close();
     fs.rmSync(work, { recursive: true, force: true });
