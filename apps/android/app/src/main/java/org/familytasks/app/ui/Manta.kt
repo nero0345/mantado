@@ -279,9 +279,12 @@ fun DrawScope.drawManta(
     look: MantaLook,
     rim: Color? = null,
     alpha: Float = 1f,
-    /** Width and opacity of the rim; the small picture in the widgets needs a stronger one (D-135). */
-    rimWidth: Float = 1.2f,
-    rimAlpha: Float = 0.6f,
+    /**
+     * Width (in drawing units) and opacity of the rim; the widgets set their own (D-135). Without a
+     * width it is 1.3 dp at any size, so the small dozing manta keeps a visible edge (D-172).
+     */
+    rimWidth: Float? = null,
+    rimAlpha: Float = 0.85f,
 ) {
     val vb = Manta.data.viewBox
     val scale = width / vb[2]
@@ -330,7 +333,9 @@ fun DrawScope.drawManta(
             }
         }
         variant.layers.forEach(::paint)
-        if (rim != null && variant.needsRim) drawPath(outline, rim, rimAlpha * alpha, Stroke(rimWidth, join = StrokeJoin.Round))
+        if (rim != null && variant.needsRim) {
+            drawPath(outline, rim, rimAlpha * alpha, Stroke(rimWidth ?: (1.3.dp.toPx() / scale), join = StrokeJoin.Round))
+        }
     }
 }
 

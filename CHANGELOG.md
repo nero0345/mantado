@@ -2,6 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.10.1
+
+- In dark mode, a dark manta under empty lists has a clearly visible light edge again; before it nearly vanished into the background (D-172).
+
 ## 0.10.0
 
 - Quick add understands date, time, project and priority in the text: “Dentist tomorrow 10am #Home !high”. What was recognised shows as chips below the field, and × keeps a word as text. The Android app does the same, also for dictation, the voice shortcut and the watch (D-162).

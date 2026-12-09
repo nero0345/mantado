@@ -123,7 +123,11 @@ export function MantaDrawing({
   return (
     <svg className={className} style={style} viewBox={MANTA_VIEWBOX.join(' ')} aria-hidden focusable="false">
       {variant.layers.map((l, i) => layer(l, String(i)))}
-      {rim && <path d={outline} fill="none" stroke={rim} strokeOpacity={0.6} strokeWidth={1.2} strokeLinejoin="round" />}
+      {/* 1.6 screen pixels at any size: in drawing units the line of the small dozing manta was
+          under one pixel, and the dark body all but vanished on the dark page (D-172). */}
+      {rim && (
+        <path d={outline} fill="none" stroke={rim} strokeOpacity={0.85} strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      )}
     </svg>
   );
 }
