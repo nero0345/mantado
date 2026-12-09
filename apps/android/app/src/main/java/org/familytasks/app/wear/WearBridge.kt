@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import org.familytasks.app.core.AppRelease
 import org.familytasks.app.core.TaskStatus
 import org.familytasks.app.data.Repository
 import org.familytasks.app.data.Session
@@ -79,7 +80,7 @@ class WearBridge(
         prefs.edit().putString(KEY_APPLIED, WearJson.encodeToString(ids, all)).apply()
     }
 
-    suspend fun snapshot(applied: List<String> = emptyList()): WatchSnapshot = buildWatchSnapshot(
+    suspend fun snapshot(applied: List<String> = emptyList(), watchApp: AppRelease? = null): WatchSnapshot = buildWatchSnapshot(
         me = session.current?.me,
         tasks = repo.allTasks(),
         topics = repo.allTopics(),
@@ -88,6 +89,7 @@ class WearBridge(
         now = now(),
         unsynced = repo.pendingCount(),
         applied = applied,
+        watchApp = watchApp ?: watchRelease?.invoke(false),
     )
 
     /** Pushes a snapshot to every nearby watch whenever the local data changes. */
@@ -123,12 +125,17 @@ class WearBridge(
             if (session.current == null) return@withLock emptyList()
             applyWatchActions(repo, message.actions, seen().toSet()).also(::remember)
         }
-        send(sourceNodeId, snapshot(applied).encode())
-        onWatchVersion?.invoke(sourceNodeId, message.appVersion)
+        // "Nach Update suchen" (D-176): ask the server first, so the answer carries the newest version.
+        val release = watchRelease?.invoke(message.checkUpdate)
+        send(sourceNodeId, snapshot(applied, release).encode())
+        onWatchVersion?.invoke(sourceNodeId, message.appVersion, message.checkUpdate)
     }
 
-    /** Gets each watch's app version after a sync (D-144); must return quickly. */
-    var onWatchVersion: ((nodeId: String, version: Long) -> Unit)? = null
+    /** Gets each watch's app version after a sync (D-144); [force] after "Nach Update suchen". Must return quickly. */
+    var onWatchVersion: ((nodeId: String, version: Long, force: Boolean) -> Unit)? = null
+
+    /** The server's watch app: cached, or asked now when [force] (D-176). Never throws. */
+    var watchRelease: (suspend (force: Boolean) -> AppRelease?)? = null
 
     private suspend fun send(nodeId: String, bytes: ByteArray) {
         try {

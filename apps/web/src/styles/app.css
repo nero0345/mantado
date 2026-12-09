@@ -831,6 +831,13 @@ button {
   stroke-linejoin: round;
 }
 
+.day-progress__count {
+  fill: var(--header-title);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .day-progress__label {
   font-size: var(--font-sm);
   font-weight: 600;

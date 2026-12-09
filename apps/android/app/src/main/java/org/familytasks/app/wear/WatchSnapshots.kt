@@ -3,6 +3,7 @@ package org.familytasks.app.wear
 // What the watch gets from the phone (D-080): the phone's own "Heute" (overdue and today, my
 // tasks), cut down to what a watch shows, plus the reminders of the next 24 hours.
 
+import org.familytasks.app.core.AppRelease
 import org.familytasks.app.core.Attachment
 import org.familytasks.app.core.Me
 import org.familytasks.app.core.ReminderItem
@@ -34,6 +35,7 @@ fun buildWatchSnapshot(
     now: Long,
     unsynced: Int = 0,
     applied: List<String> = emptyList(),
+    watchApp: AppRelease? = null,
 ): WatchSnapshot {
     if (me == null) return WatchSnapshot(createdAt = now, today = "", loggedIn = false, applied = applied)
     val today = zonedToday(now, me.timezone)
@@ -73,6 +75,8 @@ fun buildWatchSnapshot(
         reminders = reminders,
         unsynced = unsynced,
         applied = applied,
+        watchAppCode = watchApp?.versionCode ?: 0,
+        watchAppName = watchApp?.versionName,
         doneEarlier = tasks.count { t ->
             val due = t.dueDate
             val at = t.doneAt

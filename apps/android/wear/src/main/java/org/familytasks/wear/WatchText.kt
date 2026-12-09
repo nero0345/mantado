@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import org.familytasks.wearlink.WatchSnapshot
 import org.familytasks.wearlink.I18n
 import org.familytasks.wearlink.Lang
 import org.familytasks.wearlink.N_
@@ -74,4 +75,30 @@ fun updateText(state: UpdateState): Pair<String, String>? = when (state) {
         tr("Uhr-App {version} wird installiert, sobald du Mantado schließt.", "version" to state.versionName) to tr("Jetzt installieren")
     is UpdateState.NeedsConfirm ->
         tr("Uhr-App {version} wartet auf deine Bestätigung.", "version" to state.versionName) to tr("Installieren")
+}
+
+/** Result of "Nach Update suchen" on the info screen (D-176). */
+enum class UpdateCheck { ASKING, NO_PHONE, NO_ANSWER, ANSWERED }
+
+/**
+ * What the info screen says about updates. [received] is an update already on the watch;
+ * otherwise the newest version the phone reported decides.
+ */
+fun updateCheckText(check: UpdateCheck?, installedCode: Long, snapshot: WatchSnapshot?, received: UpdateState): String? = when {
+    received !is UpdateState.None -> null // the update card says it
+    check == UpdateCheck.ASKING -> tr("Frage beim Handy nach …")
+    check == UpdateCheck.NO_PHONE -> tr("Ohne Handy in der Nähe geht das nicht.")
+    check == UpdateCheck.NO_ANSWER -> tr("Das Handy hat nicht geantwortet.")
+    snapshot == null || snapshot.watchAppCode <= 0L -> if (check == UpdateCheck.ANSWERED) tr("Das Handy kennt keine Uhr-App auf dem Server.") else null
+    snapshot.watchAppCode > installedCode -> tr("Version {version} kommt vom Handy …", "version" to (snapshot.watchAppName ?: snapshot.watchAppCode.toString()))
+    else -> tr("Du hast die neueste Version.")
+}
+
+/** The phone link for the info screen: reachable or not, and when the last list came. */
+fun phoneText(state: WatchState, zone: ZoneId = ZoneId.systemDefault()): String {
+    val at = state.receivedAt.takeIf { it > 0 }?.let {
+        java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+    }
+    val link = if (state.phoneReachable == false) tr("Handy nicht erreichbar.") else tr("Mit dem Handy verbunden.")
+    return if (at != null) link + " " + tr("Liste von {time} Uhr.", "time" to at) else link
 }

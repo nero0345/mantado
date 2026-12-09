@@ -75,6 +75,12 @@ data class WatchSnapshot(
      * on the phone (D-168), so the ring fills when an overdue task is done. 0 from older phones.
      */
     val doneEarlier: Int = 0,
+    /**
+     * Newest watch app the phone knows the server offers (D-176), for the watch's info screen;
+     * 0 and null when the phone knows none (no server, no watch app there, or an older phone).
+     */
+    val watchAppCode: Long = 0,
+    val watchAppName: String? = null,
     /** Action ids the phone has applied; the watch drops them from its queue. */
     val applied: List<String> = emptyList(),
 )
@@ -100,6 +106,8 @@ data class WatchActions(
     val actions: List<WatchAction> = emptyList(),
     /** versionCode of the watch app (D-144); 0 from older watches, which cannot update themselves. */
     val appVersion: Long = 0,
+    /** "Nach Update suchen" on the watch (D-176): the phone asks the server now and sends a newer app again. */
+    val checkUpdate: Boolean = false,
 )
 
 val WearJson = Json {

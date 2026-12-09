@@ -156,7 +156,8 @@ class MantadoApp : Application() {
         updates = org.familytasks.app.data.AppUpdates(this, api, session)
         wear = WearBridge(this, repo, session)
         watchUpdates = WatchUpdates(this, api, session)
-        wear.onWatchVersion = { node, version -> scope.launch { watchUpdates.offer(node, version) } }
+        wear.onWatchVersion = { node, version, force -> scope.launch { watchUpdates.offer(node, version, force) } }
+        wear.watchRelease = { force -> watchUpdates.newest(force) }
         wear.start(scope)
         sync.onAppStart()
         scope.launch { reportLanguage() }

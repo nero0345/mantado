@@ -77,6 +77,18 @@ class WearBridgeTest {
     }
 
     @Test
+    fun snapshotTellsTheWatchTheNewestWatchApp() {
+        // D-176: for "Version und Updates" on the watch.
+        val release = org.familytasks.app.core.AppRelease("wear", 100031, "0.10.3", 5, "ab", "/apps/wear/download")
+        val s = buildWatchSnapshot(me, emptyList(), emptyList(), emptyList(), emptyMap(), now, watchApp = release)
+        assertEquals(100031L, s.watchAppCode)
+        assertEquals("0.10.3", s.watchAppName)
+        val none = buildWatchSnapshot(me, emptyList(), emptyList(), emptyList(), emptyMap(), now)
+        assertEquals(0L, none.watchAppCode)
+        assertNull(none.watchAppName)
+    }
+
+    @Test
     fun withoutAccountTheWatchIsToldToLogIn() {
         val s = buildWatchSnapshot(null, emptyList(), emptyList(), emptyList(), emptyMap(), now)
         assertFalse(s.loggedIn)

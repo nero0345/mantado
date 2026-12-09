@@ -164,6 +164,9 @@ fun WatchTheme(content: @Composable () -> Unit) {
 private sealed interface Screen {
     data object Today : Screen
     data object Typing : Screen
+    /** Version, phone and "Nach Update suchen" (D-176). */
+    data object Info : Screen
+
     /** After a capture (D-085); [sent] is null while the phone is asked, then whether it took the task. */
     data class Captured(val ids: List<String>, val titles: List<String>, val typed: Boolean, val sent: Boolean? = null) : Screen
 }
@@ -217,15 +220,21 @@ private fun TodayScreen(captureRequest: Int) {
         scope.launch { PhoneLink.sync(context) }
     }
 
+    val onUpdate = {
+        when (update) {
+            is UpdateState.NeedsPermission -> context.startActivity(WatchUpdater.permissionIntent(context))
+            else -> WatchUpdater.install(context, interactive = true)
+        }
+    }
+
     BackHandler(enabled = screen != Screen.Today) { screen = Screen.Today }
     AppScaffold {
         when (val s = screen) {
-            Screen.Today -> TodayList(state, update, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing }, onUpdate = {
-                when (update) {
-                    is UpdateState.NeedsPermission -> context.startActivity(WatchUpdater.permissionIntent(context))
-                    else -> WatchUpdater.install(context, interactive = true)
-                }
-            })
+            Screen.Today -> TodayList(
+                state, update, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing }, onUpdate = onUpdate,
+                onInfo = { screen = Screen.Info },
+            )
+            Screen.Info -> InfoScreen(state, update, onUpdate)
             // Typed text stays one task; only dictation is split at a comma (D-146).
             Screen.Typing -> TypingScreen(onSave = { capture(listOf(it), typed = true) })
             is Screen.Captured -> CapturedScreen(
@@ -245,6 +254,7 @@ private fun TodayList(
     onDictate: () -> Unit,
     onType: () -> Unit,
     onUpdate: () -> Unit,
+    onInfo: () -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
     val shown = state.shown?.takeIf { it.loggedIn }
@@ -299,6 +309,72 @@ private fun TodayList(
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            // At the very end, out of the way of the list (D-176).
+            item {
+                CompactButton(onClick = onInfo, modifier = Modifier.padding(top = 8.dp)) { Text(tr("Version und Updates")) }
+            }
+        }
+    }
+}
+
+/**
+ * "Version und Updates" (D-176): which version runs, how the phone link stands, and a button that
+ * has the phone ask the server for a newer watch app right away.
+ */
+@Composable
+private fun InfoScreen(state: WatchState, update: UpdateState, onUpdate: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val listState = rememberTransformingLazyColumnState()
+    val info = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
+    var check by remember { mutableStateOf<UpdateCheck?>(null) }
+    var askedAt by remember { mutableStateOf(0L) }
+    // The phone answers with a snapshot; one that arrives after asking settles it.
+    LaunchedEffect(state.receivedAt, askedAt) {
+        if (check == UpdateCheck.ASKING && state.receivedAt >= askedAt) check = UpdateCheck.ANSWERED
+    }
+    LaunchedEffect(askedAt) {
+        if (askedAt == 0L) return@LaunchedEffect
+        delay(20_000)
+        if (check == UpdateCheck.ASKING) check = UpdateCheck.NO_ANSWER
+    }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    ScreenScaffold(
+        scrollState = listState,
+        edgeButton = {
+            EdgeButton(
+                onClick = {
+                    check = UpdateCheck.ASKING
+                    askedAt = System.currentTimeMillis()
+                    scope.launch { if (!PhoneLink.sync(context, checkUpdate = true)) check = UpdateCheck.NO_PHONE }
+                },
+                enabled = check != UpdateCheck.ASKING,
+            ) { Text(tr("Nach Update suchen")) }
+        },
+    ) { padding ->
+        TransformingLazyColumn(state = listState, contentPadding = padding) {
+            item { ListHeader { Text("Mantado") } }
+            item {
+                Text(
+                    tr("Version {version}", "version" to (info.versionName ?: info.longVersionCode.toString())),
+                    Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            item {
+                Text(
+                    phoneText(state), Modifier.fillMaxWidth().padding(top = 6.dp), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall, color = muted,
+                )
+            }
+            updateText(update)?.let { (text, button) -> item { UpdateCard(text, button, onUpdate) } }
+            updateCheckText(check, info.longVersionCode, state.snapshot, update)?.let { text ->
+                item {
+                    Text(
+                        text, Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }

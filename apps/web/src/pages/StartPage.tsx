@@ -42,7 +42,14 @@ function DayProgressRing({ tasks, today, me }: { tasks: readonly Task[]; today: 
           strokeDashoffset={length * (1 - share)}
           transform="rotate(-90 22 22)"
         />
-        {done === total && <path className="day-progress__check" d="M15 22.5l4.5 4.5L29 17.5" />}
+        {done === total ? (
+          <path className="day-progress__check" d="M15 22.5l4.5 4.5L29 17.5" />
+        ) : (
+          // What is still open, as in the Android widget; on narrow screens the only number shown.
+          <text className="day-progress__count" x="22" y="22" textAnchor="middle" dominantBaseline="central">
+            {open}
+          </text>
+        )}
       </svg>
       <span className="day-progress__label">{label}</span>
     </div>

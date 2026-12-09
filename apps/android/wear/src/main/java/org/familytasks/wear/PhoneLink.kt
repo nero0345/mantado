@@ -32,9 +32,10 @@ object PhoneLink {
 
     /**
      * Sends all unconfirmed actions (or just a request for a fresh snapshot). Returns false when no
-     * phone is reachable; the queue then stays and goes out with the next attempt.
+     * phone is reachable; the queue then stays and goes out with the next attempt. [checkUpdate]:
+     * the phone asks the server for a newer watch app right away (D-176).
      */
-    suspend fun sync(context: Context): Boolean = lock.withLock {
+    suspend fun sync(context: Context, checkUpdate: Boolean = false): Boolean = lock.withLock {
         val store = WatchStore.get(context)
         val node = phone(context)
         if (node == null) {
@@ -42,7 +43,7 @@ object PhoneLink {
             return@withLock false
         }
         val ok = try {
-            Wearable.getMessageClient(context).sendMessage(node.id, WearPaths.ACTIONS, WatchActions(actions = store.state.value.pending, appVersion = WatchUpdater.installedCode(context)).encode()).await()
+            Wearable.getMessageClient(context).sendMessage(node.id, WearPaths.ACTIONS, WatchActions(actions = store.state.value.pending, appVersion = WatchUpdater.installedCode(context), checkUpdate = checkUpdate).encode()).await()
             true
         } catch (e: Exception) {
             Log.i(TAG, "sending failed: ${e.message}")

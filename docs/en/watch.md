@@ -54,6 +54,8 @@ Watch faces with free slots (complications) can show two things from Mantado. Lo
 - **"Mantado: open today"** shows how many tasks are still open today, overdue ones included, as a number or as a ring that fills with what is done. Only when all is done does it show a tick. Tap to open Mantado.
 - **"Mantado: dictate"** is a microphone, on watch faces with coloured slots a round blue button. Tap it to start dictating a new task right away.
 
+At the very bottom of the list, "Version and updates" leads to a small overview: which version runs on the watch, whether the phone is reachable and how old the list is. "Check for update" has the phone ask the server right away and send a newer watch app straight over.
+
 A side button can open Mantado like any app; depending on the maker the menu in the watch settings is called something like "Customize keys" or "Buttons and gestures". The microphone is right at the top of the app.
 
 ## Updates

@@ -54,6 +54,8 @@ Zifferblätter mit freien Feldern (Komplikationen) können zwei Dinge von Mantad
 - **„Mantado: offen heute“** zeigt, wie viele Aufgaben heute noch offen sind, Überfälliges eingeschlossen, als Zahl oder als Ring, der sich mit dem Erledigten füllt. Erst wenn alles geschafft ist, steht dort ein Haken. Antippen öffnet Mantado.
 - **„Mantado: Diktat“** ist ein Mikrofon, auf Zifferblättern mit farbigen Feldern ein blauer runder Knopf. Antippen startet sofort das Diktat für eine neue Aufgabe.
 
+Ganz unten in der Liste führt „Version und Updates“ zu einer kleinen Übersicht: welche Version auf der Uhr läuft, ob das Handy erreichbar ist und von wann die Liste stammt. „Nach Update suchen“ lässt das Handy sofort beim Server nachfragen und eine neuere Uhr-App gleich herüberschicken.
+
 Auf eine Seitentaste lässt sich Mantado wie jede App legen; der Menüpunkt in den Einstellungen der Uhr heißt je nach Hersteller etwa „Tasten anpassen“ oder „Tasten und Gesten“. Das Mikrofon steht in der App ganz oben.
 
 ## Updates

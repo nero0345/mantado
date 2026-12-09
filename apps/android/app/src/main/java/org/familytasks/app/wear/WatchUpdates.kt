@@ -34,16 +34,20 @@ class WatchUpdates(
     private val prefs = context.getSharedPreferences("watch_updates", Context.MODE_PRIVATE)
     private val lock = Mutex()
     private val dir = File(context.cacheDir, "watch")
-    private var release: AppRelease? = null
-    private var checkedAt = 0L
+    @Volatile private var release: AppRelease? = null
+    @Volatile private var checkedAt = 0L
 
-    /** Called after each sync with a watch: sends a newer watch app if there is one. */
-    suspend fun offer(nodeId: String, watchVersion: Long) = lock.withLock {
+    /**
+     * Called after each sync with a watch: sends a newer watch app if there is one. [force] after
+     * "Nach Update suchen" on the watch (D-176): asks the server now and sends again even if the
+     * same version went out a short while ago.
+     */
+    suspend fun offer(nodeId: String, watchVersion: Long, force: Boolean = false) = lock.withLock {
         if (watchVersion <= 0) return@withLock // a watch app without self-update
         val current = session.current
         if (current == null || current.isLocal) return@withLock // no server, no updates
-        val release = latest() ?: return@withLock
-        val last = prefs.getString(KEY_SENT + nodeId, null)?.let(::parseSent)
+        val release = latest(force) ?: return@withLock
+        val last = if (force) null else prefs.getString(KEY_SENT + nodeId, null)?.let(::parseSent)
         if (!shouldSend(release, watchVersion, last, now())) return@withLock
         try {
             val apk = download(release)
@@ -55,10 +59,20 @@ class WatchUpdates(
         }
     }
 
-    /** The server's watch release, asked at most every [CHECK_INTERVAL_MS]. */
-    private suspend fun latest(): AppRelease? {
+    /**
+     * The newest watch app for the snapshot (D-176): with [force] asked now, otherwise only what
+     * is known, without going online. Null without a server.
+     */
+    suspend fun newest(force: Boolean): AppRelease? {
+        val current = session.current
+        if (current == null || current.isLocal) return null
+        return if (force) latest(force = true) else release
+    }
+
+    /** The server's watch release, asked at most every [CHECK_INTERVAL_MS] unless [force]. */
+    private suspend fun latest(force: Boolean = false): AppRelease? {
         val t = now()
-        if (t - checkedAt < CHECK_INTERVAL_MS) return release
+        if (!force && t - checkedAt < CHECK_INTERVAL_MS) return release
         release = try {
             fetch()
         } catch (e: Exception) {

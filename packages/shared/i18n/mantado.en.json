@@ -941,5 +941,15 @@
   "Die anderen sehen es bei Aufgaben, Kommentaren und in geteilten Projekten. Ohne Foto stehen dort deine Initialen.": "Others see it next to tasks, comments and in shared projects. Without a photo they see your initials.",
   "Foto gespeichert": "Photo saved",
   "Gemeinsam": "Shared",
-  "Meine Standard-Erinnerungen. Gelten für Aufgaben, die du selbst erledigst; in jeder Aufgabe kannst du sie überschreiben.": "My default reminders. They apply to tasks you do yourself; each task can override them."
+  "Meine Standard-Erinnerungen. Gelten für Aufgaben, die du selbst erledigst; in jeder Aufgabe kannst du sie überschreiben.": "My default reminders. They apply to tasks you do yourself; each task can override them.",
+  "Version und Updates": "Version and updates",
+  "Nach Update suchen": "Check for update",
+  "Version {version}": "Version {version}",
+  "Frage beim Handy nach …": "Asking the phone …",
+  "Das Handy hat nicht geantwortet.": "The phone did not answer.",
+  "Das Handy kennt keine Uhr-App auf dem Server.": "The phone knows of no watch app on the server.",
+  "Version {version} kommt vom Handy …": "Version {version} is on its way from the phone …",
+  "Mit dem Handy verbunden.": "Connected to the phone.",
+  "Liste von {time} Uhr.": "List from {time}.",
+  "Ohne Handy in der Nähe geht das nicht.": "That needs the phone nearby."
 }

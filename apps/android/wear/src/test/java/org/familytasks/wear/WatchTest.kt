@@ -140,4 +140,27 @@ class WatchTest {
         val rest = proto(resting)
         assertTrue(rest.contains("Alles geschafft") && rest.contains("manta"))
     }
+
+    @Test
+    fun infoScreenSaysWhatTheUpdateCheckFound() {
+        // D-176: the phone reports the newest watch app the server offers.
+        val newer = snapshot.copy(watchAppCode = 100031, watchAppName = "0.10.3")
+        val none = UpdateState.None
+        assertEquals("Version 0.10.3 kommt vom Handy …", updateCheckText(UpdateCheck.ANSWERED, 100021, newer, none))
+        assertEquals("Du hast die neueste Version.", updateCheckText(UpdateCheck.ANSWERED, 100031, newer, none))
+        assertEquals("Das Handy kennt keine Uhr-App auf dem Server.", updateCheckText(UpdateCheck.ANSWERED, 100031, snapshot, none))
+        // Before asking, an unknown version says nothing.
+        assertNull(updateCheckText(null, 100031, snapshot, none))
+        assertEquals("Frage beim Handy nach …", updateCheckText(UpdateCheck.ASKING, 100021, newer, none))
+        assertEquals("Ohne Handy in der Nähe geht das nicht.", updateCheckText(UpdateCheck.NO_PHONE, 100021, newer, none))
+        // A received update has its own card.
+        assertNull(updateCheckText(UpdateCheck.ANSWERED, 100021, newer, UpdateState.Ready("0.10.3")))
+    }
+
+    @Test
+    fun infoScreenShowsThePhoneLink() {
+        val s = WatchState(snapshot, snapshot, emptyList(), at1432, true)
+        assertEquals("Mit dem Handy verbunden. Liste von 14:32 Uhr.", phoneText(s, zone))
+        assertEquals("Handy nicht erreichbar.", phoneText(WatchState(null, null, emptyList(), 0, false), zone))
+    }
 }
