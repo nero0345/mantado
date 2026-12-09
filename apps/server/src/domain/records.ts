@@ -63,6 +63,10 @@ export interface UserRow {
   allday_reminder_days: number;
   /** New tasks are assigned to their creator (D-097). */
   assign_self: boolean;
+  /** Morning summary at this time (D-164); null = off. */
+  daily_summary_time: string | null;
+  /** Version of the profile photo (D-167); null = none. */
+  avatar: string | null;
   created_at: string;
   disabled_at: string | null;
   seq: number;
@@ -155,6 +159,7 @@ export function topicFromRow(r: Row, memberIds: string[]): TopicState {
     id: String(r.id),
     name: String(r.name),
     color: str(r.color),
+    icon: str(r.icon),
     owner_id: String(r.owner_id),
     shared: Number(r.shared) === 1,
     member_ids: memberIds,
@@ -176,13 +181,13 @@ export function topicToWire(t: TopicState, access: TopicAccess): Topic {
 
 export function saveTopic(db: Db, t: TopicState): void {
   db.prepare(
-    `INSERT INTO topics (id, name, color, owner_id, shared, shopping, shopping_sections, shopping_sorted, sort_key, created_at, deleted_at, hlc, seq)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO topics (id, name, color, icon, owner_id, shared, shopping, shopping_sections, shopping_sorted, sort_key, created_at, deleted_at, hlc, seq)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
-       name = excluded.name, color = excluded.color, owner_id = excluded.owner_id, shared = excluded.shared,
+       name = excluded.name, color = excluded.color, icon = excluded.icon, owner_id = excluded.owner_id, shared = excluded.shared,
        shopping = excluded.shopping, shopping_sections = excluded.shopping_sections, shopping_sorted = excluded.shopping_sorted, sort_key = excluded.sort_key, created_at = excluded.created_at, deleted_at = excluded.deleted_at,
        hlc = excluded.hlc, seq = excluded.seq`,
-  ).run(t.id, t.name, t.color, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, JSON.stringify(t.shopping_sections ?? {}), t.shopping_sorted === false ? 0 : 1, t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
+  ).run(t.id, t.name, t.color, t.icon ?? null, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, JSON.stringify(t.shopping_sections ?? {}), t.shopping_sorted === false ? 0 : 1, t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
   db.prepare('DELETE FROM topic_members WHERE topic_id = ?').run(t.id);
   const insert = db.prepare('INSERT INTO topic_members (topic_id, user_id) VALUES (?, ?)');
   for (const m of t.member_ids) insert.run(t.id, m);
@@ -275,6 +280,8 @@ export function userFromRow(r: Row): UserRow {
     default_lead_min: num(r.default_lead_min),
     allday_reminder_time: str(r.allday_reminder_time),
     allday_reminder_days: Number(r.allday_reminder_days ?? 0),
+    daily_summary_time: str(r.daily_summary_time),
+    avatar: str(r.avatar),
     assign_self: Number(r.assign_self ?? 0) === 1,
     created_at: String(r.created_at),
     disabled_at: str(r.disabled_at),
@@ -287,6 +294,7 @@ export function userToSync(u: UserRow): SyncUser {
     id: u.id,
     username: u.username,
     display_name: u.display_name,
+    avatar: u.avatar,
     role: u.role,
     disabled: u.disabled_at !== null,
     created_at: u.created_at,
@@ -306,6 +314,7 @@ export function userToMe(u: UserRow, timezone: string): Me {
     allday_reminder_time: u.allday_reminder_time,
     allday_reminder_days_before: u.allday_reminder_days,
     assign_new_tasks_to_me: u.assign_self,
+    daily_summary_time: u.daily_summary_time,
     timezone,
   };
 }

@@ -12,6 +12,7 @@
 // them itself with exact alarms, from its local data (concept: "lokal am Gerät geplant").
 // A reminder snoozed in the browser (D-112) comes back to that one device.
 import {
+  dailySummary,
   describeDue,
   isLang,
   isQuietTime,
@@ -22,6 +23,8 @@ import {
   type NotificationMessage,
   type ReminderItem,
   type Task,
+  zonedTimeToEpoch,
+  zonedToday,
 } from '@family-tasks/shared';
 import type { DeviceRow } from '../auth/service.ts';
 import type { Config } from '../config.ts';
@@ -97,6 +100,7 @@ export class Notifier {
       const jobs = [...this.stage('changes', () => this.changeJobs(access, now)), ...this.stage('reminders', () => this.reminderJobs(access, now))];
       for (const job of jobs) await this.deliverSafely(job, now, stats);
       for (const job of this.stage('snoozes', () => this.snoozeJobs(access, now))) await this.deliverSafely(job, now, stats);
+      for (const job of this.stage('summaries', () => this.summaryJobs(access, now))) await this.deliverSafely(job, now, stats);
       return stats;
     } finally {
       this.running = false;
@@ -283,6 +287,50 @@ export class Notifier {
     return jobs;
   }
 
+  // ------------------------------------------------------------------ morning summary
+
+  /**
+   * The morning summary (D-164) of every user whose chosen time fell into the window since the
+   * last tick. Skipped in a device's quiet hours like any other message; nothing on an empty day.
+   */
+  private summaryJobs(access: AccessContext, now: number): Job[] {
+    const { db, config } = this.deps;
+    const last = Number(getMeta(db, 'summaries_checked_until') ?? 0);
+    const from = Math.max(last || now - FIRST_LOOKBACK_MS, now - MAX_LATE_MS);
+    setMeta(db, 'summaries_checked_until', String(now));
+    if (now <= from) return [];
+    const users = [...access.users.values()].filter((u) => !u.disabled_at && u.daily_summary_time);
+    if (users.length === 0) return [];
+
+    const tasks = (
+      db.prepare("SELECT * FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND status != 'done'").all() as Row[]
+    ).map(taskFromRow);
+    // The window is at most half an hour, so it touches at most two days.
+    const days = [...new Set([zonedToday(from, config.timezone), zonedToday(now, config.timezone)])];
+    const jobs: Job[] = [];
+    for (const user of users) {
+      for (const day of days) {
+        const fireAt = zonedTimeToEpoch(day, user.daily_summary_time!, config.timezone);
+        if (fireAt <= from || fireAt > now) continue;
+        const visible: Task[] = [];
+        for (const t of tasks) {
+          const level = access.taskAccess(t, user.id);
+          if (level) visible.push(taskToWire(t, level));
+        }
+        if (!dailySummary(visible, day, user.id, fireAt, 'de')) continue;
+        jobs.push({
+          userId: user.id,
+          taskId: '',
+          key: `summary:${day}`,
+          message: (lang) => dailySummary(visible, day, user.id, fireAt, lang)!,
+          ttlSeconds: 3 * 3600,
+          urgency: 'normal',
+        });
+      }
+    }
+    return jobs;
+  }
+
   // ------------------------------------------------------------------ snoozed reminders
 
   /** Snoozed reminders that are due (D-112): back to the one device that snoozed them. */
@@ -328,8 +376,8 @@ export class Notifier {
     for (const device of devices) {
       if (job.deviceId && device.id !== job.deviceId) continue;
       const message = job.message(deviceLang(device));
-      // Poll devices plan reminders themselves; a snoozed one (desktop app) is delivered though.
-      if (device.push_kind === 'poll' && message.type === 'reminder' && !job.deviceId) continue;
+      // Poll devices plan reminders and the summary themselves; a snoozed one (desktop app) is delivered though.
+      if (device.push_kind === 'poll' && (message.type === 'reminder' || message.type === 'summary') && !job.deviceId) continue;
       if (isQuiet(device, now, config.timezone)) {
         stats.skippedQuiet++;
         continue;

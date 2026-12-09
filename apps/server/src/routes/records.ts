@@ -1,7 +1,7 @@
 // REST endpoints for tasks, topics and labels ("Einzelaktionen und Admin-Werkzeuge").
 // Writes go through the same merge engine as the sync, but all-or-nothing.
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { uuid, type WritableEntity } from '@family-tasks/shared';
+import { isLang, uuid, type WritableEntity } from '@family-tasks/shared';
 import type { AppContext } from '../context.ts';
 import type { Row } from '../db/database.ts';
 import { AccessContext } from '../domain/access.ts';
@@ -13,6 +13,7 @@ import {
   taskToWire,
   topicToWire,
 } from '../domain/records.ts';
+import { taskHistory } from '../domain/history.ts';
 import { applySingle, ChangeRejectedError } from '../domain/sync.ts';
 import { conflict, errorFromChangeResult, notFound } from '../errors.ts';
 import { ref } from '../spec.ts';
@@ -111,6 +112,14 @@ export async function taskRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get<{ Params: { id: string } }>('/tasks/:id', { schema: { params: idParams } }, async (request) =>
     readTask(ctx, request.auth!.user.id, request.params.id),
   );
+
+  // What happened to the task (D-165), as text in the language of this device.
+  app.get<{ Params: { id: string } }>('/tasks/:id/history', { schema: { params: idParams } }, async (request) => {
+    const { user, device } = request.auth!;
+    readTask(ctx, user.id, request.params.id);
+    const entries = taskHistory(ctx.db, new AccessContext(ctx.db), request.params.id, isLang(device.language) ? device.language : 'de', ctx.now(), ctx.config.timezone);
+    return { entries };
+  });
 
   app.post<{ Body: Record<string, unknown> & { id?: string } }>(
     '/tasks',

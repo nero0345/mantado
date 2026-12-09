@@ -63,6 +63,7 @@ export function NotificationSettings() {
       <ThisDevice />
       {isDesktop() && <Autostart />}
       <ReminderDefaults />
+      <DailySummary />
     </section>
   );
 }
@@ -283,6 +284,45 @@ function ReminderDefaults() {
           />
         </label>
       </div>
+    </div>
+  );
+}
+
+const DEFAULT_SUMMARY_TIME = '07:30';
+
+/** The morning summary (D-164): one message at a chosen time with what is due today. */
+function DailySummary() {
+  const me = useSession()!.user;
+  // An older server does not know the setting; then there is nothing to show.
+  if (me.daily_summary_time === undefined) return null;
+  const time = me.daily_summary_time;
+  const save = async (daily_summary_time: string | null) => {
+    try {
+      const user = await api<Me>('PATCH', '/me', { daily_summary_time });
+      setSession({ ...getSession()!, user });
+      showToast(t('Gespeichert'));
+    } catch (err) {
+      showToast(failure(err), 'error');
+    }
+  };
+  return (
+    <div className="notify-block">
+      <h3>{t('Morgen-Zusammenfassung')}</h3>
+      <label className="toggle">
+        <input type="checkbox" checked={time !== null} onChange={(e) => void save(e.target.checked ? DEFAULT_SUMMARY_TIME : null)} />
+        <span>{t('Jeden Tag eine Übersicht, was heute ansteht')}</span>
+      </label>
+      {time !== null && (
+        <div className="form-row notify-fields">
+          <label className="field">
+            <span className="field__label">{t('um')}</span>
+            <input type="time" className="input" value={time} onChange={(e) => e.target.value && void save(e.target.value)} />
+          </label>
+        </div>
+      )}
+      <p className="hint">
+        {t('Nur an Tagen, an denen etwas fällig oder überfällig ist. In der Ruhezeit eines Geräts kommt sie dort nicht.')}
+      </p>
     </div>
   );
 }

@@ -52,7 +52,7 @@ suspend fun applyWatchActions(repo: Repository, actions: List<WatchAction>, seen
                 }
                 is WatchAction.Capture -> {
                     val title = action.title.trim().take(500)
-                    if (title.isNotEmpty() && repo.task(action.taskId) == null) repo.createTask(title, id = action.taskId)
+                    if (title.isNotEmpty() && repo.task(action.taskId) == null) repo.createQuickTask(title, id = action.taskId)
                 }
             }
         }

@@ -32,6 +32,7 @@ import {
 import { nextSeq, type Db, type Row } from '../db/database.ts';
 import { nextTaskSortKey, nextTopicSortKey } from './sortkeys.ts';
 import { queueCommentNotifications, queueTaskNotifications } from '../notify/changes.ts';
+import { recordTaskHistory } from './history.ts';
 import type { FieldValidators } from '../spec.ts';
 import type { AccessContext } from './access.ts';
 import {
@@ -223,6 +224,7 @@ export class ChangeApplier {
         applied,
         now: this.deps.now(),
       });
+      recordTaskHistory(this.db, this.userId, existing, next, applied, this.deps.now());
 
       if (applied.includes('status') && existing.status !== 'done' && next.status === 'done') {
         this.createFollowUp(next, hlc, affected);
@@ -318,6 +320,7 @@ export class ChangeApplier {
       applied: Object.keys(fields),
       now: this.deps.now(),
     });
+    recordTaskHistory(this.db, this.userId, null, task, Object.keys(fields), this.deps.now());
     if (task.status === 'done') this.createFollowUp(task, hlc, affected);
     return { status: 'applied' };
   }
@@ -495,6 +498,7 @@ export class ChangeApplier {
         id,
         name: String(fields.name),
         color: (fields.color as string | null | undefined) ?? null,
+        icon: (fields.icon as string | null | undefined) ?? null,
         owner_id: this.userId,
         shared: (fields.shared as boolean | undefined) ?? false,
         member_ids: this.validMembers((fields.member_ids as string[] | undefined) ?? [], this.userId),

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Link } from 'wouter';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, Check, Lock, Trash2, X } from 'lucide-react';
 import { SHOPPING_SECTIONS, guessSection, isSectionId, language, sectionName, shoppingKey, subtasksOf, type Task, type TaskFields, t } from '@family-tasks/shared';
@@ -6,7 +7,7 @@ import { db } from '../lib/db.ts';
 import { createTask, deleteTask, setShoppingSection, setStatus, updateTask } from '../lib/actions.ts';
 import { tick } from '../lib/tick.ts';
 import { deleteWithUndo } from '../lib/undo-delete.ts';
-import { priorityLabels, statusLabel, formatTimestamp, userName } from '../lib/format.ts';
+import { priorityLabels, statusLabel, formatTimestamp, userName, shownColor } from '../lib/format.ts';
 import { useLabels, useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
 import { Segmented } from './common.tsx';
@@ -14,9 +15,11 @@ import { ReminderEditor } from './ReminderEditor.tsx';
 import { RecurrenceEditor } from './RecurrenceEditor.tsx';
 import { Attachments } from './Attachments.tsx';
 import { Comments } from './Comments.tsx';
+import { History } from './History.tsx';
 import { FlatWaveBand } from './PageHeader.tsx';
 import { HELP_LINKS } from '@family-tasks/shared';
 import { HelpHint } from './Help.tsx';
+import { TopicMark } from './TopicIcon.tsx';
 
 /** Text field that writes on blur / Enter, so typing does not create one change per keystroke. */
 function CommitInput({
@@ -24,6 +27,7 @@ function CommitInput({
   onCommit,
   disabled,
   multiline,
+  grow,
   required,
   ...rest
 }: {
@@ -31,6 +35,8 @@ function CommitInput({
   onCommit: (v: string) => void;
   disabled?: boolean;
   multiline?: boolean;
+  /** One line of text that wraps and grows instead of being cut off (the title). */
+  grow?: boolean;
   required?: boolean;
   placeholder?: string;
   maxLength?: number;
@@ -40,11 +46,39 @@ function CommitInput({
 }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
+  const area = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!grow || !el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [grow, draft]);
   const commit = () => {
     const next = draft.trim();
     if (required && !next) return setDraft(value);
     if (next !== value) onCommit(next);
   };
+  if (grow) {
+    return (
+      <textarea
+        {...rest}
+        ref={area}
+        className={`input input--grow ${rest.className ?? ''}`}
+        value={draft}
+        disabled={disabled}
+        rows={1}
+        onChange={(e) => setDraft(e.target.value.replace(/[\r\n]+/g, ' '))}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+          if (e.key === 'Escape') setDraft(value);
+        }}
+      />
+    );
+  }
   if (multiline) {
     return (
       <textarea
@@ -120,9 +154,12 @@ export function TaskDetail({ id }: { id: string }) {
   const shoppingTopic = task.parent_id === null && task.topic_id ? maps.topics.get(task.topic_id) : undefined;
   const departments = shoppingTopic?.shopping === true && shoppingTopic.shopping_sorted !== false;
   const sectionChoice = shoppingTopic?.shopping ? shoppingTopic.shopping_sections?.[shoppingKey(task.title)] : undefined;
+  // The project's colour along the top, its symbol and name in the toolbar, so one sees where the task lives.
+  const topic = task.topic_id ? maps.topics.get(task.topic_id) : undefined;
 
   return (
     <aside className="detail" aria-label={t('Aufgabe {title}', { title: task.title })}>
+      {topic && <div className="detail__stripe" style={{ background: shownColor(topic.color) }} aria-hidden />}
       <FlatWaveBand />
       <div className="detail__toolbar">
         <button className="icon-btn detail__back" onClick={() => openTask(parent ? parent.id : null)} aria-label={t('Zurück')}>
@@ -132,6 +169,11 @@ export function TaskDetail({ id }: { id: string }) {
           <button className="link" onClick={() => openTask(parent.id)}>
             {parent.title}
           </button>
+        )}
+        {!parent && topic && (
+          <Link href={`/topics/${topic.id}`} className="detail__topic">
+            <TopicMark topic={topic} size={8} /> <span>{topic.name}</span>
+          </Link>
         )}
         <span className="spacer" />
         {full && (
@@ -166,6 +208,7 @@ export function TaskDetail({ id }: { id: string }) {
           </button>
           <CommitInput
             className="detail__title"
+            grow
             value={task.title}
             onCommit={(title) => set({ title })}
             disabled={!full}
@@ -324,7 +367,7 @@ export function TaskDetail({ id }: { id: string }) {
                     key={l.id}
                     type="button"
                     className={`chip chip--select${active ? ' is-active' : ''}`}
-                    style={{ '--chip-color': l.color ?? 'var(--text-subtle)' } as CSSProperties}
+                    style={{ '--chip-color': shownColor(l.color) } as CSSProperties}
                     aria-pressed={active}
                     disabled={!full}
                     onClick={() =>
@@ -386,6 +429,12 @@ export function TaskDetail({ id }: { id: string }) {
         <Attachments task={task} me={me} full={full} users={maps.users} />
 
         <Comments taskId={task.id} me={me} users={maps.users} />
+
+        {/* Only where others work on it too: in a shared project, or given by or to someone else (D-165). */}
+        {(topicHidden ||
+          (task.topic_id !== null && maps.topics.get(task.topic_id)?.shared) ||
+          task.creator_id !== me ||
+          (task.assignee_id !== null && task.assignee_id !== me)) && <History taskId={task.id} version={task.seq} />}
 
         <dl className="meta-list">
           <dt>{t('Erstellt von')}</dt>

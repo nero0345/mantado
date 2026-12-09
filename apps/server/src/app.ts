@@ -24,6 +24,7 @@ import { syncRoutes } from './routes/sync.ts';
 import { labelRoutes, taskRoutes, topicRoutes } from './routes/records.ts';
 import { healthRoutes } from './routes/health.ts';
 import { attachmentRoutes, removeAttachmentFiles } from './routes/attachments.ts';
+import { avatarRoutes } from './routes/avatars.ts';
 import { APP_PLATFORMS, appRoutes } from './routes/apps.ts';
 import { syncAppFromGitHub } from './apps/github.ts';
 
@@ -166,6 +167,8 @@ export async function buildApp(
       await topicRoutes(api, ctx);
       await labelRoutes(api, ctx);
       await attachmentRoutes(api, ctx);
+      // After the attachments: they register the multipart parser for this scope.
+      await avatarRoutes(api, ctx);
       await appRoutes(api, ctx);
     },
     { prefix: '/api/v1' },

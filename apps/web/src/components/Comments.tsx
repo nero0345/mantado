@@ -34,7 +34,7 @@ export function Comments({ taskId, me, users }: { taskId: string; me: string; us
       {comments.length > 0 && (
         <ul className="comments__list">
           {comments.map((c) => (
-            <CommentRow key={c.id} comment={c} author={userName(users, c.author_id)} own={c.author_id === me} />
+            <CommentRow key={c.id} comment={c} author={userName(users, c.author_id)} photo={users.get(c.author_id)?.avatar} own={c.author_id === me} />
           ))}
         </ul>
       )}
@@ -68,7 +68,7 @@ export function Comments({ taskId, me, users }: { taskId: string; me: string; us
   );
 }
 
-function CommentRow({ comment, author, own }: { comment: Comment; author: string; own: boolean }) {
+function CommentRow({ comment, author, photo, own }: { comment: Comment; author: string; photo?: string | null; own: boolean }) {
   const [editing, setEditing] = useState<string | null>(null);
   const cancelled = useRef(false);
 
@@ -84,7 +84,7 @@ function CommentRow({ comment, author, own }: { comment: Comment; author: string
 
   return (
     <li className="comment">
-      <Avatar id={comment.author_id} name={author} size={28} />
+      <Avatar id={comment.author_id} name={author} size={28} photo={photo} />
       <div className="comment__main">
         <div className="comment__head">
           <span className="comment__author">{author}</span>

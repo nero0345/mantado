@@ -92,6 +92,7 @@ export class TestServer {
     await this.app.close();
     fs.rmSync(this.ctx.config.attachmentsDir, { recursive: true, force: true });
     fs.rmSync(this.ctx.config.appsDir, { recursive: true, force: true });
+    fs.rmSync(this.ctx.config.avatarsDir, { recursive: true, force: true });
   }
 
   /** Multipart upload like the clients send it (fields first, then the file). */
@@ -117,6 +118,23 @@ export class TestServer {
       url: `/api/v1/tasks/${taskId}/attachments`,
       headers: { authorization: `Bearer ${token}`, 'content-type': `multipart/form-data; boundary=${boundary}` },
       payload: Buffer.concat(parts),
+    });
+    return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
+  }
+
+  /** Multipart PUT of a single file, as the profile photo upload (D-167). */
+  async putFile(token: string, url: string, file: { name: string; type: string; data: Buffer }): Promise<Response> {
+    const boundary = `----mantado${uuid()}`;
+    const payload = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${file.name}"\r\nContent-Type: ${file.type}\r\n\r\n`),
+      file.data,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const res = await this.app.inject({
+      method: 'PUT',
+      url: `/api/v1${url}`,
+      headers: { authorization: `Bearer ${token}`, 'content-type': `multipart/form-data; boundary=${boundary}` },
+      payload,
     });
     return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
   }
@@ -305,6 +323,7 @@ export class TestDevice {
     const topic: Topic = {
       id: uuid(),
       color: null,
+      icon: null,
       owner_id: this.user.id,
       shared: false,
       member_ids: [],

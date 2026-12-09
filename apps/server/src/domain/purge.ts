@@ -57,6 +57,8 @@ export function purgeTombstones(db: Db, now: number, retentionDays: number): Pur
     const ops = db.prepare('DELETE FROM applied_ops WHERE applied_at < ?').run(cutoff).changes;
     // Reminders live and die with their task.
     db.prepare('DELETE FROM task_reminders WHERE task_id NOT IN (SELECT id FROM tasks)').run();
+    // So does their history (D-165).
+    db.prepare('DELETE FROM task_history WHERE task_id NOT IN (SELECT id FROM tasks)').run();
     db.prepare('DELETE FROM notification_log WHERE sent_at < ?').run(cutoff);
     db.prepare('DELETE FROM device_messages WHERE created_at < ?').run(cutoff);
     setMeta(db, 'purge_seq', String(maxSeq));

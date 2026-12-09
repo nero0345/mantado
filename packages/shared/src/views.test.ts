@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, nextWeekStart } from './dates.ts';
 import type { Task } from './types.ts';
-import { buildInbox, buildKanban, buildStartView, buildTopicList, kanbanMove, subtaskStats, type TopicFilter } from './views.ts';
+import { buildInbox, buildKanban, buildStartView, buildTopicList, dayProgress, kanbanMove, subtaskStats, type TopicFilter } from './views.ts';
 
 const ME = 'me';
 const OTHER = 'other';
@@ -188,5 +188,16 @@ describe('topic list and helpers', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(nextWeekStart('2026-11-21')).toBe('2026-11-23'); // Saturday -> Monday
     expect(nextWeekStart('2026-11-23')).toBe('2026-11-30');
+  });
+});
+
+describe('dayProgress', () => {
+  const today = '2026-12-07';
+  const mk = (id: string, due: string | null, status: Task['status'] = 'open', doneOn = today) =>
+    task({ id, title: id, due_date: due, status, done_at: status === 'done' ? `${doneOn}T12:00:00.000Z` : null });
+
+  it('counts an overdue task ticked off today as done', () => {
+    const tasks = [mk('late, now done', '2026-12-05', 'done'), mk('late', '2026-12-05'), mk('today', today), mk('done yesterday', '2026-12-05', 'done', '2026-12-06')];
+    expect(dayProgress(tasks, today, ME)).toEqual({ open: 2, overdue: 1, done: 1 });
   });
 });

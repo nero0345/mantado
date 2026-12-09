@@ -2,6 +2,7 @@ package org.familytasks.app.ui
 
 // One view model for the whole app: all local records as state, plus actions.
 
+import kotlinx.coroutines.flow.update
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -88,6 +89,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val pending = repo.pendingChanges.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val me: Me? get() = app.session.current?.me
+
+    /** Tasks picked with a long press (D-163); only in memory, gone on another screen. */
+    val selection = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    fun toggleSelected(id: String) = selection.update { if (id in it) it - id else it + id }
+    fun clearSelection() { selection.value = emptySet() }
 
     fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

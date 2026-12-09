@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,6 +134,8 @@ fun TaskRow(
     onTake: (() -> Unit)? = null,
     onToggleSubtask: (Task) -> Unit = {},
     onDelete: (() -> Unit)? = null,
+    selected: Boolean = false,
+    onLongPress: (() -> Unit)? = null,
 ) {
     val extra = LocalExtraColors.current
     var unfolded by remember { mutableStateOf(false) }
@@ -177,8 +181,15 @@ fun TaskRow(
                     if (!before && abs(dx) >= trigger) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 }
             }
-            .clickable(onClick = onOpen)
+            .then(if (selected) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) else Modifier)
+            // A long press picks the row for the selection bar (D-163).
+            .combinedClickable(
+                onClick = onOpen,
+                onLongClick = onLongPress?.let { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); it() } },
+                onLongClickLabel = onLongPress?.let { tr("Auswählen") },
+            )
             .semantics {
+                if (selected) stateDescription = tr("ausgewählt")
                 if (canPostpone) customActions = listOf(CustomAccessibilityAction(tr("Verschieben")) { postponing = true; true })
                 else if (canDelete) customActions = listOf(CustomAccessibilityAction(tr("Löschen")) { onDelete?.invoke(); true })
             }
@@ -198,8 +209,8 @@ fun TaskRow(
                 if (showDate && task.dueDate != null) add(MetaItem(describeDay(task.dueDate, data.today), if (overdue) extra.danger else null))
                 task.dueTime?.let { add(MetaItem(it)) }
                 if (task.status == "in_progress") add(MetaItem(tr("in Arbeit"), extra.info))
-                if (showTopic) task.topicId?.let { id -> data.topicsById[id]?.let { add(MetaItem(it.name)) } }
-                if (task.assigneeId != null && task.assigneeId != me) add(MetaItem(tr("an {name}", "name" to data.userName(task.assigneeId)), extra.info))
+                if (showTopic) task.topicId?.let { id -> data.topicsById[id]?.let { add(MetaItem(it.name, icon = topicIconVector(it.icon))) } }
+                if (task.assigneeId != null && task.assigneeId != me) add(MetaItem(tr("an {name}", "name" to data.userName(task.assigneeId)), extra.info, person = task.assigneeId))
                 if (task.assigneeId == me && task.creatorId != me) add(MetaItem(tr("von {name}", "name" to data.userName(task.creatorId))))
                 data.fileCounts[task.id]?.let { add(MetaItem("📎 $it")) }
                 data.commentsByTask[task.id]?.let { add(MetaItem("💬 ${it.size}")) }
@@ -215,7 +226,14 @@ fun TaskRow(
                     if (task.recurrence != null) {
                         Icon(Icons.Outlined.Repeat, describeRecurrence(task.recurrence), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    meta.forEach { Text(it.text, style = MaterialTheme.typography.bodyMedium, color = it.color ?: MaterialTheme.colorScheme.onSurfaceVariant) }
+                    meta.forEach { m ->
+                        val tint = m.color ?: MaterialTheme.colorScheme.onSurfaceVariant
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            m.icon?.let { Icon(it, null, Modifier.padding(end = 3.dp).size(14.dp), tint = tint) }
+                            m.person?.let { UserAvatar(it, data.userName(it), data.usersById[it]?.avatar, 16.dp, Modifier.padding(end = 4.dp)) }
+                            Text(m.text, style = MaterialTheme.typography.bodyMedium, color = tint)
+                        }
+                    }
                 }
             }
         }
@@ -273,7 +291,7 @@ fun SubtaskList(subtasks: List<Task>, onOpen: () -> Unit, onToggle: (Task) -> Un
     }
 }
 
-private data class MetaItem(val text: String, val color: androidx.compose.ui.graphics.Color? = null)
+private data class MetaItem(val text: String, val color: androidx.compose.ui.graphics.Color? = null, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null, val person: String? = null)
 
 private const val STRIPE_WIDTH = 4
 private const val SWIPE_TRIGGER = 80

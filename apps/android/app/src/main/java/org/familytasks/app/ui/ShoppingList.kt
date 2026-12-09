@@ -108,6 +108,7 @@ fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (Strin
 
     Column(Modifier.fillMaxSize()) {
         TopSpacer()
+        TopicMembers(topic, data)
         LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {

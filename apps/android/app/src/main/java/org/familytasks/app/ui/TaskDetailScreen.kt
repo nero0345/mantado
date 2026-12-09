@@ -3,6 +3,11 @@ package org.familytasks.app.ui
 // Task detail: all fields, subtasks, my reminder, attachments, postpone, delete.
 // An assignee without access to the topic may only change status, date and time (concept: Rechte).
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.runtime.collectAsState
 import org.familytasks.app.core.Topic
 import org.familytasks.app.core.Shopping
@@ -70,8 +75,20 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
+    // The project's colour along the top and its symbol and name above the title (D-166).
+    val topic = task.topicId?.let { data.topicsById[it] }
     Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
+        if (topic != null && task.parentId == null) {
+            Box(Modifier.fillMaxWidth().height(4.dp).background(topicColor(topic) ?: MaterialTheme.colorScheme.outlineVariant))
+            Row(
+                Modifier.padding(start = 16.dp, top = 12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopicMark(topic, 8)
+                Text(topic.name, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+        }
         DebouncedField(task.title, tr("Titel"), enabled = full, singleLine = false) { if (it.isNotBlank()) update(mapOf("title" to field(it.trim()))) }
 
         Segmented(
@@ -141,6 +158,11 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         CommentsSection(vm, data, me.id, task.id)
+
+        if (vm.app.session.current?.isLocal == false && hasHistory(task, data, me.id)) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HistorySection(vm, task)
+        }
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         val createdBy = if (task.creatorId == me.id) tr("Von dir angelegt") else tr("Angelegt von {name}", "name" to data.userName(task.creatorId))

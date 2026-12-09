@@ -20,6 +20,8 @@ export interface Config {
   admin: { username: string; password: string; displayName: string } | null;
   /** Uploaded files and their previews. */
   attachmentsDir: string;
+  /** Profile photos (D-167). */
+  avatarsDir: string;
   /** App releases offered for download (D-125): apps/android/ holds the APK and its output-metadata.json. */
   appsDir: string;
   /**
@@ -108,6 +110,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         ? { username: adminUser, password: adminPassword, displayName: env.ADMIN_DISPLAY_NAME || adminUser }
         : null,
     attachmentsDir: path.join(dataDir, 'attachments'),
+    avatarsDir: path.join(dataDir, 'avatars'),
     appsDir: path.join(dataDir, 'apps'),
     appUpdateRepo: appUpdateRepo(env.APP_UPDATE_REPO),
     maxAttachmentMb: int(env.MAX_ATTACHMENT_MB, 25),
@@ -153,6 +156,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     admin: null,
     // Each test server gets its own directory; TestServer.close removes it.
     attachmentsDir: path.join(os.tmpdir(), `mantado-test-${process.pid}-${Math.random().toString(36).slice(2)}`),
+    avatarsDir: path.join(os.tmpdir(), `mantado-test-avatars-${process.pid}-${Math.random().toString(36).slice(2)}`),
     appsDir: path.join(os.tmpdir(), `mantado-test-apps-${process.pid}-${Math.random().toString(36).slice(2)}`),
     appUpdateRepo: null,
     maxAttachmentMb: 25,

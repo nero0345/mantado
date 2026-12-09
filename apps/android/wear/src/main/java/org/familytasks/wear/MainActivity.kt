@@ -73,6 +73,7 @@ import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.familytasks.wearlink.Colors
 import org.familytasks.wearlink.Spoken
 import org.familytasks.wearlink.WatchTask
 import org.familytasks.wearlink.tr
@@ -409,10 +410,20 @@ private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit
         modifier = Modifier.fillMaxWidth(),
         secondaryLabel = meta?.let {
             {
-                Text(
-                    it, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // The project symbol in its colour, as on the phone (D-171); the watch is always dark.
+                val icon = LucideIcons.forKey(task.topicIcon)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (icon != null) {
+                        Icon(
+                            icon, null, Modifier.padding(end = 4.dp).size(14.dp),
+                            tint = task.topicColor?.let(::watchColor) ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        it, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
     ) {
@@ -424,3 +435,6 @@ private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit
         )
     }
 }
+
+/** A project colour, lightened for the dark watch screen. */
+private fun watchColor(hex: String): Color? = tileColor(Colors.darkVariant(hex))?.let { Color(it) }

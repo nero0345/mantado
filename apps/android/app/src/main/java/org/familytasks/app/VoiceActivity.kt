@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.familytasks.app.core.SpokenText
+import org.familytasks.app.core.describeDay
+import java.time.LocalDate
 import org.familytasks.app.ui.Speech
 import org.familytasks.wearlink.tr
 
@@ -21,9 +23,12 @@ class VoiceActivity : ComponentActivity() {
         val title = Speech.result(r.resultCode, r.data)?.let(SpokenText::title)
         if (title.isNullOrEmpty()) return@registerForActivityResult finish()
         lifecycleScope.launch {
-            app.repo.createTask(title)
+            // "Zahnarzt morgen um 10" gets its date (D-162).
+            val task = app.repo.createQuickTask(title)
             app.sync.enqueueOnce()
-            Toast.makeText(this@VoiceActivity, tr("„{title}“ in der Inbox gespeichert", "title" to title), Toast.LENGTH_SHORT).show()
+            val message = task.dueDate?.let { tr("„{title}“ gespeichert, {when}", "title" to task.title, "when" to describeDay(it, LocalDate.now().toString())) }
+                ?: tr("„{title}“ in der Inbox gespeichert", "title" to task.title)
+            Toast.makeText(this@VoiceActivity, message, Toast.LENGTH_SHORT).show()
             finish()
         }
     }

@@ -353,4 +353,39 @@ export const migrations: Migration[] = [
       ALTER TABLE topics ADD COLUMN shopping_sorted INTEGER NOT NULL DEFAULT 1;
     `,
   },
+  {
+    id: 12,
+    name: 'daily summary',
+    sql: /* sql */ `
+      -- Time of the morning summary (D-164), HH:MM in the household time zone; NULL = off.
+      ALTER TABLE users ADD COLUMN daily_summary_time TEXT;
+    `,
+  },
+  {
+    id: 13,
+    name: 'task history',
+    sql: /* sql */ `
+      -- What happened to a task, for its history (D-165). old/new are JSON.
+      CREATE TABLE task_history (
+        id       INTEGER PRIMARY KEY AUTOINCREMENT,
+        task_id  TEXT NOT NULL,
+        actor_id TEXT NOT NULL,
+        at       TEXT NOT NULL,
+        kind     TEXT NOT NULL,
+        old      TEXT,
+        new      TEXT
+      );
+      CREATE INDEX task_history_task ON task_history (task_id, id);
+    `,
+  },
+  {
+    id: 14,
+    name: 'project icons and profile photos',
+    sql: /* sql */ `
+      -- Symbol of a project (D-166), a key such as 'home'; NULL = only the colour dot.
+      ALTER TABLE topics ADD COLUMN icon TEXT;
+      -- Version of the profile photo (D-167); the picture is DATA_DIR/avatars/<user id>.webp. NULL = initials.
+      ALTER TABLE users ADD COLUMN avatar TEXT;
+    `,
+  },
 ];

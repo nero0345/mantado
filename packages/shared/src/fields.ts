@@ -20,7 +20,7 @@ export const WRITABLE_FIELDS: Record<WritableEntity, readonly string[]> = {
     'sort_key',
     'deleted_at',
   ],
-  topic: ['name', 'color', 'shared', 'member_ids', 'shopping', 'shopping_sections', 'shopping_sorted', 'sort_key', 'deleted_at'],
+  topic: ['name', 'color', 'icon', 'shared', 'member_ids', 'shopping', 'shopping_sections', 'shopping_sorted', 'sort_key', 'deleted_at'],
   label: ['name', 'color', 'deleted_at'],
   reminder: ['items'],
   comment: ['task_id', 'body', 'deleted_at'],

@@ -13,6 +13,9 @@ import android.os.Build
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.familytasks.app.core.QuietSettings
+import org.familytasks.app.core.dailySummary
+import org.familytasks.app.core.nextSummaryAt
+import org.familytasks.app.core.zonedToday
 import org.familytasks.app.core.isQuietTime
 import org.familytasks.app.core.reminderMessage
 import org.familytasks.app.core.reminderPrefsOf
@@ -57,6 +60,38 @@ class ReminderScheduler(
         val kept = snoozes().filter { z -> s != null && repo.task(z.taskId)?.let { !it.isDone && it.deletedAt == null } == true }
         kept.forEach(::arm)
         saveSnoozes(kept)
+        planSummary(s?.me)
+    }
+
+    /** The next morning summary (D-164): one alarm at the chosen time, today or tomorrow. */
+    private fun planSummary(me: org.familytasks.app.core.Me?) {
+        val intent = summaryIntent()
+        val next = me?.let { nextSummaryAt(it, System.currentTimeMillis()) }
+        if (next == null) {
+            alarms.cancel(intent)
+            return
+        }
+        if (canScheduleExact()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, intent)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, intent)
+    }
+
+    /** The summary alarm went off: built from the data on this device, not in quiet hours. */
+    suspend fun fireSummary() {
+        val s = session.current ?: return
+        val now = System.currentTimeMillis()
+        val device = s.device
+        val quiet = isQuietTime(QuietSettings(device.notifyDays, device.quietStart, device.quietEnd), now, s.me.timezone)
+        val msg = dailySummary(repo.allTasks().filter { it.deletedAt == null }, zonedToday(now, s.me.timezone), s.me.id, now)
+        if (msg != null && device.notificationsEnabled && !quiet) notifications.show(msg)
+        lock.withLock { planSummary(s.me) }
+    }
+
+    private fun summaryIntent(): PendingIntent {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = AlarmReceiver.ACTION_SUMMARY
+            data = android.net.Uri.parse("mantado://summary")
+        }
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     /**

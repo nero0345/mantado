@@ -6389,5 +6389,4688 @@
         "unknown_kept": "dairy"
       }
     ]
-  }
+  },
+  "quick": {
+    "today": "2026-12-09",
+    "topics": [
+      {
+        "id": "h",
+        "name": "Haushalt"
+      },
+      {
+        "id": "s",
+        "name": "Sommer Urlaub"
+      },
+      {
+        "id": "g",
+        "name": "Garten"
+      }
+    ],
+    "cases": [
+      {
+        "text": "Zahnarzt morgen 10 Uhr #Haushalt !hoch",
+        "ignore": [],
+        "result": {
+          "title": "Zahnarzt",
+          "due_date": "2026-12-10",
+          "due_time": "10:00",
+          "priority": 3,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            },
+            {
+              "kind": "time",
+              "text": "10 Uhr",
+              "start": 16,
+              "end": 22
+            },
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 23,
+              "end": 32
+            },
+            {
+              "kind": "priority",
+              "text": "!hoch",
+              "start": 33,
+              "end": 38
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen 10 Uhr #Haushalt !hoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Zahnarzt morgen",
+          "due_date": "2026-12-09",
+          "due_time": "10:00",
+          "priority": 3,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "time",
+              "text": "10 Uhr",
+              "start": 16,
+              "end": 22
+            },
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 23,
+              "end": 32
+            },
+            {
+              "kind": "priority",
+              "text": "!hoch",
+              "start": 33,
+              "end": 38
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen 10 Uhr #Haushalt !hoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Zahnarzt 10 Uhr #Haushalt",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            },
+            {
+              "kind": "priority",
+              "text": "!hoch",
+              "start": 33,
+              "end": 38
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen 10 Uhr #Haushalt !hoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Zahnarzt!hoch",
+          "due_date": "2026-12-10",
+          "due_time": "10:00",
+          "priority": null,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            },
+            {
+              "kind": "time",
+              "text": "10 Uhr",
+              "start": 16,
+              "end": 22
+            },
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 23,
+              "end": 32
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute",
+        "ignore": [],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute",
+              "start": 5,
+              "end": 10
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Müll heute",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Müll heute",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute",
+              "start": 5,
+              "end": 10
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute",
+              "start": 5,
+              "end": 10
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute abend",
+        "ignore": [],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute abend",
+              "start": 5,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute abend",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Müll heute abend",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Müll heute abend",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute abend",
+              "start": 5,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll heute abend",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "heute abend",
+              "start": 5,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll übermorgen",
+        "ignore": [],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "übermorgen",
+              "start": 5,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll übermorgen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Müll übermorgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Müll übermorgen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "übermorgen",
+              "start": 5,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Müll übermorgen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Müll",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "übermorgen",
+              "start": 5,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "call mum tomorrow",
+        "ignore": [],
+        "result": {
+          "title": "call mum",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "tomorrow",
+              "start": 9,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "call mum tomorrow",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "call mum tomorrow",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "call mum tomorrow",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "call mum",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "tomorrow",
+              "start": 9,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "call mum tomorrow",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "call mum",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "tomorrow",
+              "start": 9,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in 3 Tagen",
+        "ignore": [],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in 3 Tagen",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in 3 Tagen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Reifen in 3 Tagen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Reifen in 3 Tagen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in 3 Tagen",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in 3 Tagen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in 3 Tagen",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in zwei Wochen",
+        "ignore": [],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-23",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in zwei Wochen",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in zwei Wochen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Reifen in zwei Wochen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Reifen in zwei Wochen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-23",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in zwei Wochen",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in zwei Wochen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2026-12-23",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in zwei Wochen",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "dentist in a month",
+        "ignore": [],
+        "result": {
+          "title": "dentist",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in a month",
+              "start": 8,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "dentist in a month",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "dentist in a month",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "dentist in a month",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "dentist",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in a month",
+              "start": 8,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "dentist in a month",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "dentist",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in a month",
+              "start": 8,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in einem Monat",
+        "ignore": [],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in einem Monat",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in einem Monat",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Reifen in einem Monat",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Reifen in einem Monat",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in einem Monat",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reifen in einem Monat",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Reifen",
+          "due_date": "2027-01-09",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "in einem Monat",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Plan nächste Woche",
+        "ignore": [],
+        "result": {
+          "title": "Plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächste Woche",
+              "start": 5,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Plan nächste Woche",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Plan nächste Woche",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Plan nächste Woche",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächste Woche",
+              "start": 5,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Plan nächste Woche",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächste Woche",
+              "start": 5,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "plan next week",
+        "ignore": [],
+        "result": {
+          "title": "plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next week",
+              "start": 5,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "plan next week",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "plan next week",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "plan next week",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next week",
+              "start": 5,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "plan next week",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "plan",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next week",
+              "start": 5,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport am Freitag",
+        "ignore": [],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am Freitag",
+              "start": 6,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport am Freitag",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Sport am Freitag",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Sport am Freitag",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am Freitag",
+              "start": 6,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport am Freitag",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am Freitag",
+              "start": 6,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport Mittwoch",
+        "ignore": [],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-16",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "Mittwoch",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport Mittwoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Sport Mittwoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Sport Mittwoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-16",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "Mittwoch",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Sport Mittwoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Sport",
+          "due_date": "2026-12-16",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "Mittwoch",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "gym next monday",
+        "ignore": [],
+        "result": {
+          "title": "gym",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next monday",
+              "start": 4,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "gym next monday",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "gym next monday",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "gym next monday",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "gym",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next monday",
+              "start": 4,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "gym next monday",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "gym",
+          "due_date": "2026-12-14",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "next monday",
+              "start": 4,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Treffen nächsten Dienstag",
+        "ignore": [],
+        "result": {
+          "title": "Treffen",
+          "due_date": "2026-12-15",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächsten Dienstag",
+              "start": 8,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Treffen nächsten Dienstag",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Treffen nächsten Dienstag",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Treffen nächsten Dienstag",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Treffen",
+          "due_date": "2026-12-15",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächsten Dienstag",
+              "start": 8,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Treffen nächsten Dienstag",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Treffen",
+          "due_date": "2026-12-15",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "nächsten Dienstag",
+              "start": 8,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Geschenke 24.12.",
+        "ignore": [],
+        "result": {
+          "title": "Geschenke",
+          "due_date": "2026-12-24",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "24.12.",
+              "start": 10,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Geschenke 24.12.",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Geschenke 24.12.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Geschenke 24.12.",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Geschenke",
+          "due_date": "2026-12-24",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "24.12.",
+              "start": 10,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Geschenke 24.12.",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Geschenke",
+          "due_date": "2026-12-24",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "24.12.",
+              "start": 10,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer am 31.5.",
+        "ignore": [],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 31.5.",
+              "start": 7,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer am 31.5.",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Steuer am 31.5.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Steuer am 31.5.",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 31.5.",
+              "start": 7,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer am 31.5.",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 31.5.",
+              "start": 7,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 31.5.2028",
+        "ignore": [],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2028-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "31.5.2028",
+              "start": 7,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 31.5.2028",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Steuer 31.5.2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Steuer 31.5.2028",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2028-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "31.5.2028",
+              "start": 7,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 31.5.2028",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2028-05-31",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "31.5.2028",
+              "start": 7,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 1.3.27",
+        "ignore": [],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "1.3.27",
+              "start": 7,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 1.3.27",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Steuer 1.3.27",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Steuer 1.3.27",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "1.3.27",
+              "start": 7,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "Steuer 1.3.27",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Steuer",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "1.3.27",
+              "start": 7,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party 3. Januar",
+        "ignore": [],
+        "result": {
+          "title": "Party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "3. Januar",
+              "start": 6,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party 3. Januar",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Party 3. Januar",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Party 3. Januar",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "3. Januar",
+              "start": 6,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party 3. Januar",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "3. Januar",
+              "start": 6,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party am 3. Jan. 2028",
+        "ignore": [],
+        "result": {
+          "title": "Party",
+          "due_date": "2028-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 3. Jan. 2028",
+              "start": 6,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party am 3. Jan. 2028",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Party am 3. Jan. 2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Party am 3. Jan. 2028",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Party",
+          "due_date": "2028-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 3. Jan. 2028",
+              "start": 6,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Party am 3. Jan. 2028",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Party",
+          "due_date": "2028-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 3. Jan. 2028",
+              "start": 6,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "party jan 3rd",
+        "ignore": [],
+        "result": {
+          "title": "party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "jan 3rd",
+              "start": 6,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "party jan 3rd",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "party jan 3rd",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "party jan 3rd",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "jan 3rd",
+              "start": 6,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "party jan 3rd",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "party",
+          "due_date": "2027-01-03",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "jan 3rd",
+              "start": 6,
+              "end": 13
+            }
+          ]
+        }
+      },
+      {
+        "text": "party March 1, 2027",
+        "ignore": [],
+        "result": {
+          "title": "party",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "March 1, 2027",
+              "start": 6,
+              "end": 19
+            }
+          ]
+        }
+      },
+      {
+        "text": "party March 1, 2027",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "party March 1, 2027",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "party March 1, 2027",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "party",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "March 1, 2027",
+              "start": 6,
+              "end": 19
+            }
+          ]
+        }
+      },
+      {
+        "text": "party March 1, 2027",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "party",
+          "due_date": "2027-03-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "March 1, 2027",
+              "start": 6,
+              "end": 19
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin 2027-02-01",
+        "ignore": [],
+        "result": {
+          "title": "Termin",
+          "due_date": "2027-02-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "2027-02-01",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin 2027-02-01",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Termin 2027-02-01",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Termin 2027-02-01",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Termin",
+          "due_date": "2027-02-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "2027-02-01",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin 2027-02-01",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Termin",
+          "due_date": "2027-02-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "2027-02-01",
+              "start": 7,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin 31.2.",
+        "ignore": [],
+        "result": {
+          "title": "Termin 31.2.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Termin 31.2.",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Termin 31.2.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Termin 31.2.",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Termin 31.2.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Termin 31.2.",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Termin 31.2.",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf um 14:30",
+        "ignore": [],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "14:30",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "um 14:30",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf um 14:30",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "14:30",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "um 14:30",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf um 14:30",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Anruf um 14:30",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf um 14:30",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "14:30",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "um 14:30",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf 9.15 Uhr",
+        "ignore": [],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "09:15",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "9.15 Uhr",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf 9.15 Uhr",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "09:15",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "9.15 Uhr",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf 9.15 Uhr",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Anruf 9.15 Uhr",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf 9.15 Uhr",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "09:15",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "9.15 Uhr",
+              "start": 6,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "call at 3pm",
+        "ignore": [],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "15:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "at 3pm",
+              "start": 5,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "call at 3pm",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "15:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "at 3pm",
+              "start": 5,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "call at 3pm",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "call at 3pm",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "call at 3pm",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "15:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "at 3pm",
+              "start": 5,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 12am",
+        "ignore": [],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "00:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "12am",
+              "start": 5,
+              "end": 9
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 12am",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "00:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "12am",
+              "start": 5,
+              "end": 9
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 12am",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "call 12am",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "call 12am",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "00:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "12am",
+              "start": 5,
+              "end": 9
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 7:45 pm",
+        "ignore": [],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "19:45",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "7:45 pm",
+              "start": 5,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 7:45 pm",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "19:45",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "7:45 pm",
+              "start": 5,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "call 7:45 pm",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "call 7:45 pm",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "call 7:45 pm",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "call",
+          "due_date": "2026-12-09",
+          "due_time": "19:45",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "7:45 pm",
+              "start": 5,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf um 25",
+        "ignore": [],
+        "result": {
+          "title": "Anruf um 25",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf um 25",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Anruf um 25",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf um 25",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Anruf um 25",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf um 25",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Anruf um 25",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf gegen 8 Uhr",
+        "ignore": [],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "08:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "gegen 8 Uhr",
+              "start": 6,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf gegen 8 Uhr",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "08:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "gegen 8 Uhr",
+              "start": 6,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anruf gegen 8 Uhr",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Anruf gegen 8 Uhr",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Anruf gegen 8 Uhr",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Anruf",
+          "due_date": "2026-12-09",
+          "due_time": "08:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "gegen 8 Uhr",
+              "start": 6,
+              "end": 17
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !1",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!1",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !1",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!1",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !1",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!1",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !1",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung !1",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung !mittel",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!mittel",
+              "start": 9,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !mittel",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!mittel",
+              "start": 9,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !mittel",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!mittel",
+              "start": 9,
+              "end": 16
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !mittel",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung !mittel",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung !!!",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!!",
+              "start": 9,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!!",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!!",
+              "start": 9,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!!",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!!",
+              "start": 9,
+              "end": 12
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!!",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung !!!",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung !!",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!!",
+              "start": 9,
+              "end": 11
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung !!",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung !!",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Hallo!hoch",
+        "ignore": [],
+        "result": {
+          "title": "Hallo!hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Hallo!hoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Hallo!hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Hallo!hoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Hallo!hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Hallo!hoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Hallo!hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Koffer #sommer urlaub packen",
+        "ignore": [],
+        "result": {
+          "title": "Koffer packen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": "s",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#sommer urlaub",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Koffer #sommer urlaub packen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Koffer packen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": "s",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#sommer urlaub",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Koffer #sommer urlaub packen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Koffer #sommer urlaub packen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Koffer #sommer urlaub packen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Koffer packen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": "s",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#sommer urlaub",
+              "start": 7,
+              "end": 21
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rasen #Gartenhaus",
+        "ignore": [],
+        "result": {
+          "title": "Rasen #Gartenhaus",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Gartenhaus",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rasen #Gartenhaus",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Gartenhaus",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rasen #Gartenhaus",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Gartenhaus",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rasen #Gartenhaus",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Unbekannt",
+        "ignore": [],
+        "result": {
+          "title": "Rasen #Unbekannt",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Unbekannt",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rasen #Unbekannt",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Unbekannt",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rasen #Unbekannt",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rasen #Unbekannt",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rasen #Unbekannt",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Heute-Show schauen",
+        "ignore": [],
+        "result": {
+          "title": "Heute-Show schauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Heute-Show schauen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Heute-Show schauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Heute-Show schauen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Heute-Show schauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Heute-Show schauen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Heute-Show schauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgenroutine planen",
+        "ignore": [],
+        "result": {
+          "title": "Morgenroutine planen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgenroutine planen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Morgenroutine planen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgenroutine planen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Morgenroutine planen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgenroutine planen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Morgenroutine planen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Version 1.2.3 testen",
+        "ignore": [],
+        "result": {
+          "title": "Version 1.2.3 testen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Version 1.2.3 testen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Version 1.2.3 testen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Version 1.2.3 testen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Version 1.2.3 testen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Version 1.2.3 testen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Version 1.2.3 testen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgen",
+        "ignore": [],
+        "result": {
+          "title": "Morgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Morgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Morgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Morgen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Morgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "  Brot   morgen  ",
+        "ignore": [],
+        "result": {
+          "title": "Brot",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "  Brot   morgen  ",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Brot   morgen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "  Brot   morgen  ",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Brot",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "  Brot   morgen  ",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Brot",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "morgen oder übermorgen anrufen",
+        "ignore": [],
+        "result": {
+          "title": "oder übermorgen anrufen",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        }
+      },
+      {
+        "text": "morgen oder übermorgen anrufen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "morgen oder übermorgen anrufen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "morgen oder übermorgen anrufen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "oder übermorgen anrufen",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        }
+      },
+      {
+        "text": "morgen oder übermorgen anrufen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "oder übermorgen anrufen",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 0,
+              "end": 6
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen um 10 Uhr",
+        "ignore": [],
+        "result": {
+          "title": "Zahnarzt",
+          "due_date": "2026-12-10",
+          "due_time": "10:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            },
+            {
+              "kind": "time",
+              "text": "um 10 Uhr",
+              "start": 16,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen um 10 Uhr",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Zahnarzt morgen",
+          "due_date": "2026-12-09",
+          "due_time": "10:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "um 10 Uhr",
+              "start": 16,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen um 10 Uhr",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Zahnarzt um 10 Uhr",
+          "due_date": "2026-12-10",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt morgen um 10 Uhr",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Zahnarzt",
+          "due_date": "2026-12-10",
+          "due_time": "10:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "morgen",
+              "start": 9,
+              "end": 15
+            },
+            {
+              "kind": "time",
+              "text": "um 10 Uhr",
+              "start": 16,
+              "end": 25
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin bis Freitag, dann Urlaub",
+        "ignore": [],
+        "result": {
+          "title": "Termin, dann Urlaub",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "bis Freitag",
+              "start": 7,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin bis Freitag, dann Urlaub",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Termin bis Freitag, dann Urlaub",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Termin bis Freitag, dann Urlaub",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Termin, dann Urlaub",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "bis Freitag",
+              "start": 7,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Termin bis Freitag, dann Urlaub",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Termin, dann Urlaub",
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "bis Freitag",
+              "start": 7,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Abgabe am 1. April um 9",
+        "ignore": [],
+        "result": {
+          "title": "Abgabe",
+          "due_date": "2027-04-01",
+          "due_time": "09:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 1. April",
+              "start": 7,
+              "end": 18
+            },
+            {
+              "kind": "time",
+              "text": "um 9",
+              "start": 19,
+              "end": 23
+            }
+          ]
+        }
+      },
+      {
+        "text": "Abgabe am 1. April um 9",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Abgabe am 1. April",
+          "due_date": "2026-12-09",
+          "due_time": "09:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "um 9",
+              "start": 19,
+              "end": 23
+            }
+          ]
+        }
+      },
+      {
+        "text": "Abgabe am 1. April um 9",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Abgabe um 9",
+          "due_date": "2027-04-01",
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 1. April",
+              "start": 7,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Abgabe am 1. April um 9",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Abgabe",
+          "due_date": "2027-04-01",
+          "due_time": "09:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "date",
+              "text": "am 1. April",
+              "start": 7,
+              "end": 18
+            },
+            {
+              "kind": "time",
+              "text": "um 9",
+              "start": 19,
+              "end": 23
+            }
+          ]
+        }
+      },
+      {
+        "text": "#Garten Rasen mähen !2 Samstag",
+        "ignore": [],
+        "result": {
+          "title": "Rasen mähen",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": 2,
+          "topic_id": "g",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Garten",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "kind": "priority",
+              "text": "!2",
+              "start": 20,
+              "end": 22
+            },
+            {
+              "kind": "date",
+              "text": "Samstag",
+              "start": 23,
+              "end": 30
+            }
+          ]
+        }
+      },
+      {
+        "text": "#Garten Rasen mähen !2 Samstag",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rasen mähen Samstag",
+          "due_date": null,
+          "due_time": null,
+          "priority": 2,
+          "topic_id": "g",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Garten",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "kind": "priority",
+              "text": "!2",
+              "start": 20,
+              "end": 22
+            }
+          ]
+        }
+      },
+      {
+        "text": "#Garten Rasen mähen !2 Samstag",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "#Garten Rasen mähen",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": 2,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "!2",
+              "start": 20,
+              "end": 22
+            },
+            {
+              "kind": "date",
+              "text": "Samstag",
+              "start": 23,
+              "end": 30
+            }
+          ]
+        }
+      },
+      {
+        "text": "#Garten Rasen mähen !2 Samstag",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rasen mähen!2",
+          "due_date": "2026-12-12",
+          "due_time": null,
+          "priority": null,
+          "topic_id": "g",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Garten",
+              "start": 0,
+              "end": 7
+            },
+            {
+              "kind": "date",
+              "text": "Samstag",
+              "start": 23,
+              "end": 30
+            }
+          ]
+        }
+      },
+      {
+        "text": "",
+        "ignore": [],
+        "result": {
+          "title": "",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Fußball 18 Uhr",
+        "ignore": [],
+        "result": {
+          "title": "Fußball",
+          "due_date": "2026-12-09",
+          "due_time": "18:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "18 Uhr",
+              "start": 8,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Fußball 18 Uhr",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Fußball",
+          "due_date": "2026-12-09",
+          "due_time": "18:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "18 Uhr",
+              "start": 8,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Fußball 18 Uhr",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Fußball 18 Uhr",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Fußball 18 Uhr",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Fußball",
+          "due_date": "2026-12-09",
+          "due_time": "18:00",
+          "priority": null,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "time",
+              "text": "18 Uhr",
+              "start": 8,
+              "end": 14
+            }
+          ]
+        }
+      },
+      {
+        "text": "Feb 29",
+        "ignore": [],
+        "result": {
+          "title": "Feb 29",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Feb 29",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Feb 29",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Feb 29",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Feb 29",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Feb 29",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Feb 29",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "29. Februar 2028",
+        "ignore": [],
+        "result": {
+          "title": "29. Februar 2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "29. Februar 2028",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "29. Februar 2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "29. Februar 2028",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "29. Februar 2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "29. Februar 2028",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "29. Februar 2028",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      }
+    ]
+  },
+  "summary": {
+    "me": "00000000-0000-4000-8000-00000000000a",
+    "tasks": [
+      {
+        "id": "10000000-0000-4000-8000-000000000315",
+        "title": "Müll",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a5",
+        "created_at": "2026-11-01T00:00:15.000Z",
+        "deleted_at": null,
+        "seq": 315,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000316",
+        "title": "Zahnarzt",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": "10:00",
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a6",
+        "created_at": "2026-11-01T00:00:16.000Z",
+        "deleted_at": null,
+        "seq": 316,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000317",
+        "title": "Elternabend",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": "19:00",
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a7",
+        "created_at": "2026-11-01T00:00:17.000Z",
+        "deleted_at": null,
+        "seq": 317,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000318",
+        "title": "Blumen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a8",
+        "created_at": "2026-11-01T00:00:18.000Z",
+        "deleted_at": null,
+        "seq": 318,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000319",
+        "title": "Steuer",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-18",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a9",
+        "created_at": "2026-11-01T00:00:19.000Z",
+        "deleted_at": null,
+        "seq": 319,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000320",
+        "title": "Fertig",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-21T07:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a0",
+        "created_at": "2026-11-01T00:00:20.000Z",
+        "deleted_at": null,
+        "seq": 320,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000321",
+        "title": "Delegiert",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-21",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": "00000000-0000-4000-8000-00000000000b",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a1",
+        "created_at": "2026-11-01T00:00:21.000Z",
+        "deleted_at": null,
+        "seq": 321,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000322",
+        "title": "Von Ben",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-22",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000b",
+        "assignee_id": "00000000-0000-4000-8000-00000000000a",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a2",
+        "created_at": "2026-11-01T00:00:22.000Z",
+        "deleted_at": null,
+        "seq": 322,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000323",
+        "title": "Alt",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-10",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000b",
+        "assignee_id": "00000000-0000-4000-8000-00000000000a",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a3",
+        "created_at": "2026-11-01T00:00:23.000Z",
+        "deleted_at": null,
+        "seq": 323,
+        "access": "full"
+      }
+    ],
+    "cases": [
+      {
+        "today": "2026-11-21",
+        "lang": "de",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Heute: 4 Aufgaben",
+          "body": "10:00 Zahnarzt, 19:00 Elternabend, Müll und 1 weitere · 2 überfällig",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "de"
+        }
+      },
+      {
+        "today": "2026-11-21",
+        "lang": "en",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Today: 4 tasks",
+          "body": "10:00 Zahnarzt, 19:00 Elternabend, Müll and 1 more · 2 overdue",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "en"
+        }
+      },
+      {
+        "today": "2026-11-22",
+        "lang": "de",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Heute: 1 Aufgabe",
+          "body": "Von Ben · 6 überfällig",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "de"
+        }
+      },
+      {
+        "today": "2026-11-22",
+        "lang": "en",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Today: 1 task",
+          "body": "Von Ben · 6 overdue",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "en"
+        }
+      },
+      {
+        "today": "2026-11-23",
+        "lang": "de",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Heute ist nichts Neues fällig",
+          "body": "7 überfällig",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "de"
+        }
+      },
+      {
+        "today": "2026-11-23",
+        "lang": "en",
+        "result": {
+          "type": "summary",
+          "tag": "summary",
+          "title": "Nothing new due today",
+          "body": "7 overdue",
+          "url": "/",
+          "actions": false,
+          "timestamp": 1,
+          "lang": "en"
+        }
+      },
+      {
+        "today": "2026-11-01",
+        "lang": "de",
+        "result": null
+      },
+      {
+        "today": "2026-11-01",
+        "lang": "en",
+        "result": null
+      }
+    ]
+  },
+  "topicIcons": {
+    "keys": [
+      "home",
+      "cart",
+      "work",
+      "travel",
+      "garden",
+      "school",
+      "book",
+      "heart",
+      "health",
+      "car",
+      "tools",
+      "gift",
+      "pet",
+      "baby",
+      "sport",
+      "money",
+      "food",
+      "party",
+      "music",
+      "camera",
+      "computer",
+      "cleaning",
+      "sun",
+      "star"
+    ],
+    "cases": [
+      {
+        "name": "Haushalt",
+        "shopping": false,
+        "icon": "home"
+      },
+      {
+        "name": "Haushalt",
+        "shopping": true,
+        "icon": "home"
+      },
+      {
+        "name": "Sommerurlaub",
+        "shopping": false,
+        "icon": "travel"
+      },
+      {
+        "name": "Sommerurlaub",
+        "shopping": true,
+        "icon": "travel"
+      },
+      {
+        "name": "Einkaufsliste",
+        "shopping": false,
+        "icon": "cart"
+      },
+      {
+        "name": "Einkaufsliste",
+        "shopping": true,
+        "icon": "cart"
+      },
+      {
+        "name": "Baumarkt",
+        "shopping": false,
+        "icon": "tools"
+      },
+      {
+        "name": "Baumarkt",
+        "shopping": true,
+        "icon": "tools"
+      },
+      {
+        "name": "Summer holiday",
+        "shopping": false,
+        "icon": "travel"
+      },
+      {
+        "name": "Summer holiday",
+        "shopping": true,
+        "icon": "travel"
+      },
+      {
+        "name": "Steuererklärung",
+        "shopping": false,
+        "icon": "money"
+      },
+      {
+        "name": "Steuererklärung",
+        "shopping": true,
+        "icon": "money"
+      },
+      {
+        "name": "Garten & Balkon",
+        "shopping": false,
+        "icon": "garden"
+      },
+      {
+        "name": "Garten & Balkon",
+        "shopping": true,
+        "icon": "garden"
+      },
+      {
+        "name": "Kitchen",
+        "shopping": false,
+        "icon": null
+      },
+      {
+        "name": "Kitchen",
+        "shopping": true,
+        "icon": "cart"
+      },
+      {
+        "name": "IT",
+        "shopping": false,
+        "icon": "computer"
+      },
+      {
+        "name": "IT",
+        "shopping": true,
+        "icon": "computer"
+      },
+      {
+        "name": "Rewe",
+        "shopping": false,
+        "icon": null
+      },
+      {
+        "name": "Rewe",
+        "shopping": true,
+        "icon": "cart"
+      },
+      {
+        "name": "Arbeit",
+        "shopping": false,
+        "icon": "work"
+      },
+      {
+        "name": "Arbeit",
+        "shopping": true,
+        "icon": "work"
+      },
+      {
+        "name": "Hund Bello",
+        "shopping": false,
+        "icon": "pet"
+      },
+      {
+        "name": "Hund Bello",
+        "shopping": true,
+        "icon": "pet"
+      },
+      {
+        "name": "Geburtstag Oma",
+        "shopping": false,
+        "icon": "gift"
+      },
+      {
+        "name": "Geburtstag Oma",
+        "shopping": true,
+        "icon": "gift"
+      },
+      {
+        "name": "Kinderzimmer",
+        "shopping": false,
+        "icon": "baby"
+      },
+      {
+        "name": "Kinderzimmer",
+        "shopping": true,
+        "icon": "baby"
+      },
+      {
+        "name": "Putzplan",
+        "shopping": false,
+        "icon": "cleaning"
+      },
+      {
+        "name": "Putzplan",
+        "shopping": true,
+        "icon": "cleaning"
+      },
+      {
+        "name": "Auto",
+        "shopping": false,
+        "icon": "car"
+      },
+      {
+        "name": "Auto",
+        "shopping": true,
+        "icon": "car"
+      },
+      {
+        "name": "Uni",
+        "shopping": false,
+        "icon": "school"
+      },
+      {
+        "name": "Uni",
+        "shopping": true,
+        "icon": "school"
+      },
+      {
+        "name": "Musik",
+        "shopping": false,
+        "icon": "music"
+      },
+      {
+        "name": "Musik",
+        "shopping": true,
+        "icon": "music"
+      },
+      {
+        "name": "Fotos 2026",
+        "shopping": false,
+        "icon": "camera"
+      },
+      {
+        "name": "Fotos 2026",
+        "shopping": true,
+        "icon": "camera"
+      },
+      {
+        "name": "Weihnachten",
+        "shopping": false,
+        "icon": "gift"
+      },
+      {
+        "name": "Weihnachten",
+        "shopping": true,
+        "icon": "gift"
+      },
+      {
+        "name": "Fitness",
+        "shopping": false,
+        "icon": "sport"
+      },
+      {
+        "name": "Fitness",
+        "shopping": true,
+        "icon": "sport"
+      },
+      {
+        "name": "Rezepte",
+        "shopping": false,
+        "icon": "food"
+      },
+      {
+        "name": "Rezepte",
+        "shopping": true,
+        "icon": "food"
+      },
+      {
+        "name": "Hochzeit",
+        "shopping": false,
+        "icon": "party"
+      },
+      {
+        "name": "Hochzeit",
+        "shopping": true,
+        "icon": "party"
+      },
+      {
+        "name": "Arzttermine",
+        "shopping": false,
+        "icon": "health"
+      },
+      {
+        "name": "Arzttermine",
+        "shopping": true,
+        "icon": "health"
+      },
+      {
+        "name": "Bücherliste",
+        "shopping": false,
+        "icon": "book"
+      },
+      {
+        "name": "Bücherliste",
+        "shopping": true,
+        "icon": "book"
+      },
+      {
+        "name": "Allerlei",
+        "shopping": false,
+        "icon": null
+      },
+      {
+        "name": "Allerlei",
+        "shopping": true,
+        "icon": "cart"
+      }
+    ]
+  },
+  "darkColors": [
+    {
+      "color": "#22706A",
+      "dark": "#4E8D88"
+    },
+    {
+      "color": "#3B7DBF",
+      "dark": "#4584C2"
+    },
+    {
+      "color": "#7A5BC7",
+      "dark": "#876BCD"
+    },
+    {
+      "color": "#C2417A",
+      "dark": "#C85487"
+    },
+    {
+      "color": "#C2412D",
+      "dark": "#CB5E4D"
+    },
+    {
+      "color": "#D08A1E",
+      "dark": "#D08A1E"
+    },
+    {
+      "color": "#6B8E23",
+      "dark": "#6B8E23"
+    },
+    {
+      "color": "#6B7280",
+      "dark": "#7A808D"
+    },
+    {
+      "color": "#35628A",
+      "dark": "#5D81A1"
+    },
+    {
+      "color": "#2E8B57",
+      "dark": "#38915F"
+    },
+    {
+      "color": "#8E6C3A",
+      "dark": "#997B4E"
+    },
+    {
+      "color": "#D35400",
+      "dark": "#D35400"
+    },
+    {
+      "color": "#C0392B",
+      "dark": "#CD6155"
+    },
+    {
+      "color": "#2E86C1",
+      "dark": "#2E86C1"
+    },
+    {
+      "color": "#000000",
+      "dark": "#808080"
+    },
+    {
+      "color": "#FFFFFF",
+      "dark": "#FFFFFF"
+    }
+  ]
 }

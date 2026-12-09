@@ -51,7 +51,7 @@ fun CommentsSection(vm: AppViewModel, data: AppData, me: String, taskId: String)
         style = MaterialTheme.typography.titleMedium,
     )
     comments.forEach { c ->
-        CommentRow(c, data.userName(c.authorId), own = c.authorId == me, onEdit = { editing = c }, onDelete = { confirm = c })
+        CommentRow(c, data.userName(c.authorId), data.usersById[c.authorId]?.avatar, own = c.authorId == me, onEdit = { editing = c }, onDelete = { confirm = c })
     }
 
     fun send() {
@@ -102,12 +102,9 @@ fun CommentsSection(vm: AppViewModel, data: AppData, me: String, taskId: String)
 }
 
 @Composable
-private fun CommentRow(c: Comment, author: String, own: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun CommentRow(c: Comment, author: String, photo: String?, own: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        val letters = author.split(' ', '-').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
-        Box(Modifier.padding(top = 2.dp).size(28.dp).background(parseHexColor(colorForId(c.authorId)), CircleShape), contentAlignment = Alignment.Center) {
-            Text(letters, color = Color.White, fontSize = 11.sp, style = MaterialTheme.typography.labelSmall)
-        }
+        UserAvatar(c.authorId, author, photo, 28.dp, Modifier.padding(top = 2.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(author, style = MaterialTheme.typography.labelLarge)

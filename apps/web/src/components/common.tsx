@@ -1,11 +1,15 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { colorForId, initials } from '../lib/format.ts';
+import { colorForId, initials, shownColor } from '../lib/format.ts';
 import { dismissToast, useToasts } from '../lib/ui-state.ts';
 import { useToastBottom } from '../lib/toast-lift.ts';
 import { t } from '@family-tasks/shared';
+import { useAvatarUrl } from '../lib/avatars.ts';
 
-export function Avatar({ id, name, size = 24 }: { id: string; name: string; size?: number }) {
+/** Profile photo (D-167) if the user has one, else initials on a colour of their own. */
+export function Avatar({ id, name, size = 24, photo }: { id: string; name: string; size?: number; photo?: string | null }) {
+  const url = useAvatarUrl(id, photo);
+  if (url) return <img className="avatar avatar--photo" src={url} width={size} height={size} alt={name} title={name} />;
   return (
     <span
       className="avatar"
@@ -19,7 +23,7 @@ export function Avatar({ id, name, size = 24 }: { id: string; name: string; size
 }
 
 export function ColorDot({ color, size = 10 }: { color: string | null; size?: number }) {
-  return <span className="dot" style={{ background: color ?? 'var(--text-subtle)', width: size, height: size }} aria-hidden />;
+  return <span className="dot" style={{ background: shownColor(color), width: size, height: size }} aria-hidden />;
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {

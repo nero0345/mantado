@@ -7,9 +7,9 @@ import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucid
 import { addDays, calendarWeeks, daysFrom, parseLocalDate, periodRange, shiftPeriod, tasksByDate, weekRows, type CalendarMode, type CalendarScope, type LocalDate, type Task, t, intlLocale, language } from '@family-tasks/shared';
 import { Avatar, Dialog, Segmented } from '../components/common.tsx';
 import { TaskRow, type RowContext } from '../components/TaskRow.tsx';
-import { useRowContext } from '../components/TaskList.tsx';
+import { MotionList, useRowContext } from '../components/TaskList.tsx';
 import { createTask } from '../lib/actions.ts';
-import { formatRelativeDate, userName } from '../lib/format.ts';
+import { formatRelativeDate, userName, shownColor } from '../lib/format.ts';
 import { useTasks } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
@@ -225,7 +225,7 @@ export function CalendarPage({ mode: rawMode, date: rawDate }: { mode: string; d
 
 function blockStyle(task: Task, ctx: RowContext): CSSProperties {
   const topic = task.topic_id ? ctx.topics.get(task.topic_id) : undefined;
-  return { '--event-color': topic?.color ?? 'var(--primary)' } as CSSProperties;
+  return { '--event-color': shownColor(topic?.color, 'var(--primary)'), '--event-solid': topic?.color ?? 'var(--primary)' } as CSSProperties;
 }
 
 function EventLabel({ task, ctx, time }: { task: Task; ctx: RowContext; time?: string }) {
@@ -234,7 +234,7 @@ function EventLabel({ task, ctx, time }: { task: Task; ctx: RowContext; time?: s
     <>
       {time && <span className="event__time">{time}</span>}
       <span className="event__title">{task.title}</span>
-      {other && <Avatar id={task.assignee_id!} name={userName(ctx.users, task.assignee_id)} size={16} />}
+      {other && <Avatar id={task.assignee_id!} name={userName(ctx.users, task.assignee_id)} size={16} photo={ctx.users.get(task.assignee_id!)?.avatar} />}
     </>
   );
 }
@@ -268,11 +268,11 @@ function Agenda({
               </button>
             </h2>
             {list.length > 0 ? (
-              <ul className="task-list">
+              <MotionList>
                 {list.map((t) => (
                   <TaskRow key={t.id} task={t} ctx={ctx} />
                 ))}
-              </ul>
+              </MotionList>
             ) : (
               <p className="agenda__empty">{t('Nichts geplant.')}</p>
             )}

@@ -30,6 +30,7 @@ Was noch zu tun ist, bevor das Repository öffentlich wird. Stand 08.12.2026. Di
 
 ## Sollte bald danach kommen
 
+- [ ] **Vorschaubild hochladen:** `docs/brand/social-preview.png` unter Settings › General › Social preview. Dann zeigen geteilte Links zum Repository das Bild statt des GitHub-Standards.
 - [x] **`SECURITY.md`** ist da (D-133).
 - [x] „Private vulnerability reporting“ ist an (08.12.2026).
 - [x] **`CONTRIBUTING.md`** (Englisch und Deutsch) und **Vorlagen für Issues** (Fehler, Wunsch, Sicherheitslücken verweisen auf die vertrauliche Meldung), D-142.

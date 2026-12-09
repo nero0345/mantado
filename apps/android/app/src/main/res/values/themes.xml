@@ -3,6 +3,11 @@
     <style name="Theme.Mantado" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/white</item>
     </style>
+    <!-- Only while the app starts (D-160): brand blue with the manta instead of a white flash,
+         MainActivity switches to Theme.Mantado before drawing. -->
+    <style name="Theme.Mantado.Launch" parent="Theme.Mantado">
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
     <!-- Quick view (D-111): see-through window, the card and the dimming are drawn in Compose. -->
     <style name="Theme.Mantado.Quick" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>

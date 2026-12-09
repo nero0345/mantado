@@ -18,8 +18,21 @@ import org.robolectric.annotation.GraphicsMode
 class CountWidgetTest {
     private val today = "2026-12-07"
 
-    private fun task(id: String, due: String?, status: String = TaskStatus.OPEN, assignee: String? = "me", creator: String = "me") =
-        Task(id = id, title = id, dueDate = due, status = status, creatorId = creator, assigneeId = assignee, createdAt = "2026-12-01T00:00:00.000Z")
+    private fun task(id: String, due: String?, status: String = TaskStatus.OPEN, assignee: String? = "me", creator: String = "me", doneOn: String = today) =
+        Task(
+            id = id, title = id, dueDate = due, status = status, creatorId = creator, assigneeId = assignee, createdAt = "2026-12-01T00:00:00.000Z",
+            doneAt = if (status == TaskStatus.DONE) "${doneOn}T12:00:00.000Z" else null,
+        )
+
+    @Test
+    fun anOverdueTaskTickedOffTodayCountsAsDone() {
+        val tasks = listOf(
+            task("late, now done", "2026-12-05", TaskStatus.DONE),
+            task("late", "2026-12-05"),
+            task("done yesterday", "2026-12-05", TaskStatus.DONE, doneOn = "2026-12-06"),
+        )
+        assertEquals(WidgetCount(open = 1, overdue = 1, done = 1), widgetCount(tasks, today, "me"))
+    }
 
     @Test
     fun countsMyOpenTasksOfTodayWithTheOverdueOnes() {

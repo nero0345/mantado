@@ -47,7 +47,7 @@ class WearBridgeTest {
             task("delegated", "2026-11-21", assignee = "ben"),
             task("old-done", "2026-11-18", status = TaskStatus.DONE),
         )
-        val topics = listOf(Topic("garden", "Garten", "#2e7d32", ownerId = "me", createdAt = "2026-11-01T00:00:00Z"))
+        val topics = listOf(Topic("garden", "Garten", "#2e7d32", ownerId = "me", createdAt = "2026-11-01T00:00:00Z", icon = "garden"))
         val files = listOf(
             Attachment("f1", "mow", "me", "plan.pdf", "application/pdf", 10, createdAt = "2026-11-01T00:00:00Z"),
             Attachment("f2", "mow", "me", "alt.pdf", "application/pdf", 10, createdAt = "2026-11-01T00:00:00Z", deletedAt = "2026-11-02T00:00:00Z"),
@@ -61,6 +61,7 @@ class WearBridgeTest {
         val mow = s.tasks.single { it.id == "mow" }
         assertEquals("Garten", mow.topic)
         assertEquals("#2e7d32", mow.topicColor)
+        assertEquals("garden", mow.topicIcon)
         assertEquals(1, mow.attachments)
         assertEquals(1 to 2, mow.subtasksDone to mow.subtasksTotal)
         assertTrue(s.tasks.single { it.id == "bakery" }.done)
@@ -116,5 +117,14 @@ class WearBridgeTest {
         // A capture resent without the seen list still creates nothing twice (the id is fixed).
         applyWatchActions(repo, listOf(WatchAction.Capture("9", "new-task", "Brot kaufen")), seen = emptySet())
         assertEquals(1, repo.allTasks().count { it.title == "Brot kaufen" })
+    }
+
+    @Test
+    fun dictationOnTheWatchUnderstandsDateAndTime() = runBlocking {
+        applyWatchActions(repo, listOf(WatchAction.Capture("1", "dentist", "Zahnarzt anrufen morgen um 10 Uhr")), seen = emptySet())
+        val task = repo.task("dentist")!!
+        assertEquals("Zahnarzt anrufen", task.title)
+        assertEquals(java.time.LocalDate.now().plusDays(1).toString(), task.dueDate)
+        assertEquals("10:00", task.dueTime)
     }
 }

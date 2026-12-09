@@ -96,6 +96,18 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
             WireJson.decodeFromString(text)
         }
 
+    /** New profile photo (D-167); the server crops it to a square. */
+    suspend fun uploadAvatar(file: File, mimeType: String): Me =
+        withContext(Dispatchers.IO) {
+            val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("file", "avatar", file.asRequestBody(mimeType.toMediaTypeOrNull()))
+                .build()
+            val text = execute("PUT", "/me/avatar", body).use { it.body.string() }
+            WireJson.decodeFromString(text)
+        }
+
+    suspend fun deleteAvatar(): Me = WireJson.decodeFromString(request("DELETE", "/me/avatar"))
+
     suspend fun deleteAttachment(id: String) {
         request("DELETE", "/attachments/$id")
     }
@@ -169,6 +181,9 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
     suspend fun registerPoll(id: String): Device =
         WireJson.decodeFromString(request("PUT", "/devices/$id/push", """{"kind":"poll"}"""))
 
+    /** What happened to a task (D-165), newest first, as text in this device's language. */
+    suspend fun taskHistory(id: String): TaskHistory = WireJson.decodeFromString(request("GET", "/tasks/$id/history"))
+
     suspend fun testPush(id: String) {
         request("POST", "/devices/$id/push/test")
     }
@@ -218,3 +233,9 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
     suspend fun sync(body: SyncRequest): SyncResponse =
         WireJson.decodeFromString(request("POST", "/sync", WireJson.encodeToString(SyncRequest.serializer(), body)))
 }
+
+@kotlinx.serialization.Serializable
+data class HistoryEntry(val id: Long, val actorId: String, val at: String, val kind: String, val text: String)
+
+@kotlinx.serialization.Serializable
+data class TaskHistory(val entries: List<HistoryEntry>)

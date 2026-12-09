@@ -24,6 +24,14 @@
           "platforms": ["android"]
         },
         {
+          "id": "quick-add",
+          "title": { "de": "Datum, Projekt und Priorität gleich mittippen", "en": "Type date, project and priority right away" },
+          "body": {
+            "de": "Beim Anlegen versteht Mantado ein paar Angaben im Text: „Zahnarzt morgen 10 Uhr #Haushalt !hoch“ wird zur Aufgabe „Zahnarzt“, morgen um 10:00, im Projekt Haushalt, mit hoher Priorität. Was erkannt wurde, steht unter dem Eingabefeld. Ein Tipp auf das × daneben lässt das Wort im Titel stehen.\n\n- Tage: heute, morgen, übermorgen, Montag bis Sonntag (immer der nächste), nächste Woche, in 3 Tagen, in 2 Wochen\n- Daten: 24.12., 3. Januar, 2027-01-03\n- Uhrzeiten: 10 Uhr, um 9, 14:30, 3pm\n- Projekt: # und der Name\n- Priorität: !hoch, !mittel, !niedrig oder !3, !2, !1\n\nDas klappt auch beim Diktieren und auf der Uhr. Englische Wörter wie „tomorrow“ oder „next monday“ gehen ebenso. In Einkaufslisten bleibt der Text, wie er ist.",
+            "en": "When you add a task, Mantado understands a few things in the text: “Dentist tomorrow 10am #Home !high” becomes the task “Dentist”, tomorrow at 10:00, in the project Home, with high priority. What was recognised shows below the input field. Tap the × next to it to keep the word in the title.\n\n- Days: today, tomorrow, Monday to Sunday (always the next one), next week, in 3 days, in 2 weeks\n- Dates: 24.12., January 3, 2027-01-03\n- Times: 10am, at 9, 14:30, 3pm\n- Project: # and the name\n- Priority: !high, !medium, !low or !3, !2, !1\n\nThis also works when dictating and on the watch. German words such as „morgen“ work too. In shopping lists the text stays as it is."
+          }
+        },
+        {
           "id": "inbox",
           "title": { "de": "Inbox, Heute und Kalender", "en": "Inbox, Today and calendar" },
           "body": {
@@ -45,8 +53,8 @@
           "id": "projects",
           "title": { "de": "Projekte und Einkaufslisten", "en": "Projects and shopping lists" },
           "body": {
-            "de": "Ein Projekt fasst zusammen, was zusammengehört, etwa „Haushalt“, „Garten“ oder „Urlaub“. Es ist privat, bis du es unter „Mit anderen teilen“ für ausgewählte Personen freigibst. Alle Mitglieder sehen alle Aufgaben darin. Teilen und Mitglieder verwaltet, wer das Projekt angelegt hat.\n\nEin Projekt lässt sich als Liste oder als Kanban-Board mit den Spalten Offen, In Arbeit und Erledigt zeigen.\n\nMit „Als Einkaufsliste anzeigen“ wird es eine schlichte Einkaufsliste: Eintrag um Eintrag tippen, mit einem Tipp abhaken. „Erledigte entfernen“ räumt die abgehakten weg.\n\nDie Einkaufsliste sortiert die Einträge nach Abteilungen wie im Laden, von Obst und Gemüse bis Haushalt. Passt eine Abteilung nicht, lässt sie sich in den Details des Eintrags ändern; das gilt dann für alle Mitglieder und für jeden späteren Eintrag mit diesem Namen. Eine Anzahl steht vorne im Titel („2 Milch“). Wer etwas einträgt, das schon auf der Liste steht, erhöht die Anzahl, statt es doppelt anzulegen. Mit + und − neben dem Eintrag ändert sie sich ebenfalls. Mengen mit Einheit wie „500 g Mehl“ bleiben, wie sie sind. Für Listen ohne Abteilungen, etwa für den Baumarkt, lässt sich „Nach Abteilungen sortieren“ in den Projekteinstellungen ausschalten.\n\nWird ein Projekt gelöscht, landen seine Aufgaben in der Inbox der Person, die sie angelegt hat. Eine Einkaufsliste nimmt ihre Einträge dagegen mit.",
-            "en": "A project groups what belongs together, say \"Household\", \"Garden\" or \"Holiday\". It is private until you open it to selected people under \"Share with others\". All members see all tasks in it. Sharing and members are managed by whoever created the project.\n\nA project can be shown as a list or as a Kanban board with the columns Open, In progress and Done.\n\n\"Show as shopping list\" turns it into a plain shopping list: type item after item, tick off with one tap. \"Remove done items\" clears the ticked-off ones.\n\nThe shopping list sorts items by department as in a shop, from fruit and vegetables to household. If a department is wrong, change it in the item's details; that applies to all members and to every later item with that name. A count goes at the front of the title (\"2 milk\"). Adding something that is already on the list raises its count instead of adding it twice, and + and − next to the item change it too. Amounts with a unit such as \"500 g flour\" stay as they are. For a list without departments, say for a DIY store, turn off \"Sort by department\" in the project settings.\n\nWhen a project is deleted, its tasks go to the Inbox of whoever created them. A shopping list takes its items with it instead."
+            "de": "Ein Projekt fasst zusammen, was zusammengehört, etwa „Haushalt“, „Garten“ oder „Urlaub“. Es ist privat, bis du es unter „Mit anderen teilen“ für ausgewählte Personen freigibst. Alle Mitglieder sehen alle Aufgaben darin. Teilen und Mitglieder verwaltet, wer das Projekt angelegt hat.\n\nJedes Projekt hat eine Farbe und, wenn du willst, ein Symbol. Beides steht überall, wo das Projekt auftaucht. Beim Anlegen schlägt Mantado ein Symbol nach dem Namen vor.\n\nEin Projekt lässt sich als Liste oder als Kanban-Board mit den Spalten Offen, In Arbeit und Erledigt zeigen.\n\nMit „Als Einkaufsliste anzeigen“ wird es eine schlichte Einkaufsliste: Eintrag um Eintrag tippen, mit einem Tipp abhaken. „Erledigte entfernen“ räumt die abgehakten weg.\n\nDie Einkaufsliste sortiert die Einträge nach Abteilungen wie im Laden, von Obst und Gemüse bis Haushalt. Passt eine Abteilung nicht, lässt sie sich in den Details des Eintrags ändern; das gilt dann für alle Mitglieder und für jeden späteren Eintrag mit diesem Namen. Eine Anzahl steht vorne im Titel („2 Milch“). Wer etwas einträgt, das schon auf der Liste steht, erhöht die Anzahl, statt es doppelt anzulegen. Mit + und − neben dem Eintrag ändert sie sich ebenfalls. Mengen mit Einheit wie „500 g Mehl“ bleiben, wie sie sind. Für Listen ohne Abteilungen, etwa für den Baumarkt, lässt sich „Nach Abteilungen sortieren“ in den Projekteinstellungen ausschalten.\n\nWird ein Projekt gelöscht, landen seine Aufgaben in der Inbox der Person, die sie angelegt hat. Eine Einkaufsliste nimmt ihre Einträge dagegen mit.",
+            "en": "A project groups what belongs together, say \"Household\", \"Garden\" or \"Holiday\". It is private until you open it to selected people under \"Share with others\". All members see all tasks in it. Sharing and members are managed by whoever created the project.\n\nEvery project has a colour and, if you like, a symbol. Both show wherever the project appears. When you create one, Mantado suggests a symbol from its name.\n\nA project can be shown as a list or as a Kanban board with the columns Open, In progress and Done.\n\n\"Show as shopping list\" turns it into a plain shopping list: type item after item, tick off with one tap. \"Remove done items\" clears the ticked-off ones.\n\nThe shopping list sorts items by department as in a shop, from fruit and vegetables to household. If a department is wrong, change it in the item's details; that applies to all members and to every later item with that name. A count goes at the front of the title (\"2 milk\"). Adding something that is already on the list raises its count instead of adding it twice, and + and − next to the item change it too. Amounts with a unit such as \"500 g flour\" stay as they are. For a list without departments, say for a DIY store, turn off \"Sort by department\" in the project settings.\n\nWhen a project is deleted, its tasks go to the Inbox of whoever created them. A shopping list takes its items with it instead."
           }
         },
         {
@@ -55,6 +63,14 @@
           "body": {
             "de": "In den Details einer Aufgabe wählst du unter „Zuständig“, wer sie erledigen soll. Die Person sieht sie dann unter „Meine“ und wird daran erinnert, auch wenn sie das Projekt selbst nicht sehen kann. Du findest die Aufgabe unter „Delegiert“.\n\nWer zuständig ist, kann Status, Datum, Uhrzeit und Unteraufgaben ändern. Hinweise auf Änderungen bekommt nur, wer die Aufgabe erledigen soll.\n\nIn den Einstellungen legst du unter „Neue Aufgaben zuweisen“ fest, an wen neue Aufgaben gehen, wenn du nichts anderes wählst.",
             "en": "In a task's details you choose under \"Assignee\" who is to do it. That person then sees it under \"Mine\" and gets reminded, even without seeing the project itself. You find the task under \"Delegated\".\n\nThe assignee can change status, date, time and subtasks. Only the person who is to do a task gets notices about changes.\n\nIn the settings, \"Assign new tasks\" sets who new tasks go to unless you pick someone else."
+          }
+        },
+        {
+          "id": "profile-photo",
+          "title": { "de": "Profilfoto", "en": "Profile photo" },
+          "body": {
+            "de": "Unter Einstellungen › Profil wählst du ein Foto. Mantado schneidet es quadratisch zu. Die anderen sehen es bei deinen Kommentaren, an Aufgaben, die dir zugewiesen sind, und im Kopf geteilter Projekte. Ohne Foto stehen dort deine Initialen.\n\nDas Foto liegt auf eurem Server. In der Android-App ohne Server gibt es keine Fotos.",
+            "en": "Under Settings › Profile you choose a photo. Mantado crops it to a square. Others see it with your comments, on tasks assigned to you and in the header of shared projects. Without a photo they see your initials.\n\nThe photo is stored on your server. The Android app without a server has no photos."
           }
         },
         {
@@ -79,6 +95,41 @@
           "body": {
             "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort und Unteraufgaben; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer und werden in den Einstellungen verwaltet.",
             "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location and subtasks; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for all users and are managed in the settings."
+          }
+        },
+        {
+          "id": "multi-select",
+          "title": { "de": "Mehrere Aufgaben auf einmal", "en": "Several tasks at once" },
+          "body": {
+            "de": "Mit Strg- oder Umschalt-Klick auf eine Aufgabe (am Mac ⌘) wählst du sie aus, auf dem Touchscreen mit langem Drücken. Solange etwas ausgewählt ist, wählt jeder weitere Klick aus, statt zu öffnen. Unten erscheint eine Leiste: Erledigt, Datum, Projekt und Löschen. Danach kannst du alles mit „Rückgängig“ zurücknehmen. Esc hebt die Auswahl auf.\n\nAufgaben, die dir nur zugewiesen sind, kannst du abhaken und verschieben, aber nicht in ein anderes Projekt legen oder löschen.",
+            "en": "Ctrl- or Shift-click a task (⌘ on a Mac) to select it, or press and hold on a touch screen. While something is selected, every further click selects instead of opening. A bar appears at the bottom: Done, Date, Project and Delete. Afterwards “Undo” takes it all back. Esc clears the selection.\n\nTasks that are only assigned to you can be ticked off and rescheduled, but not moved to another project or deleted."
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "multi-select-android",
+          "title": { "de": "Mehrere Aufgaben auf einmal", "en": "Several tasks at once" },
+          "body": {
+            "de": "Lange auf eine Aufgabe drücken wählt sie aus. Solange etwas ausgewählt ist, wählt jeder weitere Tipp aus, statt zu öffnen. Unten erscheint eine Leiste: Erledigt, Datum, Projekt und Löschen. Danach kannst du alles mit „Rückgängig“ zurücknehmen. Zurück hebt die Auswahl auf.\n\nAufgaben, die dir nur zugewiesen sind, kannst du abhaken und verschieben, aber nicht in ein anderes Projekt legen oder löschen.",
+            "en": "Press and hold a task to select it. While something is selected, every further tap selects instead of opening. A bar appears at the bottom: Done, Date, Project and Delete. Afterwards “Undo” takes it all back. Back clears the selection.\n\nTasks that are only assigned to you can be ticked off and rescheduled, but not moved to another project or deleted."
+          },
+          "platforms": ["android"]
+        },
+        {
+          "id": "shortcuts",
+          "title": { "de": "Tastenkürzel und Suche", "en": "Keyboard shortcuts and search" },
+          "body": {
+            "de": "Strg K (am Mac ⌘K) öffnet die Suche: Seiten, Projekte und Aufgaben, und wenn nichts passt, legt Enter eine neue Aufgabe in der Inbox an. Weitere Kürzel:\n\n- n: neue Aufgabe\n- /: suchen\n- j und k: nächste und vorige Aufgabe\n- x: abhaken\n- g und dann s, t, c oder p: Start, Aufgaben, Kalender, Projekte\n- ?: alle Kürzel anzeigen",
+            "en": "Ctrl K (⌘K on a Mac) opens the search: pages, projects and tasks, and if nothing matches, Enter adds a new task to the inbox. More shortcuts:\n\n- n: new task\n- /: search\n- j and k: next and previous task\n- x: tick off\n- g and then s, t, c or p: Start, Tasks, Calendar, Projects\n- ?: show all shortcuts"
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "history",
+          "title": { "de": "Wer hat was geändert?", "en": "Who changed what?" },
+          "body": {
+            "de": "Bei Aufgaben, an denen auch andere mitarbeiten, steht in den Details unter den Kommentaren „Verlauf“. Dort steht zum Beispiel „Ben hat das Datum auf Fr., 11.12. gelegt“. Mehrere schnelle Änderungen derselben Person zählen als eine. Den Verlauf führt der Server, er braucht also eine Verbindung. Änderungen von vor dem Update des Servers stehen nicht darin.",
+            "en": "Tasks other people work on too show “History” in the details, below the comments, for example “Ben moved the date to Fri 11/12”. Several quick edits by the same person count as one. The server keeps the history, so it needs a connection. Changes from before the server was updated are not in it."
           }
         },
         {
@@ -163,6 +214,14 @@
           "body": {
             "de": "Unter „Benachrichtigungen“ stellst du für jedes Gerät eine Ruhezeit ein, zum Beispiel 22 bis 7 Uhr, und an welchen Wochentagen es sich melden darf. In der Ruhezeit und an abgewählten Tagen bleibt dieses Gerät still. Die anderen Geräte melden sich weiter, wie bei ihnen eingestellt.\n\nSo kann das Arbeitshandy am Wochenende schweigen, während das private sich meldet.",
             "en": "Under \"Notifications\" you set quiet hours for each device, say 10 pm to 7 am, and on which weekdays it may notify you. During quiet hours and on unselected days this device stays silent. The other devices keep notifying you as set on them.\n\nThat way the work phone can stay silent at the weekend while the private one speaks up."
+          }
+        },
+        {
+          "id": "daily-summary",
+          "title": { "de": "Morgen-Zusammenfassung", "en": "Morning summary" },
+          "body": {
+            "de": "In den Einstellungen unter Benachrichtigungen kannst du dir jeden Tag zu einer festen Uhrzeit eine Übersicht schicken lassen: wie viele Aufgaben heute anstehen, die ersten davon mit Uhrzeit, und wie viele überfällig sind. An Tagen ohne Fälliges kommt nichts. In der Ruhezeit eines Geräts bleibt es dort still.\n\nDie Uhrzeit gilt für alle deine Geräte. Die Android-App plant die Zusammenfassung selbst, der Browser bekommt sie vom Server.",
+            "en": "Under Settings › Notifications you can get an overview every day at a fixed time: how many tasks are due today, the first of them with their time, and how many are overdue. On days with nothing due nothing comes. A device in its quiet hours stays silent.\n\nThe time applies to all your devices. The Android app plans the summary itself, the browser gets it from the server."
           }
         },
         {

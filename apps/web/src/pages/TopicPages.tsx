@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Pencil, Plus, ShoppingCart, Users } from 'lucide-react';
-import { NO_TOPIC_FILTER, buildKanban, buildTopicList, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
-import { ColorDot, Dialog, Segmented } from '../components/common.tsx';
+import { NO_TOPIC_FILTER, buildKanban, buildTopicList, guessTopicIcon, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
+import { Avatar, Dialog, Segmented } from '../components/common.tsx';
 import { Kanban } from '../components/Kanban.tsx';
 import { ShoppingList, addToShoppingList } from '../components/ShoppingList.tsx';
 import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
@@ -10,6 +10,7 @@ import { createTopic, deleteTopic, updateTopic } from '../lib/actions.ts';
 import { TOPIC_COLORS, userName } from '../lib/format.ts';
 import { useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
 import { FlatWaveBand, WaveHeader } from '../components/PageHeader.tsx';
+import { TopicIconPicker, TopicMark } from '../components/TopicIcon.tsx';
 
 export function TopicsPage() {
   const topics = useTopics();
@@ -45,7 +46,7 @@ export function TopicsPage() {
             {topics.map((topic) => (
               <li key={topic.id}>
                 <Link href={`/topics/${topic.id}`} className="card-list__item">
-                  <ColorDot color={topic.color} size={12} />
+                  <TopicMark topic={topic} size={12} />
                   <span className="card-list__title">{topic.name}</span>
                   {topic.shared && (
                     <span className="chip">
@@ -77,6 +78,10 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
   const [members, setMembers] = useState<string[]>(topic?.member_ids ?? []);
   const [shopping, setShopping] = useState(topic?.shopping ?? false);
   const [sorted, setSorted] = useState(topic?.shopping_sorted ?? true);
+  // A new project gets a symbol guessed from its name until one is picked (D-166).
+  const [icon, setIcon] = useState<string | null>(topic?.icon ?? null);
+  const [iconPicked, setIconPicked] = useState(!!topic);
+  const shownIcon = iconPicked ? icon : guessTopicIcon(name, shopping);
   const others = users.filter((u) => u.id !== (topic?.owner_id ?? me) && !u.disabled);
 
   const save = async () => {
@@ -87,10 +92,11 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
         color,
         shopping,
         shopping_sorted: sorted,
+        ...(shownIcon !== (topic.icon ?? null) ? { icon: shownIcon } : {}),
         ...(isOwner ? { shared, member_ids: shared ? members : [] } : {}),
       });
     } else {
-      const created = await createTopic({ name, color, shared, member_ids: shared ? members : [], shopping, shopping_sorted: sorted });
+      const created = await createTopic({ name, color, icon: shownIcon, shared, member_ids: shared ? members : [], shopping, shopping_sorted: sorted });
       navigate(`/topics/${created.id}`);
     }
     onClose();
@@ -125,6 +131,17 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
               />
             ))}
           </div>
+        </div>
+        <div className="field">
+          <span className="field__label">{t('Symbol')}</span>
+          <TopicIconPicker
+            value={shownIcon}
+            color={color}
+            onChange={(v) => {
+              setIcon(v);
+              setIconPicked(true);
+            }}
+          />
         </div>
         <label className="toggle">
           <input type="checkbox" checked={shopping} onChange={(e) => setShopping(e.target.checked)} />
@@ -248,14 +265,19 @@ export function TopicPage({ id }: { id: string }) {
       <div className={`page page--with-quickadd${kanban ? ' page--wide' : ''}`}>
         <header className="page__header">
           <h1>
-            {topic.shopping ? <ShoppingCart size={20} aria-hidden /> : <ColorDot color={topic.color} size={14} />} {topic.name}
+            {topic.shopping && !topic.icon ? <ShoppingCart size={20} aria-hidden /> : <TopicMark topic={topic} size={14} />} {topic.name}
           </h1>
           <button className="icon-btn" onClick={() => setEditing(true)} aria-label={t('Projekt bearbeiten')}>
             <Pencil size={18} />
           </button>
           {topic.shared && (
-            <span className="page__subtitle">
-              <Users size={14} /> {members.join(', ')}
+            <span className="page__subtitle members">
+              <span className="avatar-stack" aria-hidden>
+                {memberIds.slice(0, 6).map((id) => (
+                  <Avatar key={id} id={id} name={userName(ctx.users, id)} size={26} photo={ctx.users.get(id)?.avatar} />
+                ))}
+              </span>
+              <span className="members__names">{members.join(', ')}</span>
             </span>
           )}
         </header>

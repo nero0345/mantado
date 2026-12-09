@@ -1,4 +1,4 @@
-import { addDays, intlLocale, N_, parseLocalDate, t, type SyncUser } from '@family-tasks/shared';
+import { addDays, darkVariant, intlLocale, N_, parseLocalDate, t, type SyncUser } from '@family-tasks/shared';
 
 const weekdayDate = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 const shortDate = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -31,6 +31,16 @@ export function userName(users: Map<string, SyncUser>, id: string | null | undef
 }
 
 export const TOPIC_COLORS = ['#22706A', '#3B7DBF', '#7A5BC7', '#C2417A', '#C2412D', '#D08A1E', '#6B8E23', '#6B7280'];
+
+/**
+ * A project or label colour for display: as chosen on light schemes, lightened on dark ones (D-171).
+ * The switch is the CSS variable --dark-mix (0 % light, 100 % dark), so a theme change needs no re-render.
+ */
+export function shownColor(hex: string | null | undefined, fallback = 'var(--text-subtle)'): string {
+  if (!hex) return fallback;
+  const dark = darkVariant(hex);
+  return dark === hex ? hex : `color-mix(in srgb, ${hex}, ${dark} var(--dark-mix, 0%))`;
+}
 
 export function colorForId(id: string): string {
   let h = 0;

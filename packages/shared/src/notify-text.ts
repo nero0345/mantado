@@ -7,8 +7,8 @@ import type { LocalDate, Task, Uuid } from './types.ts';
 
 /** Payload of a push message; also what the web client shows for local reminders. */
 export interface NotificationMessage {
-  /** dismiss: shows nothing, closes the notifications listed in tags. */
-  type: 'reminder' | 'task' | 'test' | 'dismiss';
+  /** dismiss: shows nothing, closes the notifications listed in tags. summary: the day's overview (D-164). */
+  type: 'reminder' | 'task' | 'test' | 'dismiss' | 'summary';
   /** Same tag on all devices; a newer message with the same tag replaces the older one. */
   tag: string;
   title: string;

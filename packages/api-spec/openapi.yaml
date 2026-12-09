@@ -205,6 +205,68 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /me/avatar:
+    put:
+      tags: [users]
+      operationId: setMyAvatar
+      summary: Set the profile photo (multipart, at most 10 MB)
+      description: |
+        The server crops the picture to a square of 256 pixels and keeps it as WebP (D-167). The
+        user's `avatar` changes, so every device learns about it with the next sync.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: File larger than 10 MB }
+    delete:
+      tags: [users]
+      operationId: deleteMyAvatar
+      summary: Remove the profile photo; the apps show initials again
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /users/{id}/avatar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [users]
+      operationId: getAvatar
+      summary: Profile photo of a user (WebP, 256 × 256)
+      description: |
+        Any signed-in user may fetch it. With `v` equal to the user's current `avatar` the answer
+        may be cached for good; the next photo has another `v`.
+      parameters:
+        - name: v
+          in: query
+          required: false
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: The picture
+          content:
+            image/webp:
+              schema: { type: string, contentMediaType: image/webp }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /me/password:
     post:
       tags: [users]
@@ -602,6 +664,24 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /tasks/{id}/history:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [tasks]
+      operationId: getTaskHistory
+      description: >
+        What happened to the task (D-165), newest first, at most 50 entries. The texts are in the
+        language of the asking device. Several quick edits of the same kind by one person are one entry.
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaskHistory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /tasks/{id}:
     parameters:
@@ -1056,6 +1136,9 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         username: { type: string }
         display_name: { type: string }
+        avatar:
+          type: [string, 'null']
+          description: Version of the profile photo (D-167), to fetch /users/{id}/avatar?v=…; null = initials. Optional, older servers do not send it.
         role: { $ref: '#/components/schemas/Role' }
         disabled: { type: boolean }
         created_at: { $ref: '#/components/schemas/Timestamp' }
@@ -1068,6 +1151,9 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         username: { type: string }
         display_name: { type: string }
+        avatar:
+          type: [string, 'null']
+          description: Version of the profile photo (D-167), to fetch /users/{id}/avatar?v=…; null = initials. Optional, older servers do not send it.
         role: { $ref: '#/components/schemas/Role' }
         disabled: { type: boolean }
         created_at: { $ref: '#/components/schemas/Timestamp' }
@@ -1087,9 +1173,31 @@ components:
         assign_new_tasks_to_me:
           type: boolean
           description: 'New tasks are assigned to their creator instead of nobody; the clients apply it when creating'
+        daily_summary_time:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: 'Time of the morning summary (HH:MM, household time zone), null = off (D-164)'
         timezone:
           type: string
           description: 'Household time zone of the server (IANA), used for reminder times'
+
+    TaskHistory:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            type: object
+            required: [id, actor_id, at, kind, text]
+            properties:
+              id: { type: integer }
+              actor_id: { $ref: '#/components/schemas/Uuid' }
+              at: { $ref: '#/components/schemas/Timestamp' }
+              kind:
+                type: string
+                enum: [created, title, due, status, assignee, topic, priority, details, subtask_added, subtask_done]
+              text: { type: string, description: 'E.g. "Ben hat das Datum auf Fr., 11.12. gelegt"' }
 
     MePatch:
       type: object
@@ -1103,6 +1211,9 @@ components:
           pattern: '^([01]\d|2[0-3]):[0-5]\d$'
         allday_reminder_days_before: { type: integer, minimum: 0, maximum: 7 }
         assign_new_tasks_to_me: { type: boolean }
+        daily_summary_time:
+          type: [string, 'null']
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
 
     ChangePasswordRequest:
       type: object
@@ -1391,6 +1502,9 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         name: { type: string }
         color: { type: [string, 'null'] }
+        icon:
+          type: [string, 'null']
+          description: Symbol of the project (D-166), a key like `home` or `cart`. Clients show a dot for keys they do not know. Optional, older servers do not send it.
         owner_id: { $ref: '#/components/schemas/Uuid' }
         shared: { type: boolean }
         member_ids:
@@ -1424,6 +1538,10 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/Color' }
             - { type: 'null' }
+        icon:
+          type: [string, 'null']
+          pattern: '^[a-z0-9-]{1,30}$'
+          description: Symbol of the project (D-166). Any member may change it.
         shared: { type: boolean }
         member_ids:
           type: array
@@ -1454,6 +1572,10 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/Color' }
             - { type: 'null' }
+        icon:
+          type: [string, 'null']
+          pattern: '^[a-z0-9-]{1,30}$'
+          description: Symbol of the project (D-166). Any member may change it.
         shared: { type: boolean }
         member_ids:
           type: array
@@ -1604,6 +1726,9 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         username: { type: string }
         display_name: { type: string }
+        avatar:
+          type: [string, 'null']
+          description: Version of the profile photo (D-167), to fetch /users/{id}/avatar?v=…; null = initials. Optional, older servers do not send it.
         role: { $ref: '#/components/schemas/Role' }
         disabled: { type: boolean }
         created_at: { $ref: '#/components/schemas/Timestamp' }

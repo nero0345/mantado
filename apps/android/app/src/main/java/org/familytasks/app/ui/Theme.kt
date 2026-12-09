@@ -67,5 +67,11 @@ fun colorForId(id: String): String {
 fun parseHexColor(hex: String): androidx.compose.ui.graphics.Color =
     runCatching { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(androidx.compose.ui.graphics.Color(0xFF35628A))
 
+/** A project or label colour for display: lighter on dark schemes so it stays visible (D-171). */
+@androidx.compose.runtime.Composable
+fun shownColor(hex: String): androidx.compose.ui.graphics.Color =
+    parseHexColor(if (LocalDarkTheme.current) org.familytasks.wearlink.Colors.darkVariant(hex) else hex)
+
+@androidx.compose.runtime.Composable
 fun topicColor(topic: org.familytasks.app.core.Topic?): androidx.compose.ui.graphics.Color? =
-    topic?.let { parseHexColor(it.color ?: colorForId(it.id)) }
+    topic?.let { shownColor(it.color ?: colorForId(it.id)) }

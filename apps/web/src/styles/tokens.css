@@ -35,6 +35,8 @@
 
 /* Dark schemes: set by lib/theme.ts from the system or the choice in the settings (D-114, D-118). */
 :root[data-theme='dark'] {
+  /* Project and label colours switch to their lighter variant (shownColor in lib/format.ts, D-171). */
+  --dark-mix: 100%;
   --shadow-float: 0 8px 24px rgb(0 0 0 / 40%), 0 1px 3px rgb(0 0 0 / 30%);
 }
 

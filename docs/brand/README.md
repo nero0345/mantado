@@ -11,7 +11,8 @@ Logo, Farben und daraus erzeugte Icons. Welche Farbe wofür steht, steht in `doc
 | `mantado-symbol-white.svg` | Dasselbe mit weißem Körper, für blaue oder dunkle Hintergründe. |
 | `mantado-app-icon.svg`, `-1024.png` | App-Icon: abgerundetes blaues Quadrat mit weißem Manta. |
 | `mantado-wordmark.png` | Schriftzug „Mantado“ aus dem Paket, am linken Rand um einen Rest der Flügelspitze gekürzt. |
-| `tools/` | Masken, nachgezeichnete Pfade und Skripte, mit denen die Dateien oben und die App-Icons entstanden sind. |
+| `social-preview.png` | Vorschaubild für GitHub (1280 × 640), erscheint, wenn jemand den Link zum Repository teilt. Wird unter Settings › General › Social preview hochgeladen; per API geht das nicht. |
+| `tools/` | Masken, nachgezeichnete Pfade und Skripte, mit denen die Dateien oben und die App-Icons entstanden sind. `tools/make-cards.mjs` erzeugt das Vorschaubild und die gerahmten Bilder `docs/screenshots/<Sprache>-hero.png` aus den Screenshots, `tools/gen-lucide-kotlin.mjs` die Projektsymbole für Android und die Uhr (D-171). |
 
 Farben: Primär `#35628A`, Akzent `#A9CDE3`, Ink `#243342`, Hintergrund `#F4F8FB`. Für den Dunkelmodus kommt Tiefsee `#13202C` dazu, die übrigen dunklen Töne stehen in `docs/DESIGN.md`.
 

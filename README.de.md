@@ -26,7 +26,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/de-start.png" width="800" alt="Startseite mit Überfälligem, heute und morgen">
+  <img src="docs/screenshots/de-hero.png" width="900" alt="Mantado im Browser und am Handy: Startseite mit Überfälligem, heute und morgen">
 </p>
 
 <table>

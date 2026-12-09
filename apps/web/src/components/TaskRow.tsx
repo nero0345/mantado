@@ -20,10 +20,12 @@ import { describeRecurrence, isDelegatedByMe, subtasksOf, type Label, type Subta
 import { updateTask } from '../lib/actions.ts';
 import { haptic, tick } from '../lib/tick.ts';
 import { deleteWithUndo } from '../lib/undo-delete.ts';
-import { formatRelativeDate, userName } from '../lib/format.ts';
+import { formatRelativeDate, userName, shownColor } from '../lib/format.ts';
 import { openTask, showToast } from '../lib/ui-state.ts';
-import { Avatar, ColorDot } from './common.tsx';
+import { selectedIds, toggleSelected, useSelection } from '../lib/selection.ts';
+import { Avatar } from './common.tsx';
 import { PostponeMenu, PostponePopover } from './PostponeMenu.tsx';
+import { TopicMark } from './TopicIcon.tsx';
 
 export interface RowContext {
   me: string;
@@ -165,11 +167,24 @@ export function TaskRow({
     (dir) => dir === 'right' || left !== null,
   );
 
+  const selection = useSelection();
+  const selected = selection.has(task.id);
+  const press = useLongPress(() => {
+    haptic();
+    toggleSelected(task.id);
+  });
+  // With a selection running, a tap picks; Ctrl/Cmd/Shift-click starts one (D-163).
+  const openOrSelect = (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
+    if (press.fired()) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || selectedIds().size > 0) toggleSelected(task.id);
+    else openTask(task.id);
+  };
+
   const take = () =>
     void updateTask(task.id, { assignee_id: ctx.me }).then(() => showToast(t('„{title}“ übernommen', { title: task.title })));
 
   return (
-    <li className={`task-row${done ? ' is-done' : ''}`}>
+    <li className={`task-row${done ? ' is-done' : ''}${selected ? ' is-selected' : ''}`} data-id={task.id}>
       <div className="task-row__main">
         {swipe.dir && (
           <div className={`task-row__swipe task-row__swipe--${swipe.dir}${swipe.dir === 'left' && done ? ' task-row__swipe--delete' : ''}`} aria-hidden>
@@ -188,7 +203,7 @@ export function TaskRow({
             )}
           </div>
         )}
-        <div className="task-row__inner" ref={swipe.ref} {...swipe.handlers} style={topic ? ({ '--stripe': topic.color } as CSSProperties) : undefined}>
+        <div className="task-row__inner" ref={swipe.ref} {...swipe.handlers} style={topic ? ({ '--stripe': shownColor(topic.color) } as CSSProperties) : undefined}>
           <button
             className={`check${done ? ' is-checked' : ''}${task.priority === 3 ? ' check--high' : ''}`}
             ref={checkRef}
@@ -200,7 +215,7 @@ export function TaskRow({
               <Check size={14} strokeWidth={3} />
             </span>
           </button>
-          <button className="task-row__body" onClick={() => openTask(task.id)}>
+          <button className="task-row__body" onClick={openOrSelect} {...press.handlers} aria-pressed={selection.size > 0 ? selected : undefined}>
             <span className="task-row__title">{task.title}</span>
             <span className="task-row__meta">
               {task.status === 'in_progress' && <span className="chip chip--progress">{t('In Arbeit')}</span>}
@@ -220,7 +235,7 @@ export function TaskRow({
               )}
               {showTopic && topic && (
                 <span className="meta">
-                  <ColorDot color={topic.color} size={8} /> {topic.name}
+                  <TopicMark topic={topic} size={8} /> {topic.name}
                 </span>
               )}
               {task.location && (
@@ -241,7 +256,7 @@ export function TaskRow({
               {task.label_ids.map((id) => {
                 const label = ctx.labels.get(id);
                 return label ? (
-                  <span key={id} className="chip" style={{ '--chip-color': label.color ?? 'var(--text-subtle)' } as CSSProperties}>
+                  <span key={id} className="chip" style={{ '--chip-color': shownColor(label.color) } as CSSProperties}>
                     {label.name}
                   </span>
                 ) : null;
@@ -267,7 +282,7 @@ export function TaskRow({
               <Flag size={16} className={`prio ${PRIORITY_CLASS[task.priority]}`} aria-label={t('Priorität {n}', { n: task.priority })} />
             )}
             {task.assignee_id && task.assignee_id !== ctx.me && (
-              <Avatar id={task.assignee_id} name={userName(ctx.users, task.assignee_id)} size={24} />
+              <Avatar id={task.assignee_id} name={userName(ctx.users, task.assignee_id)} size={24} photo={ctx.users.get(task.assignee_id)?.avatar} />
             )}
             {canTake && (
               <button className="take-btn" aria-label={t('„{title}“ übernehmen', { title: task.title })} title={t('Übernehmen')} onClick={take}>
@@ -283,6 +298,44 @@ export function TaskRow({
       {postponing && <PostponePopover task={task} anchor={swipe.ref} onClose={() => setPostponing(false)} />}
     </li>
   );
+}
+
+const LONG_PRESS_MS = 500;
+
+/** A finger held still on a row for half a second; a swipe or scroll cancels it. */
+function useLongPress(onLongPress: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const firedAt = useRef(0);
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    start.current = null;
+  };
+  return {
+    /** True right after a long press, so the click that follows does nothing. */
+    fired: () => Date.now() - firedAt.current < 800,
+    handlers: {
+      onPointerDown: (e: PointerEvent) => {
+        if (e.pointerType === 'mouse' || !e.isPrimary) return;
+        start.current = { x: e.clientX, y: e.clientY };
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          firedAt.current = Date.now();
+          onLongPress();
+        }, LONG_PRESS_MS);
+      },
+      onPointerMove: (e: PointerEvent) => {
+        const s = start.current;
+        if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) cancel();
+      },
+      onPointerUp: cancel,
+      onPointerCancel: cancel,
+      onContextMenu: (e: { preventDefault: () => void }) => {
+        if (firedAt.current && Date.now() - firedAt.current < 800) e.preventDefault();
+      },
+    },
+  };
 }
 
 /** "1/3" with a chevron: unfolds the subtasks under a row or a Kanban card. */

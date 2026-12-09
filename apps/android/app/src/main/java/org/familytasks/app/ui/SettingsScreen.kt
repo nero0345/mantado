@@ -277,6 +277,19 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
             if (!allDayOff) ValueRow(tr("um"), tr("{time} Uhr", "time" to me.alldayReminderTime), onClick = { pickQuiet = 3 })
 
         }
+        // The morning summary (D-164); a server from before it does not know the setting.
+        if (local || me.dailySummaryTime != org.familytasks.app.core.SUMMARY_UNKNOWN) {
+            val summary = me.dailySummaryTime?.takeIf { it != org.familytasks.app.core.SUMMARY_UNKNOWN }
+            SectionHeader(tr("Morgen-Zusammenfassung"))
+            CardGroup {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Jeden Tag eine Übersicht, was heute ansteht"), Modifier.weight(1f))
+                    Switch(summary != null, { patchMe("daily_summary_time" to if (it) JsonPrimitive("07:30") else JsonNull) })
+                }
+                if (summary != null) ValueRow(tr("um"), tr("{time} Uhr", "time" to summary), onClick = { pickQuiet = 4 })
+                Hint(tr("Nur an Tagen, an denen etwas fällig oder überfällig ist. In der Ruhezeit eines Geräts kommt sie dort nicht."))
+            }
+        }
         SectionHeader(tr("Zuverlässigkeit"), help = Help.BATTERY)
         CardGroup {
             if (localNeeded) {
@@ -404,6 +417,10 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         3 -> TimePickDialog(me.alldayReminderTime ?: "12:00", { pickQuiet = 0 }) { t ->
             pickQuiet = 0
             if (t != null) patchMe("allday_reminder_time" to JsonPrimitive(t))
+        }
+        4 -> TimePickDialog(me.dailySummaryTime?.takeIf { it != org.familytasks.app.core.SUMMARY_UNKNOWN } ?: "07:30", { pickQuiet = 0 }) { t ->
+            pickQuiet = 0
+            if (t != null) patchMe("daily_summary_time" to JsonPrimitive(t))
         }
     }
 }

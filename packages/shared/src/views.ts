@@ -1,5 +1,5 @@
 // Pure view logic shared by all clients (Start, Inbox, Topic list).
-import { addDays } from './dates.ts';
+import { addDays, toLocalDate } from './dates.ts';
 import { sortKeyBetween } from './sort.ts';
 import type { LocalDate, Task, TaskStatus, Uuid } from './types.ts';
 
@@ -90,6 +90,26 @@ export function buildStartView(
   view.today.sort(compareWithinDay);
   view.tomorrow.sort(compareWithinDay);
   return view;
+}
+
+/** Progress of the day: the start page ring and the Android widget. */
+export interface DayProgress {
+  /** Open tasks of today plus the overdue ones. */
+  open: number;
+  overdue: number;
+  /** My tasks due today or earlier that were ticked off today (on this device's calendar). */
+  done: number;
+}
+
+export function dayProgress(tasks: readonly Task[], today: LocalDate, me: Uuid): DayProgress {
+  const view = buildStartView(tasks, today, me, 'mine');
+  let done = 0;
+  for (const t of tasks) {
+    if (!isListable(t) || t.status !== 'done' || !t.done_at || t.due_date === null || t.due_date > today) continue;
+    if (isDelegatedByMe(t, me) || !isRelevantForMe(t, me)) continue;
+    if (toLocalDate(new Date(t.done_at)) === today) done++;
+  }
+  return { open: view.overdue.length + view.today.filter((t) => t.status !== 'done').length, overdue: view.overdue.length, done };
 }
 
 /**

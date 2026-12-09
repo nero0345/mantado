@@ -69,6 +69,20 @@ fun buildStartView(tasks: Iterable<Task>, today: String, me: String, scope: Star
     return StartView(overdue.sortedWith(compareByDate), todayList.sortedWith(compareWithinDay), tomorrowList.sortedWith(compareWithinDay))
 }
 
+/** Progress of the day (widget), as dayProgress in views.ts: open = today's open plus overdue; done = ticked off today. */
+data class DayProgress(val open: Int, val overdue: Int, val done: Int)
+
+fun dayProgress(tasks: List<Task>, today: String, me: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): DayProgress {
+    val view = buildStartView(tasks, today, me)
+    val done = tasks.count { t ->
+        val due = t.dueDate
+        val at = t.doneAt
+        isListable(t) && t.isDone && at != null && due != null && due <= today && !isDelegatedByMe(t, me) && isRelevantForMe(t, me) &&
+            runCatching { java.time.Instant.parse(at).atZone(zone).toLocalDate().toString() }.getOrNull() == today
+    }
+    return DayProgress(view.overdue.size + view.today.count { !it.isDone }, view.overdue.size, done)
+}
+
 /** My tasks without topic, plus tasks assigned to me from topics I cannot see. */
 fun buildInbox(tasks: Iterable<Task>, visibleTopicIds: Set<String>, me: String): List<Task> =
     tasks.filter { t ->

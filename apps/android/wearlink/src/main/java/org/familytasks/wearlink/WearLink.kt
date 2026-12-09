@@ -42,6 +42,8 @@ data class WatchTask(
     val topic: String? = null,
     /** #RRGGBB of the topic. */
     val topicColor: String? = null,
+    /** Symbol key of the topic (D-166), shown with the drawing the phone uses; older phones send none. */
+    val topicIcon: String? = null,
     val subtasksDone: Int = 0,
     val subtasksTotal: Int = 0,
     /** Only the number: the watch never loads attachments (concept). */

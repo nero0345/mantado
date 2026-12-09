@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -119,11 +120,13 @@ internal fun TaskItem(
     openTask: (String) -> Unit, showTopic: Boolean = true, index: Int = 0, count: Int = 1, modifier: Modifier = Modifier,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val selection by vm.selection.collectAsState()
     androidx.compose.foundation.layout.Column(modifier.cardSlot(index, count)) {
     if (index > 0) androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 52.dp), color = MaterialTheme.colorScheme.outlineVariant)
     TaskRow(
         t, data, me, stats[t.id], showDate,
-        onOpen = { openTask(t.id) },
+        // While tasks are selected, a tap picks instead of opening (D-163).
+        onOpen = { if (selection.isNotEmpty()) vm.toggleSelected(t.id) else openTask(t.id) },
         onToggle = { vm.launch { vm.repo.toggleDone(t) } },
         onPostpone = { target -> vm.launch { vm.repo.postpone(t, target) } },
         showTopic = showTopic,
@@ -133,6 +136,8 @@ internal fun TaskItem(
         },
         onToggleSubtask = { sub -> vm.launch { vm.repo.toggleDone(sub) } },
         onDelete = { vm.app.pendingDeletes.delete(listOf(t.id), tr("„{title}“ gelöscht", "title" to t.title)) },
+        selected = t.id in selection,
+        onLongPress = { vm.toggleSelected(t.id) },
     )
     }
 }
@@ -149,7 +154,7 @@ fun TopicsScreen(vm: AppViewModel, data: AppData, me: String, openTopic: (String
         itemsIndexed(topics, key = { _, t -> t.id }) { i, topic ->
             if (i > 0) androidx.compose.material3.HorizontalDivider(Modifier.cardSlot(1, 3).padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
             ListItem(
-                leadingContent = { ColorDot(topic.color ?: colorForId(topic.id), 14) },
+                leadingContent = { TopicMark(topic, 14) },
                 headlineContent = { Text(topic.name) },
                 supportingContent = {
                     val who = if (topic.shared) (listOf(topic.ownerId) + topic.memberIds).filter { it != me }.joinToString(", ") { data.userName(it) } else null
@@ -160,6 +165,24 @@ fun TopicsScreen(vm: AppViewModel, data: AppData, me: String, openTopic: (String
                 modifier = Modifier.cardSlot(i, topics.size).clickable { openTopic(topic.id) },
             )
         }
+    }
+}
+
+/** A shared project's members as faces with their names (D-167). */
+@Composable
+fun TopicMembers(topic: org.familytasks.app.core.Topic, data: AppData) {
+    if (!topic.shared) return
+    val ids = listOf(topic.ownerId) + topic.memberIds
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        AvatarStack(ids.map { Triple(it, data.userName(it), data.usersById[it]?.avatar) })
+        Text(
+            ids.joinToString(", ") { data.userName(it) },
+            Modifier.padding(start = 4.dp).weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -179,6 +202,7 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
 
     Column(Modifier.fillMaxSize()) {
         TopSpacer()
+        topic?.let { TopicMembers(it, data) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
             Segmented(listOf(false to tr("Liste"), true to tr("Kanban")), kanban, {
                 kanban = it

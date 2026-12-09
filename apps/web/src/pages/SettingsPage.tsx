@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
+import { Camera, CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'wouter';
 import { LANGUAGES, t, type AppRelease, type AttachmentUsage, type Device, type Label, type Me, type User } from '@family-tasks/shared';
-import { ColorDot, Segmented } from '../components/common.tsx';
+import { Avatar, ColorDot, Segmented } from '../components/common.tsx';
+import { removeAvatar, uploadAvatar } from '../lib/avatars.ts';
 import { Popover } from '../components/Popover.tsx';
 import { NotificationSettings } from '../components/NotificationSettings.tsx';
 import { api, ApiRequestError } from '../lib/api.ts';
 import { createLabel, deleteLabel, updateLabel } from '../lib/actions.ts';
 import { formatBytes } from '../lib/attachments.ts';
-import { TOPIC_COLORS, formatTimestamp } from '../lib/format.ts';
+import { TOPIC_COLORS, formatTimestamp, shownColor } from '../lib/format.ts';
 import { useLabels, useSession } from '../lib/hooks.ts';
 import { getSession, setSession } from '../lib/session.ts';
 import { forgetPushSubscription } from '../lib/notifications.ts';
@@ -105,6 +106,54 @@ function Appearance() {
   );
 }
 
+/** Profile photo (D-167): shown next to tasks, comments and in shared projects. */
+function ProfilePhoto({ me }: { me: Me }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  // An older server does not know photos and sends no field.
+  if (me.avatar === undefined) return null;
+  const apply = async (change: () => Promise<Me>, done: string) => {
+    setBusy(true);
+    try {
+      const user = await change();
+      setSession({ ...getSession()!, user });
+      showToast(done);
+      sync.schedule(0);
+    } catch (err) {
+      showToast(err instanceof ApiRequestError && err.status === 413 ? t('Das Bild ist größer als 10 MB.') : err instanceof ApiRequestError && err.status === 400 ? t('Das ist kein Bild, das Mantado lesen kann.') : errorText(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="profile-photo">
+      <Avatar id={me.id} name={me.display_name} size={64} photo={me.avatar} />
+      <div className="profile-photo__actions">
+        <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => input.current?.click()}>
+          <Camera size={16} aria-hidden /> {me.avatar ? t('Anderes Foto') : t('Foto wählen')}
+        </button>
+        {me.avatar && (
+          <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => void apply(removeAvatar, t('Foto entfernt'))}>
+            {t('Entfernen')}
+          </button>
+        )}
+        <p className="hint">{t('Die anderen sehen es bei Aufgaben, Kommentaren und in geteilten Projekten. Ohne Foto stehen dort deine Initialen.')}</p>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void apply(() => uploadAvatar(file), t('Foto gespeichert'));
+        }}
+      />
+    </div>
+  );
+}
+
 function Profile({ me }: { me: Me }) {
   const [name, setName] = useState(me.display_name);
   const [current, setCurrent] = useState('');
@@ -112,6 +161,7 @@ function Profile({ me }: { me: Me }) {
   return (
     <section className="panel">
       <h2>{t('Profil')}</h2>
+      <ProfilePhoto me={me} />
       <form
         className="form-row"
         onSubmit={async (e) => {
@@ -258,7 +308,7 @@ function LabelColor({ label }: { label: Label }) {
         ref={anchor}
         type="button"
         className="label-color"
-        style={{ background: label.color ?? 'var(--text-subtle)' }}
+        style={{ background: shownColor(label.color) }}
         aria-label={t('Farbe von „{name}“ ändern', { name: label.name })}
         aria-haspopup="menu"
         aria-expanded={open}

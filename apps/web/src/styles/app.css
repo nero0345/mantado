@@ -431,6 +431,57 @@ button {
   line-height: 1;
 }
 
+.avatar--photo {
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+/* Members of a shared project as overlapping faces (D-167). */
+.avatar-stack {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.avatar-stack > .avatar {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.avatar-stack > .avatar + .avatar {
+  margin-left: -8px;
+}
+
+.members {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.members__names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-photo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.profile-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profile-photo__actions .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .swatches {
   display: flex;
   flex-wrap: wrap;
@@ -448,6 +499,50 @@ button {
 .swatch.is-active {
   border-color: var(--surface);
   outline: 2px solid var(--text);
+}
+
+/* Project symbols (D-166). */
+.topic-mark {
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+}
+
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: var(--space-1);
+}
+
+.icon-picker__item {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+
+.icon-picker__item:hover {
+  color: var(--text);
+  border-color: var(--text-subtle);
+}
+
+.icon-picker__item.is-active {
+  color: #fff;
+}
+
+.icon-picker__item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.icon-picker__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
 }
 
 /* Settings → Labels: the colour as a round button, all colours in a menu. */
@@ -700,6 +795,60 @@ button {
   gap: var(--space-2);
 }
 
+/* Today's progress on the start page, like the Android widget. */
+.day-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--header-title);
+}
+
+.day-progress svg {
+  flex-shrink: 0;
+}
+
+.day-progress__track,
+.day-progress__bar {
+  fill: none;
+  stroke-width: 4;
+}
+
+.day-progress__track {
+  stroke: color-mix(in srgb, var(--header-title) 22%, transparent);
+}
+
+.day-progress__bar {
+  stroke: var(--header-title);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.day-progress__check {
+  fill: none;
+  stroke: var(--header-title);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.day-progress__label {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .day-progress__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-progress__bar {
+    transition: none;
+  }
+}
+
 /* Buttons on blue: white outline instead of the grey surface. */
 .wave-header__actions .btn--secondary {
   background: transparent;
@@ -919,6 +1068,8 @@ button {
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-5) var(--space-7);
+  /* The page decides by its own width, not the window's: an open detail panel narrows it. */
+  container-type: inline-size;
 }
 
 .page--with-quickadd {
@@ -959,6 +1110,14 @@ button {
   gap: var(--space-5);
   align-items: start;
   align-content: start;
+}
+
+/* Two day columns only where each still has room for a task row with its icons. */
+@container (max-width: 760px) {
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 
 .empty {
@@ -1014,6 +1173,10 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.task-list:empty {
+  display: none;
+}
+
 .task-list {
   list-style: none;
   margin: 0;
@@ -1041,6 +1204,8 @@ button {
 .task-row__inner {
   position: relative;
   display: flex;
+  /* In a very narrow column the icons move below the title instead of crushing it. */
+  flex-wrap: wrap;
   align-items: center;
   min-height: 52px;
   padding-right: var(--space-2);
@@ -1170,7 +1335,8 @@ button {
   color: var(--text);
   font-size: var(--font-sm);
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   cursor: pointer;
 }
 
@@ -1201,7 +1367,8 @@ button {
 
 .task-row__body {
   flex: 1;
-  min-width: 0;
+  /* Never squeezed below a few words by the icons at the end. */
+  min-width: min(8rem, 50%);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1213,10 +1380,12 @@ button {
   cursor: pointer;
 }
 
-/* Long titles wrap instead of being cut off; there is no other place that shows them whole. */
+/* Long titles wrap instead of being cut off; there is no other place that shows them whole.
+   Words are hyphenated by language (html lang) rather than broken at any letter. */
 .task-row__title {
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .task-row.is-done .task-row__title {
@@ -1252,6 +1421,7 @@ button {
 .task-row__end {
   display: flex;
   align-items: center;
+  margin-left: auto;
   gap: var(--space-2);
   padding-left: var(--space-2);
 }
@@ -1444,6 +1614,50 @@ button {
   display: contents;
 }
 
+/* What quick add read from the text (D-162); × keeps it as text. */
+.quick-add__parsed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding-left: 28px;
+}
+
+.quick-add__part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 2px 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--text);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+}
+
+.quick-add__part svg {
+  color: var(--primary);
+  flex: none;
+}
+
+.quick-add__part-drop {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.quick-add__part-drop:hover,
+.quick-add__part-drop:focus-visible {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
 .quick-add__targets .chip {
   gap: 4px;
 }
@@ -1455,7 +1669,8 @@ button {
 .popover__label {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .popover__item--muted {
@@ -1474,6 +1689,37 @@ button {
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
+}
+
+.detail__stripe {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex-shrink: 0;
+  height: 4px;
+}
+
+.detail__topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  text-decoration: none;
+}
+
+.detail__topic span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail__topic:hover {
+  color: var(--text);
 }
 
 .detail__toolbar {
@@ -1512,8 +1758,16 @@ button {
 .detail__title {
   font-size: var(--font-xl);
   font-weight: 600;
+  line-height: 1.3;
   background: transparent;
   border-color: transparent;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.input--grow {
+  resize: none;
+  overflow: hidden;
 }
 
 .detail__title:disabled {
@@ -1612,7 +1866,8 @@ button {
   -webkit-line-clamp: 2;
   color: var(--text-muted);
   font-size: var(--font-sm);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .picker {
@@ -1664,7 +1919,8 @@ button {
 .picker__label {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .picker__hint,
@@ -1820,6 +2076,82 @@ button {
 .toast--error {
   background: var(--danger);
   color: #fff;
+}
+
+/* Several selected tasks (D-163): the rows are tinted, a bar at the bottom acts on all. */
+.task-row.is-selected .task-row__inner {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  box-shadow: inset 4px 0 0 var(--primary);
+}
+
+.task-row__body {
+  -webkit-touch-callout: none;
+}
+
+.bulk-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: calc(100vw - 24px);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: var(--shadow-float);
+  animation: bulk-in 160ms ease-out;
+}
+
+@keyframes bulk-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+.bulk-bar__count {
+  margin-right: var(--space-2);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulk-bar__btn,
+.bulk-bar__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bulk-bar__close {
+  padding: 0;
+  width: 40px;
+  justify-content: center;
+}
+
+.bulk-bar__btn:hover,
+.bulk-bar__btn:focus-visible,
+.bulk-bar__close:hover,
+.bulk-bar__close:focus-visible {
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+}
+
+.bulk-bar__btn--danger {
+  color: color-mix(in srgb, var(--danger) 70%, var(--bg));
 }
 
 /* A message with a button such as "Rückgängig" (D-154). */
@@ -1998,13 +2330,14 @@ button {
 }
 
 .event--allday {
-  background: var(--event-color);
+  /* White text: the colour as chosen, not the lighter dark-mode variant (D-171). */
+  background: var(--event-solid, var(--event-color));
   border-left: none;
   color: var(--on-primary);
 }
 
 .event--allday:hover {
-  background: color-mix(in srgb, var(--event-color) 85%, black);
+  background: color-mix(in srgb, var(--event-solid, var(--event-color)) 85%, black);
 }
 
 .event--allday .event__time {
@@ -2510,7 +2843,8 @@ button.popover__item:hover {
   -webkit-line-clamp: 2;
   color: var(--text-muted);
   font-size: var(--font-sm);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .sheet .popover__item {
@@ -2552,6 +2886,174 @@ button.popover__item:hover {
 
 .quick-add__target {
   display: none;
+}
+
+/* ---------- command palette and shortcuts (D-161) ---------- */
+
+.palette-open {
+  width: 100%;
+  text-align: left;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.palette {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(520px, calc(100dvh - 96px));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.palette[open] {
+  display: flex;
+  animation: fade-in 120ms ease-out;
+}
+
+.palette::backdrop {
+  background: var(--overlay);
+}
+
+.palette__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.palette__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-lg);
+  outline: none;
+}
+
+.palette__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.palette__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.palette__item svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.palette__item.is-active {
+  background: var(--nav-active);
+  color: var(--on-nav-active);
+}
+
+.palette__item.is-active svg {
+  color: inherit;
+}
+
+.palette__item.is-done .palette__label {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}
+
+.palette__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette__hint {
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.palette__item.is-active .palette__hint {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.palette__empty {
+  padding: var(--space-4);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.shortcut-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+
+.shortcut-list__row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shortcut-list__row dt {
+  display: flex;
+  gap: 4px;
+}
+
+.shortcut-list__row dd {
+  margin: 0;
+}
+
+/* Keyboard focus on a task (j / k) is visible as a ring inside the row. */
+.task-row__body:focus-visible,
+.kanban-card__body:focus-visible,
+.shopping-item__main:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
 }
 
 /* ---------- responsive ---------- */
@@ -3037,7 +3539,8 @@ button.popover__item:hover {
 }
 
 .kanban-card__title {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .kanban-card__end {
@@ -3145,7 +3648,8 @@ button.popover__item:hover {
 }
 
 .shopping-item__title {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .shopping-item.is-done .shopping-item__title {
@@ -3217,6 +3721,49 @@ button.popover__item:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- history (D-165) ---------- */
+.history__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.history__summary::-webkit-details-marker {
+  display: none;
+}
+
+.history__summary::after {
+  content: '›';
+  transition: transform var(--duration) ease-out;
+}
+
+.history[open] .history__summary::after {
+  transform: rotate(90deg);
+}
+
+.history__list {
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 2px solid var(--border);
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.history__entry {
+  display: grid;
+  gap: 2px;
+  font-size: var(--font-sm);
+  overflow-wrap: break-word;
+}
+
+.history__time {
+  color: var(--text-subtle);
+  font-size: var(--font-xs);
+}
+
 /* ---------- comments (D-123) ---------- */
 
 .comments__list {
@@ -3272,7 +3819,8 @@ button.popover__item:hover {
 .comment__body {
   margin: 0;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .comments__add {
@@ -3475,7 +4023,8 @@ button.attachment__main:hover .attachment__name {
 }
 
 .quick__title {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-weight: 500;
 }
 
@@ -3617,4 +4166,19 @@ a.btn {
 
 a.btn--primary {
   color: var(--on-primary);
+}
+
+@media (max-width: 719px) {
+  .bulk-bar {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .bulk-bar__btn span {
+    display: none;
+  }
+}
+
+/* While several tasks are selected, the bar takes the place of quick add. */
+.shell:has(.bulk-bar) .quick-add {
+  visibility: hidden;
 }

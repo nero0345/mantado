@@ -20,6 +20,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The start screen (Theme.Mantado.Launch, D-160) ends here.
+        setTheme(R.style.Theme_Mantado)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // After rotating, or when Android brings the app back from the recents list, onCreate

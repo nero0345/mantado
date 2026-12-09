@@ -19,6 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class SharedFixturesTest {
@@ -325,5 +326,69 @@ class SharedFixturesTest {
             assertEquals(c.toString(), c.s("section_of"), Shopping.sectionOf(c.s("title")!!, result))
             assertEquals(c.toString(), c.s("unknown_kept"), Shopping.sectionOf("Milch", mapOf("milch" to "garden")))
         }
+    }
+
+    @Test
+    fun darkColors() {
+        for (c in root.arr("darkColors").map { it.jsonObject }) {
+            assertEquals(c.toString(), c.s("dark"), org.familytasks.wearlink.Colors.darkVariant(c.s("color")!!))
+        }
+    }
+
+    @Test
+    fun topicIcons() {
+        val icons = root.obj("topicIcons")
+        assertEquals(icons.arr("keys").map { it.jsonPrimitive.content }, TopicIcons.KEYS)
+        for (c in icons.arr("cases").map { it.jsonObject }) {
+            val expected = c.getValue("icon").takeIf { it !is JsonNull }?.jsonPrimitive?.content
+            assertEquals(c.toString(), expected, TopicIcons.guess(c.s("name")!!, c.getValue("shopping").jsonPrimitive.boolean))
+        }
+        for (key in TopicIcons.KEYS) assertNotNull(key, org.familytasks.app.ui.topicIconVector(key))
+    }
+
+    @Test
+    fun quickAdd() {
+        val quick = root.obj("quick")
+        val today = quick.s("today")!!
+        val topics = quick.arr("topics").map { it.jsonObject.s("id")!! to it.jsonObject.s("name")!! }
+        for (c in quick.arr("cases").map { it.jsonObject }) {
+            val ignore = strings(c.getValue("ignore")).map { k -> QuickPartKind.entries.first { it.key == k } }.toSet()
+            val r = c.obj("result")
+            val expected = QuickParse(
+                title = r.s("title")!!,
+                dueDate = r.s("due_date"),
+                dueTime = r.s("due_time"),
+                priority = r.s("priority")?.toInt(),
+                topicId = r.s("topic_id"),
+                parts = r.arr("parts").map { it.jsonObject }.map { p ->
+                    QuickPart(QuickPartKind.entries.first { it.key == p.s("kind") }, p.s("text")!!, p.s("start")!!.toInt(), p.s("end")!!.toInt())
+                },
+            )
+            assertEquals(c.toString(), expected, QuickParser.parse(c.s("text")!!, today, topics, ignore))
+        }
+    }
+
+    @Test
+    fun summary() {
+        val summary = root.obj("summary")
+        val tasks = summary.arr("tasks").map { it.jsonObject.decode<Task>() }
+        for (c in summary.arr("cases").map { it.jsonObject }) {
+            val lang = if (c.s("lang") == "en") Lang.EN else Lang.DE
+            val actual = dailySummary(tasks, c.s("today")!!, summary.s("me")!!, 1, lang)
+            val expected = c.getValue("result").takeIf { it !is JsonNull }?.jsonObject
+            assertEquals(c.toString(), expected?.s("title"), actual?.title)
+            assertEquals(c.toString(), expected?.s("body"), actual?.body)
+            assertEquals(c.toString(), expected?.s("tag"), actual?.tag)
+        }
+    }
+
+    @Test
+    fun nextSummaryIsTodayOrTomorrowAndOffWithoutATime() {
+        val me = Me("me", "anna", "Anna", timezone = "Europe/Berlin", dailySummaryTime = "07:30")
+        val morning = zonedTimeToEpoch("2026-11-21", "07:00", "Europe/Berlin")
+        assertEquals(zonedTimeToEpoch("2026-11-21", "07:30", "Europe/Berlin"), nextSummaryAt(me, morning))
+        assertEquals(zonedTimeToEpoch("2026-11-22", "07:30", "Europe/Berlin"), nextSummaryAt(me, morning + 3_600_000))
+        assertEquals(null, nextSummaryAt(me.copy(dailySummaryTime = null), morning))
+        assertEquals(null, nextSummaryAt(me.copy(dailySummaryTime = SUMMARY_UNKNOWN), morning))
     }
 }

@@ -84,6 +84,9 @@ import org.familytasks.app.core.Topic
 import org.familytasks.app.data.ApiException
 import org.familytasks.app.data.NetworkException
 import org.familytasks.app.data.SessionState
+import org.familytasks.app.core.AVATAR_UNKNOWN
+import org.familytasks.app.core.Me
+import org.familytasks.app.core.TopicIcons
 import org.familytasks.wearlink.tr
 
 private val STAMP get() = datePattern("dd.MM.yyyy, HH:mm", "dd/MM/yyyy, HH:mm")
@@ -114,7 +117,7 @@ private fun Note(text: String) {
 
 @Composable
 fun ColorDot(hex: String?, size: Int = 12) {
-    Box(Modifier.size(size.dp).background(hex?.let(::parseHexColor) ?: MaterialTheme.colorScheme.outline, CircleShape))
+    Box(Modifier.size(size.dp).background(hex?.let { shownColor(it) } ?: MaterialTheme.colorScheme.outline, CircleShape))
 }
 
 @Composable
@@ -136,7 +139,7 @@ fun ColorSwatches(selected: String?, onSelect: (String) -> Unit) {
 
 // ---------------------------------------------------------------- topic dialog
 
-data class TopicDraft(val name: String, val color: String, val shared: Boolean, val memberIds: List<String>, val shopping: Boolean = false, val sorted: Boolean = true)
+data class TopicDraft(val name: String, val color: String, val shared: Boolean, val memberIds: List<String>, val shopping: Boolean = false, val sorted: Boolean = true, val icon: String? = null)
 
 /** New topic (topic = null) or edit. Only the owner shares and picks members; members may rename and recolour. */
 @Composable
@@ -147,6 +150,10 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
     var shared by remember { mutableStateOf(topic?.shared ?: false) }
     var shopping by remember { mutableStateOf(topic?.shopping ?: false) }
     var sorted by remember { mutableStateOf(topic?.shoppingSorted ?: true) }
+    // A new project gets a symbol guessed from its name until one is picked (D-166).
+    var icon by remember { mutableStateOf(topic?.icon) }
+    var iconPicked by remember { mutableStateOf(topic != null) }
+    val shownIcon = if (iconPicked) icon else TopicIcons.guess(name, shopping)
     val members = remember { mutableStateListOf<String>().apply { addAll(topic?.memberIds.orEmpty()) } }
     var confirmDelete by remember { mutableStateOf(false) }
     val others = data.users.filter { it.id != (topic?.ownerId ?: me) && !it.disabled }
@@ -161,6 +168,8 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
                 OutlinedTextField(name, { if (it.length <= 100) name = it }, Modifier.fillMaxWidth(), label = { Text(tr("Name")) }, singleLine = true)
                 Text(tr("Farbe"), Modifier.padding(top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelMedium)
                 ColorSwatches(color) { color = it }
+                Text(tr("Symbol"), Modifier.padding(top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelMedium)
+                TopicIconPicker(shownIcon, parseHexColor(color)) { icon = it; iconPicked = true }
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp).clickable { shopping = !shopping }, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(tr("Als Einkaufsliste anzeigen"))
@@ -215,7 +224,7 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(TopicDraft(name.trim(), color, shared, if (shared) members.toList() else emptyList(), shopping, sorted)) }, enabled = name.isNotBlank()) {
+            TextButton(onClick = { onSave(TopicDraft(name.trim(), color, shared, if (shared) members.toList() else emptyList(), shopping, sorted, shownIcon)) }, enabled = name.isNotBlank()) {
                 Text(if (topic == null) tr("Anlegen") else tr("Speichern"))
             }
         },
@@ -234,6 +243,60 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
 
 // ---------------------------------------------------------------- profile
 
+/** Profile photo (D-167): shown with comments, assigned tasks and in shared projects. */
+@Composable
+private fun ProfilePhoto(me: Me) {
+    val context = LocalContext.current
+    val app = context.app
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    fun apply(done: String, change: suspend () -> Me) {
+        busy = true
+        scope.launch {
+            runCatching { change() }
+                .onSuccess { app.session.updateMe(it); app.sync.schedule(0); context.toast(done) }
+                .onFailure {
+                    context.toast(
+                        when ((it as? org.familytasks.app.data.ApiException)?.status) {
+                            413 -> tr("Das Bild ist größer als 10 MB.")
+                            400 -> tr("Das ist kein Bild, das Mantado lesen kann.")
+                            else -> errorText(it)
+                        },
+                    )
+                }
+            busy = false
+        }
+    }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        apply(tr("Foto gespeichert")) {
+            val file = java.io.File(context.cacheDir, "avatar-upload")
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
+            }
+            try {
+                app.api.uploadAvatar(file, context.contentResolver.getType(uri) ?: "image/jpeg")
+            } finally {
+                file.delete()
+            }
+        }
+    }
+    SectionHeader(tr("Foto"))
+    CardGroup {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            UserAvatar(me.id, me.displayName, me.avatar, 64.dp)
+            Column(Modifier.padding(start = 16.dp).weight(1f)) {
+                Button(
+                    onClick = { pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    enabled = !busy,
+                ) { Text(if (me.avatar != null) tr("Anderes Foto") else tr("Foto wählen")) }
+                if (me.avatar != null) TextButton(onClick = { apply(tr("Foto entfernt")) { app.api.deleteAvatar() } }, enabled = !busy) { Text(tr("Entfernen")) }
+            }
+        }
+        Note(tr("Die anderen sehen es bei Aufgaben, Kommentaren und in geteilten Projekten. Ohne Foto stehen dort deine Initialen."))
+    }
+}
+
 @Composable
 fun ProfileScreen(session: SessionState) {
     val context = LocalContext.current
@@ -247,6 +310,7 @@ fun ProfileScreen(session: SessionState) {
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
+        if (!session.isLocal && me.avatar != AVATAR_UNKNOWN) ProfilePhoto(me)
         SectionHeader(tr("Anzeigename"))
         CardGroup {
             OutlinedTextField(

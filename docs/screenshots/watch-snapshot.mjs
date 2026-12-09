@@ -21,7 +21,7 @@ const snapshot = {
   userName: 'Anna',
   tasks: [
     { id: 't1', title: T('Send the tax return', 'Steuererklärung abschicken'), dueDate: day(-2), priority: 3 },
-    { id: 't2', title: T('Birthday present for Grandma', 'Geburtstagsgeschenk für Oma'), dueDate: day(0), priority: 2, topic: T('Household', 'Haushalt'), topicColor: '#35628A', subtasksDone: 1, subtasksTotal: 2 },
+    { id: 't2', title: T('Birthday present for Grandma', 'Geburtstagsgeschenk für Oma'), dueDate: day(0), priority: 2, topic: T('Household', 'Haushalt'), topicColor: '#35628A', topicIcon: 'home', subtasksDone: 1, subtasksTotal: 2 },
     { id: 't3', title: T('Sign the school trip form', 'Zettel für den Schulausflug unterschreiben'), dueDate: day(0) },
     { id: 't4', title: T('Pick up Mia from football', 'Mia vom Fußball abholen'), dueDate: day(0), dueTime: '17:30' },
     { id: 't5', title: T('Water the plants', 'Blumen gießen'), dueDate: day(0), done: true },

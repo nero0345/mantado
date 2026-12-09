@@ -122,4 +122,33 @@ class RepositoryRoomTest {
         assertTrue("shopping_sorted" !in created[0].fields)
         assertEquals("false", created[1].fields["shopping_sorted"]!!.jsonPrimitive.content)
     }
+
+    @Test
+    fun severalTasksChangeAtOnceAndComeBack() = runBlocking {
+        val a = repo.createTask("A", dueDate = "2026-12-09", dueTime = "10:00")
+        val b = repo.createTask("B")
+        val c = repo.createTask("C", dueDate = "2026-12-10")
+        val undo = repo.updateTasks(listOf(a, b, c).map { repo.task(it.id)!! }) { t ->
+            mapOf("due_date" to field("2026-12-10"), "due_time" to field(t.dueTime))
+        }
+        // C had that date already, so only A and B changed.
+        assertEquals(listOf(a.id, b.id), undo.map { it.first })
+        assertEquals(listOf("2026-12-10", "2026-12-10", "2026-12-10"), listOf(a, b, c).map { repo.task(it.id)!!.dueDate })
+        assertEquals("10:00", repo.task(a.id)!!.dueTime)
+        repo.restore(undo)
+        assertEquals(listOf("2026-12-09", null, "2026-12-10"), listOf(a, b, c).map { repo.task(it.id)!!.dueDate })
+    }
+
+    @Test
+    fun quickAddReadsDateTimePriorityAndProject() = runBlocking {
+        val topic = repo.createTopic("Garten", emptyList())
+        val task = repo.createQuickTask("Rasen mähen morgen 9 Uhr !hoch #garten", today = "2026-12-09")
+        assertEquals("Rasen mähen", task.title)
+        assertEquals("2026-12-10", task.dueDate)
+        assertEquals("09:00", task.dueTime)
+        assertEquals(3, task.priority)
+        assertEquals(topic.id, task.topicId)
+        val kept = repo.createQuickTask("Brot morgen", ignore = setOf(org.familytasks.app.core.QuickPartKind.DATE), today = "2026-12-09")
+        assertEquals("Brot morgen" to null, kept.title to kept.dueDate)
+    }
 }

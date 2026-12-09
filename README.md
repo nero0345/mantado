@@ -26,7 +26,7 @@ The interface is available in German and English.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en-start.png" width="800" alt="Start page with overdue tasks, today and tomorrow">
+  <img src="docs/screenshots/en-hero.png" width="900" alt="Mantado in the browser and on a phone: start page with overdue tasks, today and tomorrow">
 </p>
 
 <table>

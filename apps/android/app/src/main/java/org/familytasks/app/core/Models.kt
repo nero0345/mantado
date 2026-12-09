@@ -68,6 +68,8 @@ data class Topic(
     val id: String,
     val name: String,
     val color: String? = null,
+    /** Symbol of the project, a key from TopicIcons (D-166); null = the colour dot. */
+    val icon: String? = null,
     val ownerId: String,
     val shared: Boolean = false,
     val memberIds: List<String> = emptyList(),
@@ -100,6 +102,8 @@ data class SyncUser(
     val id: String,
     val username: String,
     val displayName: String,
+    /** Version of the profile photo (D-167), null = initials. */
+    val avatar: String? = null,
     val role: String = "user",
     val disabled: Boolean = false,
     val createdAt: String = "",
@@ -139,7 +143,14 @@ data class Me(
     val timezone: String = "Europe/Berlin",
     /** New tasks get me as assignee (D-097); the client applies it when creating. */
     val assignNewTasksToMe: Boolean = false,
+    /** Morning summary at this time (D-164), null = off; [SUMMARY_UNKNOWN] from a server without it. */
+    val dailySummaryTime: String? = SUMMARY_UNKNOWN,
+    /** Version of my profile photo (D-167), null = none; [AVATAR_UNKNOWN] from a server or local account without photos. */
+    val avatar: String? = AVATAR_UNKNOWN,
 )
+
+const val SUMMARY_UNKNOWN = "unknown"
+const val AVATAR_UNKNOWN = "unknown"
 
 @Serializable
 data class Device(

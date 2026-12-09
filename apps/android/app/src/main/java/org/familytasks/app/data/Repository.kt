@@ -3,6 +3,8 @@ package org.familytasks.app.data
 // Local reads (as Flows) and all local mutations: write locally + outbox, then sync soon
 // (same as apps/web/src/lib/actions.ts).
 
+import org.familytasks.app.core.QuickParser
+import org.familytasks.app.core.QuickPartKind
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -96,6 +98,7 @@ class Repository(
         dueTime: String? = null,
         assigneeId: String? = null,
         id: String = UUID.randomUUID().toString(),
+        priority: Int = 0,
     ): Task {
         val siblings = allTasks().filter { if (parentId != null) it.parentId == parentId else true }
         val parent = parentId?.let { task(it) }
@@ -106,6 +109,7 @@ class Repository(
             parentId = parentId,
             dueDate = dueDate,
             dueTime = dueTime,
+            priority = priority,
             creatorId = me(),
             // Subtasks get no assignee; an explicit one wins (D-097).
             assigneeId = assigneeId ?: if (parentId == null && assignSelf()) me() else null,
@@ -115,6 +119,26 @@ class Repository(
         client.create(Entity.TASK, task.id, task.toJsonObject())
         onLocalChange()
         return task
+    }
+
+    /**
+     * Quick add, voice and watch: date, time, priority and "#project" in the text win over the
+     * given defaults (D-162). [ignore]: parts the user kept as text.
+     */
+    suspend fun createQuickTask(
+        text: String,
+        topicId: String? = null,
+        dueDate: String? = null,
+        ignore: Set<QuickPartKind> = emptySet(),
+        id: String = UUID.randomUUID().toString(),
+        today: String = java.time.LocalDate.now().toString(),
+    ): Task {
+        val topics = allTopics().filter { it.deletedAt == null }.map { it.id to it.name }
+        val p = QuickParser.parse(text, today, topics, ignore)
+        return createTask(
+            p.title, topicId = p.topicId ?: topicId, dueDate = p.dueDate ?: dueDate, dueTime = p.dueTime.takeIf { p.dueDate != null },
+            id = id, priority = p.priority ?: 0,
+        )
     }
 
     suspend fun updateTask(id: String, fields: Fields) {
@@ -161,6 +185,25 @@ class Repository(
         }
         if (fields.isNotEmpty()) updateTask(task.id, fields)
     }
+
+    /**
+     * Several selected tasks at once (D-163). Returns, per changed task, the fields that put it
+     * back; [restore] does that for "Rückgängig".
+     */
+    suspend fun updateTasks(tasks: List<Task>, fields: (Task) -> Fields): List<Pair<String, Fields>> {
+        val undo = mutableListOf<Pair<String, Fields>>()
+        for (task in tasks) {
+            val next = fields(task)
+            val json = task.toJsonObject()
+            val before = next.keys.associateWith { json[it] ?: JsonNull }
+            if (before == next) continue
+            updateTask(task.id, next)
+            undo += task.id to before
+        }
+        return undo
+    }
+
+    suspend fun restore(undo: List<Pair<String, Fields>>) = undo.forEach { (id, fields) -> updateTask(id, fields) }
 
     suspend fun toggleDone(task: Task) = setStatus(task, if (task.isDone) TaskStatus.OPEN else TaskStatus.DONE)
 
@@ -210,7 +253,7 @@ class Repository(
 
     // ------------------------------------------------------------------ topics and labels
 
-    suspend fun createTopic(name: String, memberIds: List<String>, color: String? = null, shopping: Boolean = false, sorted: Boolean = true): Topic {
+    suspend fun createTopic(name: String, memberIds: List<String>, color: String? = null, shopping: Boolean = false, sorted: Boolean = true, icon: String? = null): Topic {
         val topic = Topic(
             id = UUID.randomUUID().toString(),
             name = name.trim(),
@@ -220,13 +263,16 @@ class Repository(
             memberIds = memberIds,
             shopping = shopping,
             shoppingSorted = sorted,
+            icon = icon,
             sortKey = sortKeyAfterAll(all<Topic>(Entity.TOPIC).map { it.sortKey }),
             createdAt = nowIso(),
             access = "owner",
         )
         // Defaults are left out, so servers from before D-157 and D-159 still accept a new project.
-        val defaults = listOf("shopping_sections") + if (sorted) listOf("shopping_sorted") else emptyList()
+        // The symbol follows as a change of its own: a server from before D-166 rejects only that.
+        val defaults = listOf("shopping_sections", "icon") + if (sorted) listOf("shopping_sorted") else emptyList()
         client.create(Entity.TOPIC, topic.id, JsonObject(topic.toJsonObject() - defaults.toSet()))
+        if (icon != null) client.update(Entity.TOPIC, topic.id, JsonObject(mapOf("icon" to JsonPrimitive(icon))))
         onLocalChange()
         return topic
     }

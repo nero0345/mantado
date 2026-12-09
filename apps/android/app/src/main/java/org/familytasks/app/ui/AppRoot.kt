@@ -2,6 +2,10 @@ package org.familytasks.app.ui
 
 // Navigation: bottom bar with Heute, Aufgaben (D-100), Kalender, Projekte (topics, D-099), Einstellungen; detail and topic screens on top.
 
+import org.familytasks.app.core.QuickParser
+import org.familytasks.app.core.Task
+import org.familytasks.app.core.QuickPartKind
+import org.familytasks.app.core.describeDay
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -13,12 +17,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
@@ -173,6 +182,20 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         }
     }
 
+    // Several tasks at once (D-163): picked with a long press, gone on another screen.
+    val selection by vm.selection.collectAsState()
+    val selectedTasks = data.tasks.filter { it.id in selection }
+    LaunchedEffect(route) { vm.clearSelection() }
+    val bulkUpdate = { tasks: List<Task>, fields: (Task) -> org.familytasks.app.data.Fields, message: (Int) -> String ->
+        vm.clearSelection()
+        checks.launch {
+            val undo = vm.repo.updateTasks(tasks, fields)
+            val result = snackbar.showSnackbar(message(undo.size), actionLabel = tr("Rückgängig"), duration = androidx.compose.material3.SnackbarDuration.Long)
+            if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.repo.restore(undo)
+        }
+        Unit
+    }
+
     val taskId = entry?.arguments?.getString("id")?.takeIf { route.startsWith("task/") }
     val topicId = entry?.arguments?.getString("id")?.takeIf { route.startsWith("topic/") }
     val title = when {
@@ -234,6 +257,16 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             }
         },
         bottomBar = {
+            if (selectedTasks.isNotEmpty()) BulkBar(
+                selectedTasks, data, onClose = vm::clearSelection, onUpdate = bulkUpdate,
+                onDelete = { tasks ->
+                    vm.clearSelection()
+                    vm.app.pendingDeletes.delete(
+                        tasks.map { it.id },
+                        if (tasks.size == 1) tr("„{title}“ gelöscht", "title" to tasks[0].title) else tr("{n} Aufgaben gelöscht", "n" to tasks.size),
+                    )
+                },
+            ) else
             // Slides in and out instead of appearing at once, so the content does not jump (D-108).
             androidx.compose.animation.AnimatedVisibility(
                 top,
@@ -259,6 +292,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         },
         floatingActionButton = {
             when {
+                selectedTasks.isNotEmpty() -> {}
                 route == "topics" -> FloatingActionButton(onClick = { newTopic = true }) { Icon(Icons.Outlined.Add, tr("Neues Topic")) }
                 route == "calendar" -> FloatingActionButton(onClick = { calendar.newDraft(data.today) }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
                 route == "start" && scope == StartScope.MINE || route == "tasks" && taskSearch.value.preset in setOf(TaskPreset.INBOX, TaskPreset.ALL) || topicId != null ->
@@ -317,6 +351,8 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         // Registered after the NavHost, so it wins over the NavHost's predictive back, which some
         // phones show as a shrinking "zoom" of the page while the finger moves (D-109).
         androidx.activity.compose.BackHandler(enabled = entry != null && nav.previousBackStackEntry != null) { nav.popBackStack() }
+        // With a selection, back ends it first.
+        androidx.activity.compose.BackHandler(enabled = selection.isNotEmpty()) { vm.clearSelection() }
         }
     }
     // Now and then the manta crosses the screen by itself (D-117), above everything, never in the way.
@@ -329,15 +365,16 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         today = data.today,
         // Inside a project the task goes there; elsewhere a project can be picked (D-098).
         topics = if (topicId == null) data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey } else emptyList(),
+        allTopics = data.topics.filter { it.deletedAt == null },
         topicState = quickTopic,
         onDismiss = { quickAdd = false },
-    ) { text, date, picked ->
-        vm.launch { vm.repo.createTask(text, topicId = topicId ?: picked, dueDate = date) }
+    ) { text, date, picked, ignore ->
+        vm.launch { vm.repo.createQuickTask(text, topicId = topicId ?: picked, dueDate = date, ignore = ignore, today = data.today) }
     }
     if (newTopic) TopicDialog(data, me.id, null, { newTopic = false }) { draft ->
         newTopic = false
         vm.launch {
-            val topic = vm.repo.createTopic(draft.name, draft.memberIds, draft.color, draft.shopping, draft.sorted)
+            val topic = vm.repo.createTopic(draft.name, draft.memberIds, draft.color, draft.shopping, draft.sorted, draft.icon)
             nav.navigate("topic/${topic.id}")
         }
     }
@@ -352,6 +389,8 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                 put("color", kotlinx.serialization.json.JsonPrimitive(draft.color))
                 if (draft.shopping != topic.shopping) put("shopping", kotlinx.serialization.json.JsonPrimitive(draft.shopping))
                 if (draft.sorted != topic.shoppingSorted) put("shopping_sorted", kotlinx.serialization.json.JsonPrimitive(draft.sorted))
+                // Only when changed: a server from before D-166 does not know the field.
+                if (draft.icon != topic.icon) put("icon", kotlinx.serialization.json.JsonPrimitive(draft.icon))
                 if (topic.ownerId == me.id) {
                     put("shared", kotlinx.serialization.json.JsonPrimitive(draft.shared))
                     put("member_ids", org.familytasks.app.data.field(draft.memberIds))
@@ -373,11 +412,15 @@ private fun QuickAddDialog(
     defaultDate: String?,
     today: String,
     topics: List<Topic>,
+    allTopics: List<Topic>,
     topicState: androidx.compose.runtime.MutableState<String?>,
     onDismiss: () -> Unit,
-    onAdd: (String, String?, String?) -> Unit,
+    onAdd: (String, String?, String?, Set<QuickPartKind>) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
+    // Date, time, priority and "#project" in the text (D-162); × on a chip keeps that part as text.
+    var ignore by remember { mutableStateOf(emptySet<QuickPartKind>()) }
+    val parsed = remember(text, ignore, allTopics, today) { QuickParser.parse(text, today, allTopics.map { it.id to it.name }, ignore) }
     var date by remember { mutableStateOf(defaultDate) }
     var topicId by topicState
     var picking by remember { mutableStateOf(false) }
@@ -389,9 +432,10 @@ private fun QuickAddDialog(
     var added by remember { mutableStateOf<String?>(null) }
     val submit = {
         if (text.isNotBlank()) {
-            onAdd(text.trim(), date, topic?.id)
-            added = text.trim()
+            onAdd(text.trim(), date, topic?.id, ignore)
+            added = parsed.title
             text = ""
+            ignore = emptySet()
             focus.requestFocus()
         }
     }
@@ -399,8 +443,8 @@ private fun QuickAddDialog(
     val speak = rememberSpeechInput(topic?.let { tr("Neu in „{name}“", "name" to it.name) } ?: tr("Neue Aufgabe")) { heard ->
         val title = org.familytasks.app.core.SpokenText.title(heard)
         if (title.isNotEmpty()) {
-            onAdd(title, date, topic?.id)
-            added = title
+            onAdd(title, date, topic?.id, emptySet())
+            added = QuickParser.parse(title, today, allTopics.map { it.id to it.name }).title
         }
     }
     AlertDialog(
@@ -409,13 +453,35 @@ private fun QuickAddDialog(
         text = {
             Column {
                 OutlinedTextField(
-                    text, { text = it }, Modifier.focusRequester(focus), label = { Text(tr("Was ist zu tun?")) }, singleLine = true,
+                    text, { text = it; if (it.isBlank()) ignore = emptySet() }, Modifier.focusRequester(focus), label = { Text(tr("Was ist zu tun?")) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { submit() }),
                     trailingIcon = speak?.let { start -> { IconButton(onClick = start) { Icon(Icons.Outlined.Mic, tr("Aufgabe sprechen")) } } },
                     colors = if (color != null) androidx.compose.material3.OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = color, unfocusedBorderColor = color, focusedLabelColor = color, cursorColor = color,
                     ) else androidx.compose.material3.OutlinedTextFieldDefaults.colors(),
                 )
+                if (parsed.parts.isNotEmpty()) FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    parsed.parts.forEach { part ->
+                        val label = when (part.kind) {
+                            QuickPartKind.DATE -> describeDay(parsed.dueDate!!, today)
+                            QuickPartKind.TIME -> parsed.dueTime!!
+                            QuickPartKind.PRIORITY -> listOf(tr("Keine"), tr("Niedrig"), tr("Mittel"), tr("Hoch"))[parsed.priority!!]
+                            QuickPartKind.TOPIC -> allTopics.firstOrNull { it.id == parsed.topicId }?.name ?: part.text
+                        }
+                        val icon = when (part.kind) {
+                            QuickPartKind.DATE -> Icons.Outlined.CalendarToday
+                            QuickPartKind.TIME -> Icons.Outlined.Schedule
+                            QuickPartKind.PRIORITY -> Icons.Outlined.Flag
+                            QuickPartKind.TOPIC -> Icons.Outlined.Folder
+                        }
+                        androidx.compose.material3.InputChip(
+                            selected = true, onClick = { ignore = ignore + part.kind },
+                            label = { Text(label, maxLines = 1) },
+                            leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) },
+                            trailingIcon = { Icon(Icons.Outlined.Close, tr("„{text}“ als Text behalten", "text" to part.text), Modifier.size(16.dp)) },
+                        )
+                    }
+                }
                 added?.let {
                     Text(
                         tr("„{title}“ angelegt", "title" to it), Modifier.padding(top = 4.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -424,20 +490,20 @@ private fun QuickAddDialog(
                 }
                 FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf<Pair<String?, String>>(null to tr("Ohne"), today to tr("Heute"), addDays(today, 1) to tr("Morgen"), nextWeekStart(today) to tr("Nächste Woche")).forEach { (d, label) ->
-                        FilterChip(date == d, { date = d }, label = { Text(label) })
+                        FilterChip(date == d && parsed.dueDate == null, { date = d }, label = { Text(label) }, enabled = parsed.dueDate == null)
                     }
                 }
                 if (topics.isNotEmpty()) androidx.compose.foundation.layout.Box {
                     FilterChip(
                         topic != null, { picking = true },
                         label = { Text(topic?.name ?: tr("Projekt"), maxLines = 1) },
-                        leadingIcon = { if (topic != null) ColorDot(topic.color ?: colorForId(topic.id), 10) else Icon(Icons.Outlined.Folder, null) },
+                        leadingIcon = { if (topic != null) TopicMark(topic, 10) else Icon(Icons.Outlined.Folder, null) },
                         colors = if (color != null) androidx.compose.material3.FilterChipDefaults.filterChipColors(selectedContainerColor = color.copy(alpha = 0.22f)) else androidx.compose.material3.FilterChipDefaults.filterChipColors(),
                     )
                     androidx.compose.material3.DropdownMenu(picking, { picking = false }) {
                         topics.forEach { t ->
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(t.name) }, leadingIcon = { ColorDot(t.color ?: colorForId(t.id), 12) },
+                                text = { Text(t.name) }, leadingIcon = { TopicMark(t, 12) },
                                 onClick = { topicId = t.id; picking = false },
                             )
                         }

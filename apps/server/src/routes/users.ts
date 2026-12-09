@@ -28,10 +28,12 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
       allday_reminder_time?: string | null;
       allday_reminder_days_before?: number;
       assign_new_tasks_to_me?: boolean;
+      daily_summary_time?: string | null;
     };
   }>('/me', { schema: { body: ref('MePatch') } }, async (request) => {
     const me = request.auth!.user;
-    const { display_name, default_reminder_min, allday_reminder_time, allday_reminder_days_before, assign_new_tasks_to_me } = request.body;
+    const { display_name, default_reminder_min, allday_reminder_time, allday_reminder_days_before, assign_new_tasks_to_me, daily_summary_time } =
+      request.body;
     transaction(db, () => {
       if (display_name !== undefined) {
         db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(display_name, me.id);
@@ -45,6 +47,9 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
       }
       if (allday_reminder_days_before !== undefined) {
         db.prepare('UPDATE users SET allday_reminder_days = ? WHERE id = ?').run(allday_reminder_days_before, me.id);
+      }
+      if (daily_summary_time !== undefined) {
+        db.prepare('UPDATE users SET daily_summary_time = ? WHERE id = ?').run(daily_summary_time, me.id);
       }
       if (assign_new_tasks_to_me !== undefined) {
         db.prepare('UPDATE users SET assign_self = ? WHERE id = ?').run(assign_new_tasks_to_me ? 1 : 0, me.id);

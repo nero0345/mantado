@@ -19,3 +19,7 @@ export * from './manta.ts';
 export * from './themes.ts';
 export * from './help.ts';
 export * from './shopping.ts';
+export * from './quick-parse.ts';
+export * from './summary.ts';
+export * from './topic-icons.ts';
+export * from './colors.ts';

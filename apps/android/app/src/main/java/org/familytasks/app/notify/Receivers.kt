@@ -32,6 +32,10 @@ private fun BroadcastReceiver.async(block: suspend () -> Unit) {
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_SUMMARY) {
+            async { context.app.reminders.fireSummary() }
+            return
+        }
         val key = intent.getStringExtra(EXTRA_KEY) ?: return
         val task = intent.getStringExtra(EXTRA_TASK) ?: return
         val fireAt = intent.getLongExtra(EXTRA_FIRE_AT, 0)
@@ -44,6 +48,7 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION = "org.familytasks.app.REMINDER"
         const val ACTION_SNOOZED = "org.familytasks.app.SNOOZED"
+        const val ACTION_SUMMARY = "org.familytasks.app.SUMMARY"
         const val EXTRA_KEY = "key"
         const val EXTRA_TASK = "task"
         const val EXTRA_FIRE_AT = "fire_at"

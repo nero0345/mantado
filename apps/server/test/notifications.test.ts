@@ -151,6 +151,50 @@ describe('reminders', () => {
   });
 });
 
+describe('morning summary (D-164)', () => {
+  it('comes once at the chosen time with today and the overdue, not on an empty day, not in quiet hours', async () => {
+    const { anna, ben } = await setup();
+    const endpoint = await anna.enablePush();
+    await ben.enablePush();
+    expect((await anna.req('GET', '/me')).body.daily_summary_time).toBeNull();
+    const me = await anna.req('PATCH', '/me', { daily_summary_time: '07:30' });
+    expectValid('Me', me.body);
+    expect(me.body.daily_summary_time).toBe('07:30');
+    expect((await anna.req('PATCH', '/me', { daily_summary_time: '7:30' })).status).toBe(400);
+    await createTask(anna, { title: 'Müll', due_date: '2026-11-22' });
+    await createTask(anna, { title: 'Arzt', due_date: '2026-11-22', due_time: '10:00' });
+    await createTask(anna, { title: 'Steuer', due_date: '2026-11-20' });
+
+    await tickAt(server, '2026-11-22T06:00:00Z');
+    const pushed = await tickAt(server, '2026-11-22T06:30:10Z'); // 07:30 in Berlin
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]).toMatchObject({
+      endpoint,
+      message: { type: 'summary', tag: 'summary', title: 'Heute: 2 Aufgaben', body: '10:00 Arzt, Müll · 1 überfällig', actions: false },
+    });
+    expect(await tickAt(server, '2026-11-22T06:31:00Z')).toEqual([]);
+
+    // Monday: quiet until 08:00 on this device, so nothing; Tuesday with nothing due: nothing either.
+    await anna.req('PATCH', `/devices/${anna.deviceId}`, { quiet_start: '22:00', quiet_end: '08:00' });
+    await tickAt(server, '2026-11-23T06:00:00Z');
+    expect(await tickAt(server, '2026-11-23T06:30:10Z')).toEqual([]);
+    await anna.req('PATCH', `/devices/${anna.deviceId}`, { quiet_start: null, quiet_end: null });
+    for (const t of (await anna.req('GET', '/tasks')).body as Task[]) await anna.req('PATCH', `/tasks/${t.id}`, { status: 'done', done_at: '2026-11-23T07:00:00.000Z' });
+    await tickAt(server, '2026-11-24T06:00:00Z');
+    expect(await tickAt(server, '2026-11-24T06:30:10Z')).toEqual([]);
+  });
+
+  it('is not sent to the Android app, which plans it itself', async () => {
+    const { anna } = await setup();
+    await anna.req('PUT', `/devices/${anna.deviceId}/push`, { kind: 'poll' });
+    await anna.req('PATCH', '/me', { daily_summary_time: '07:30' });
+    await createTask(anna, { title: 'Müll', due_date: '2026-11-22' });
+    await tickAt(server, '2026-11-22T06:00:00Z');
+    await tickAt(server, '2026-11-22T06:30:10Z');
+    expect((await anna.req('GET', '/push/messages')).body.messages).toEqual([]);
+  });
+});
+
 describe('change notifications', () => {
   it('tell the person who has to do the task, never the actor and not whoever delegated it', async () => {
     const { anna, ben } = await setup();

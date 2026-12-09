@@ -54,6 +54,8 @@ export interface Topic {
   id: Uuid;
   name: string;
   color: string | null;
+  /** Symbol of the project, a key from TOPIC_ICONS (D-166). Optional: older servers do not send it. */
+  icon?: string | null;
   owner_id: Uuid;
   shared: boolean;
   /** Members besides the owner. */
@@ -84,6 +86,8 @@ export interface SyncUser {
   id: Uuid;
   username: string;
   display_name: string;
+  /** Version of the profile photo (D-167); null = initials. Optional: older servers do not send it. */
+  avatar?: string | null;
   role: Role;
   disabled: boolean;
   created_at: Timestamp;
@@ -127,6 +131,8 @@ export interface User {
   id: Uuid;
   username: string;
   display_name: string;
+  /** Version of the profile photo (D-167); null = initials. Optional: older servers do not send it. */
+  avatar?: string | null;
   role: Role;
   disabled: boolean;
   created_at: Timestamp;
@@ -141,6 +147,8 @@ export interface Me extends User {
   allday_reminder_days_before: number;
   /** New tasks are assigned to me instead of nobody (D-097). Applied by the clients. */
   assign_new_tasks_to_me: boolean;
+  /** Morning summary at this time (D-164); null = off. Optional: older servers do not send it. */
+  daily_summary_time?: LocalTime | null;
   /** Household time zone of the server (IANA). */
   timezone: string;
 }
@@ -249,7 +257,7 @@ export type TaskFields = Partial<
     | 'deleted_at'
   >
 >;
-export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'shopping_sorted' | 'sort_key' | 'deleted_at'>>;
+export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'icon' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'shopping_sorted' | 'sort_key' | 'deleted_at'>>;
 export type LabelFields = Partial<Pick<Label, 'name' | 'color' | 'deleted_at'>>;
 export type ReminderFields = Partial<Pick<Reminder, 'items'>>;
 export type CommentFields = Partial<Pick<Comment, 'task_id' | 'body' | 'deleted_at'>>;

@@ -2,6 +2,24 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.10.0
+
+- Quick add understands date, time, project and priority in the text: “Dentist tomorrow 10am #Home !high”. What was recognised shows as chips below the field, and × keeps a word as text. The Android app does the same, also for dictation, the voice shortcut and the watch (D-162).
+- Several tasks at once: Ctrl-, ⌘- or Shift-click in the web app, press and hold on touch screens and in the Android app. A bar offers Done, Date, Project and Delete, each with Undo (D-163).
+- Morning summary: under Settings › Notifications a daily message at a chosen time with what is due today and how many tasks are overdue. Quiet hours apply; on empty days nothing comes (D-164).
+- History: tasks other people work on too show who changed what, for example “Ben moved the date to Fri 11/12”, below the comments. The server needs this version (D-165).
+- Web: Ctrl K (⌘K) opens a search for pages, projects and tasks and can create a task; n, /, j, k, x, g and ? are keyboard shortcuts (D-161).
+- Android: the app starts with the manta on blue instead of an empty screen (D-160).
+- Projects can have a symbol (house, cart, plane, …) in their colour. It shows wherever the colour dot was. New projects get one suggested from their name. The server needs this version to store it (D-166).
+- Profile photos: under Settings › Profile each person can add a photo. It shows with comments, on assigned tasks and in the header of shared projects, which now lists the members as faces (D-167).
+- The web start page shows today's progress as a ring, like the Android widget. Both now count an overdue task ticked off today as done (D-168).
+- The task details show the project's colour along the top and its symbol and name (D-169).
+- READMEs: framed screenshots of browser and phone at the top; `docs/brand/social-preview.png` for shared links (D-170).
+- The Android app and the watch draw the project symbols with the same drawings as the web app. The watch shows the symbol next to the project; this needs the phone app of this version (D-171).
+- In dark mode, dark project and label colours are shown lighter so they stay visible (D-171).
+- Web: tasks glide out of lists and the others move up, instead of jumping. Nothing moves when the system asks for reduced motion (D-171).
+- Web: long titles wrap instead of being cut, the start page uses one column when the detail panel leaves too little room, and the title in the details grows with its text.
+
 ## 0.9.9
 
 - A shopping list can do without departments, say for a DIY store: “Sort by department” in the project settings. Turned off, items stay in the order they were added (D-159).

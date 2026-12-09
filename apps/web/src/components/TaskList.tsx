@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, ChevronDown, ChevronRight, Folder, Inbox, Plus, X } from 'lucide-react';
-import { subtaskStats, type Task, type TaskFields, t } from '@family-tasks/shared';
+import { CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Folder, Inbox, Plus, X } from 'lucide-react';
+import { describeDay, parseQuickAdd, subtaskStats, type QuickPart, type QuickPartKind, type Task, type TaskFields, t } from '@family-tasks/shared';
 import { createTask } from '../lib/actions.ts';
 import { useAttachmentCounts, useCommentCounts, useMaps, useSession, useTasks, useToday, useTopics } from '../lib/hooks.ts';
+import { priorityLabels, shownColor } from '../lib/format.ts';
 import { showToast } from '../lib/ui-state.ts';
-import { ColorDot } from './common.tsx';
 import { Popover } from './Popover.tsx';
 import { TaskRow, type RowContext } from './TaskRow.tsx';
+import { TopicMark } from './TopicIcon.tsx';
+import { useListMotion } from '../lib/list-motion.ts';
 
 export function useRowContext(): RowContext {
   const session = useSession();
@@ -17,6 +19,16 @@ export function useRowContext(): RowContext {
   const files = useAttachmentCounts();
   const comments = useCommentCounts();
   return { me: session?.user.id ?? '', today, tasks, stats, files, comments, ...maps };
+}
+
+/** `ul.task-list` whose rows glide when tasks come and go (D-171). */
+export function MotionList({ children }: { children: ReactNode }) {
+  const ref = useListMotion<HTMLUListElement>();
+  return (
+    <ul className="task-list" ref={ref}>
+      {children}
+    </ul>
+  );
 }
 
 export function TaskSection({
@@ -61,16 +73,15 @@ export function TaskSection({
           heading
         )}
       </h2>
-      {open &&
-        (tasks.length > 0 ? (
-          <ul className="task-list">
-            {tasks.map((t) => (
-              <TaskRow key={t.id} task={t} ctx={ctx} showDate={showDate} showTopic={showTopic} />
-            ))}
-          </ul>
-        ) : (
-          empty && <p className="empty">{empty}</p>
-        ))}
+      {open && (
+        // The list stays mounted when it runs empty, so the last task can glide out too.
+        <MotionList>
+          {tasks.map((t) => (
+            <TaskRow key={t.id} task={t} ctx={ctx} showDate={showDate} showTopic={showTopic} />
+          ))}
+        </MotionList>
+      )}
+      {open && tasks.length === 0 && empty && <p className="empty">{empty}</p>}
     </section>
   );
 }
@@ -108,19 +119,38 @@ export function QuickAdd({
   const [targetKey, setTargetKey] = useState(targets[0]?.key ?? '');
   const [topicId, setTopicId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [ignore, setIgnore] = useState<ReadonlySet<QuickPartKind>>(new Set());
   const input = useRef<HTMLInputElement>(null);
   const topicChip = useRef<HTMLButtonElement>(null);
   const topics = useTopics();
+  const today = useToday();
   const target = targets.find((t) => t.key === targetKey) ?? targets[0];
-  const topic = topicId ? topics.find((t) => t.id === topicId) : undefined;
+  // Date, time, priority and "#project" in the text (D-162); not for shopping items.
+  const parsed = useMemo(
+    () => (onAdd ? null : parseQuickAdd(title, today, topics, ignore)),
+    [onAdd, title, today, topics, ignore],
+  );
+  const topic = topics.find((t) => t.id === (parsed?.topic_id ?? topicId));
 
+  const change = (value: string) => {
+    setTitle(value);
+    if (!value.trim()) setIgnore(new Set());
+  };
   const submit = async () => {
     const text = title.trim();
     if (!text) return;
     setTitle('');
+    setIgnore(new Set());
     if (onAdd) return onAdd(text);
-    await createTask({ ...target?.fields, ...(topic ? { topic_id: topic.id } : {}), title: text });
-    const notes = [topic && t('in „{name}“', { name: topic.name }), target?.toast].filter(Boolean);
+    const fields: TaskFields & { title: string } = { ...target?.fields, ...(topic ? { topic_id: topic.id } : {}), title: parsed?.title || text };
+    if (parsed?.due_date) {
+      fields.due_date = parsed.due_date;
+      fields.due_time = parsed.due_time;
+    }
+    if (parsed?.priority) fields.priority = parsed.priority;
+    await createTask(fields);
+    const when = parsed?.due_date && [describeDay(parsed.due_date, today), parsed.due_time].filter(Boolean).join(' ');
+    const notes = [topic && t('in „{name}“', { name: topic.name }), when ? t('für {when}', { when }) : target?.toast].filter(Boolean);
     if (notes.length) showToast(t('Angelegt {where}', { where: notes.join(', ') }));
   };
   const chooseTopic = (id: string | null) => {
@@ -128,13 +158,17 @@ export function QuickAdd({
     setPicking(false);
     input.current?.focus();
   };
-  const summary = [targets.length > 1 ? target?.label : null, topic?.name].filter(Boolean).join(' · ');
+  const dropPart = (kind: QuickPartKind) => {
+    setIgnore(new Set([...ignore, kind]));
+    input.current?.focus();
+  };
+  const summary = [targets.length > 1 && !parsed?.due_date ? target?.label : null, topic?.name].filter(Boolean).join(' · ');
 
   // A chosen project stays chosen; the whole bar takes its colour so a task doesn't land there by mistake.
   return (
     <form
       className={`quick-add${topic ? ' quick-add--topic' : ''}`}
-      style={topic ? ({ '--qa-color': topic.color } as CSSProperties) : undefined}
+      style={topic ? ({ '--qa-color': shownColor(topic.color) } as CSSProperties) : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -146,7 +180,7 @@ export function QuickAdd({
           ref={input}
           className="quick-add__input"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => change(e.target.value)}
           placeholder={topic ? t('Neu in „{name}“ …', { name: topic.name }) : placeholder}
           aria-label={t('Neue Aufgabe')}
           maxLength={500}
@@ -171,6 +205,26 @@ export function QuickAdd({
           <X size={20} />
         </button>
       </div>
+      {parsed && parsed.parts.length > 0 && (
+        <div className="quick-add__parsed" aria-live="polite">
+          {parsed.parts.map((part) => (
+            <span key={part.kind} className={`quick-add__part quick-add__part--${part.kind}`}>
+              <PartIcon kind={part.kind} />
+              <span>{partLabel(part, parsed, today, topics)}</span>
+              <button
+                type="button"
+                className="quick-add__part-drop"
+                aria-label={t('„{text}“ als Text behalten', { text: part.text })}
+                title={t('„{text}“ als Text behalten', { text: part.text })}
+                onMouseDown={keepFocus}
+                onClick={() => dropPart(part.kind)}
+              >
+                <X size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       {(targets.length > 1 || topicPicker) && (
         <div className="quick-add__targets">
           {topicPicker && topics.length > 0 && (
@@ -178,12 +232,12 @@ export function QuickAdd({
               ref={topicChip}
               type="button"
               className={`chip chip--select${topic ? ' is-active' : ''}`}
-              style={topic ? ({ '--chip-color': topic.color } as CSSProperties) : undefined}
+              style={topic ? ({ '--chip-color': shownColor(topic.color) } as CSSProperties) : undefined}
               aria-haspopup="menu"
               aria-expanded={picking}
               onClick={() => setPicking(!picking)}
             >
-              {topic ? <ColorDot color={topic.color} size={8} /> : <Folder size={13} />}
+              {topic ? <TopicMark topic={topic} size={8} /> : <Folder size={13} />}
               {topic ? topic.name : t('Projekt')}
             </button>
           )}
@@ -195,7 +249,8 @@ export function QuickAdd({
                   type="button"
                   role="radio"
                   aria-checked={option.key === target?.key}
-                  className={`chip chip--select${option.key === target?.key ? ' is-active' : ''}`}
+                  disabled={!!parsed?.due_date}
+                  className={`chip chip--select${option.key === target?.key && !parsed?.due_date ? ' is-active' : ''}`}
                   onMouseDown={keepFocus}
                   onClick={() => setTargetKey(option.key)}
                 >
@@ -210,7 +265,7 @@ export function QuickAdd({
         <Popover anchor={topicChip} onClose={() => setPicking(false)} title={t('Projekt für neue Aufgaben')}>
           {topics.map((t) => (
             <button key={t.id} role="menuitem" className="popover__item popover__item--start" onClick={() => chooseTopic(t.id)}>
-              <ColorDot color={t.color} /> <span className="popover__label">{t.name}</span>
+              <TopicMark topic={t} /> <span className="popover__label">{t.name}</span>
               {t.id === topicId && <Check size={16} />}
             </button>
           ))}
@@ -222,4 +277,23 @@ export function QuickAdd({
       )}
     </form>
   );
+}
+
+function PartIcon({ kind }: { kind: QuickPartKind }) {
+  if (kind === 'date') return <CalendarDays size={13} aria-hidden />;
+  if (kind === 'time') return <Clock size={13} aria-hidden />;
+  if (kind === 'priority') return <Flag size={13} aria-hidden />;
+  return <Folder size={13} aria-hidden />;
+}
+
+function partLabel(
+  part: QuickPart,
+  parsed: { due_date: string | null; due_time: string | null; priority: number | null; topic_id: string | null },
+  today: string,
+  topics: readonly { id: string; name: string }[],
+): string {
+  if (part.kind === 'date') return describeDay(parsed.due_date!, today);
+  if (part.kind === 'time') return parsed.due_time!;
+  if (part.kind === 'priority') return priorityLabels()[parsed.priority!]!;
+  return topics.find((t) => t.id === parsed.topic_id)?.name ?? part.text;
 }

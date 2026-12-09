@@ -7,7 +7,7 @@ import { useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Check, Clock, Flag, MessageSquare, MoreVertical, Paperclip, Play } from 'lucide-react';
 import { kanbanMove, TASK_STATUSES, type KanbanBoard, type Task, type TaskStatus, t } from '@family-tasks/shared';
 import { moveCard } from '../lib/actions.ts';
-import { statusLabel, formatRelativeDate, userName } from '../lib/format.ts';
+import { statusLabel, formatRelativeDate, userName, shownColor } from '../lib/format.ts';
 import { openTask, showToast } from '../lib/ui-state.ts';
 import { Avatar } from './common.tsx';
 import { Popover } from './Popover.tsx';
@@ -229,7 +229,7 @@ function Card({
             {task.label_ids.map((id) => {
               const label = ctx.labels.get(id);
               return label ? (
-                <span key={id} className="chip" style={{ '--chip-color': label.color ?? 'var(--text-subtle)' } as CSSProperties}>
+                <span key={id} className="chip" style={{ '--chip-color': shownColor(label.color) } as CSSProperties}>
                   {label.name}
                 </span>
               ) : null;
@@ -241,7 +241,7 @@ function Card({
             <SubtaskToggle task={task} done={stats.done} total={stats.total} open={unfolded} onToggle={() => setUnfolded(!unfolded)} />
           )}
           {task.priority > 0 && <Flag size={16} className={`prio prio--${['', 'low', 'medium', 'high'][task.priority]}`} aria-label={t('Priorität {n}', { n: task.priority })} />}
-          {task.assignee_id && <Avatar id={task.assignee_id} name={userName(ctx.users, task.assignee_id)} size={22} />}
+          {task.assignee_id && <Avatar id={task.assignee_id} name={userName(ctx.users, task.assignee_id)} size={22} photo={ctx.users.get(task.assignee_id)?.avatar} />}
           {task.status === 'open' && (
             <button
               type="button"

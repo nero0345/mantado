@@ -56,11 +56,11 @@ async function seed() {
   const important = await api(a, 'POST', '/labels', { name: T('Important', 'Wichtig'), color: '#C0392B' });
   const school = await api(a, 'POST', '/labels', { name: T('School', 'Schule'), color: '#2E86C1' });
 
-  const topic = (name, color, extra = {}) => api(a, 'POST', '/topics', { name, color, shared: true, member_ids: [ben.id, mia.id], ...extra });
-  const home = await topic(T('Household', 'Haushalt'), '#35628A');
-  const shop = await topic(T('Groceries', 'Einkauf'), '#2E8B57', { shopping: true });
-  const garden = await topic(T('Garden', 'Garten'), '#8E6C3A', { member_ids: [ben.id] });
-  const trip = await topic(T('Summer holiday', 'Sommerurlaub'), '#D35400');
+  const topic = (name, color, icon, extra = {}) => api(a, 'POST', '/topics', { name, color, icon, shared: true, member_ids: [ben.id, mia.id], ...extra });
+  const home = await topic(T('Household', 'Haushalt'), '#35628A', 'home');
+  const shop = await topic(T('Groceries', 'Einkauf'), '#2E8B57', 'cart', { shopping: true });
+  const garden = await topic(T('Garden', 'Garten'), '#8E6C3A', 'garden', { member_ids: [ben.id] });
+  const trip = await topic(T('Summer holiday', 'Sommerurlaub'), '#D35400', 'travel');
 
   const task = (body) => api(a, 'POST', '/tasks', body);
   // Start page: overdue, today, tomorrow.
@@ -71,6 +71,9 @@ async function seed() {
   await task({ title: T('Choose a photo book', 'Fotobuch aussuchen'), parent_id: gift.id, status: 'done' });
   await task({ title: T('Order and wrap it', 'Bestellen und einpacken'), parent_id: gift.id });
   await task({ title: T('Sign the school trip form', 'Zettel für den Schulausflug unterschreiben'), due_date: day(0), label_ids: [school.id] });
+  // Done today, so the ring in the header shows progress.
+  await task({ title: T('Buy bread rolls', 'Brötchen holen'), due_date: day(0), status: 'done' });
+  await task({ title: T('Water the plants', 'Blumen gießen'), due_date: day(0), topic_id: home.id, status: 'done' });
   await task({ title: T('Dentist', 'Zahnarzt'), due_date: day(1), due_time: '09:00', duration_min: 45, location: T('Dr. Weber, Main Street 12', 'Dr. Weber, Hauptstraße 12') });
   await task({ title: T('Bleed the radiators', 'Heizkörper entlüften'), due_date: day(1), topic_id: home.id });
   await task({ title: T('Practise vocabulary', 'Vokabeln üben'), due_date: day(1), assignee_id: mia.id, label_ids: [school.id], recurrence: 'FREQ=DAILY' });

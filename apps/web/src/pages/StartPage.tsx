@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { addDays, buildStartView, nextWeekStart, type StartScope, type StartView, t } from '@family-tasks/shared';
+import { addDays, buildStartView, dayProgress, nextWeekStart, type StartScope, type StartView, type Task, t } from '@family-tasks/shared';
 import { Segmented } from '../components/common.tsx';
 import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
 import { formatLongDate, formatShortDate } from '../lib/format.ts';
@@ -15,6 +15,38 @@ function loadScope(): StartScope {
   } catch {
     return 'mine';
   }
+}
+
+/**
+ * Today's progress in the header, as the Android widget shows it: what is due today or overdue,
+ * and what of that was ticked off today. Hidden on a day without tasks.
+ */
+function DayProgressRing({ tasks, today, me }: { tasks: readonly Task[]; today: string; me: string }) {
+  const { open, done } = useMemo(() => dayProgress(tasks, today, me), [tasks, today, me]);
+  const total = open + done;
+  if (total === 0) return null;
+  const share = done / total;
+  const r = 17;
+  const length = 2 * Math.PI * r;
+  const label = done === total ? t('Alles geschafft') : t('{done} von {total} geschafft', { done, total });
+  return (
+    <div className="day-progress" role="img" aria-label={label}>
+      <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden>
+        <circle className="day-progress__track" cx="22" cy="22" r={r} />
+        <circle
+          className="day-progress__bar"
+          cx="22"
+          cy="22"
+          r={r}
+          strokeDasharray={length}
+          strokeDashoffset={length * (1 - share)}
+          transform="rotate(-90 22 22)"
+        />
+        {done === total && <path className="day-progress__check" d="M15 22.5l4.5 4.5L29 17.5" />}
+      </svg>
+      <span className="day-progress__label">{label}</span>
+    </div>
+  );
 }
 
 const openCount = (v: StartView) => [...v.overdue, ...v.today, ...v.tomorrow].filter((t) => t.status !== 'done').length;
@@ -42,7 +74,11 @@ export function StartPage() {
 
   return (
     <>
-      <WaveHeader title={t('Start')} subtitle={delegated ? t('Was du anderen zugewiesen hast') : formatLongDate(ctx.today)} />
+      <WaveHeader
+        title={t('Start')}
+        subtitle={delegated ? t('Was du anderen zugewiesen hast') : formatLongDate(ctx.today)}
+        actions={delegated ? undefined : <DayProgressRing tasks={tasks} today={ctx.today} me={ctx.me} />}
+      />
       <div className={delegated ? 'page' : 'page page--with-quickadd'}>
         <div className="toolbar">
           <Segmented

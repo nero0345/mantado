@@ -70,9 +70,8 @@ import kotlin.math.min
 import kotlin.math.sin
 import org.familytasks.app.MainActivity
 import org.familytasks.app.MantadoApp
-import org.familytasks.app.core.StartScope
 import org.familytasks.app.core.Task
-import org.familytasks.app.core.buildStartView
+import org.familytasks.app.core.dayProgress
 import org.familytasks.app.ui.ColorTheme
 import org.familytasks.app.ui.Manta
 import org.familytasks.app.ui.MantaLook
@@ -83,7 +82,7 @@ import org.familytasks.wearlink.tr
 
 /**
  * What the small widget shows: my open tasks of today (overdue included), how many of them are
- * overdue, and how many of today's are done already.
+ * overdue, and how many of them were ticked off today (dayProgress, also the ring on the web start page).
  */
 data class WidgetCount(val open: Int, val overdue: Int, val done: Int = 0) {
     val total get() = open + done
@@ -92,12 +91,8 @@ data class WidgetCount(val open: Int, val overdue: Int, val done: Int = 0) {
 }
 
 fun widgetCount(tasks: List<Task>, today: String, me: String): WidgetCount {
-    val view = buildStartView(tasks, today, me, StartScope.MINE)
-    return WidgetCount(
-        open = view.overdue.size + view.today.count { !it.isDone },
-        overdue = view.overdue.size,
-        done = view.today.count { it.isDone },
-    )
+    val progress = dayProgress(tasks, today, me)
+    return WidgetCount(open = progress.open, overdue = progress.overdue, done = progress.done)
 }
 
 private fun picture(widthPx: Int, heightPx: Int, density: Float, draw: DrawScope.() -> Unit): Bitmap {

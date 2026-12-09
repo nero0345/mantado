@@ -3,13 +3,14 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, FolderInput, Search, SlidersHorizontal, Users, X } from 'lucide-react';
 import { DEFAULT_TASK_SEARCH, activeFilterCount, addDays, countInbox, searchTasks, type DueFilter, type Task, type TaskPreset, type TaskSearch, t, N_ } from '@family-tasks/shared';
-import { ColorDot, Dialog } from '../components/common.tsx';
-import { QuickAdd, useRowContext } from '../components/TaskList.tsx';
+import { Dialog } from '../components/common.tsx';
+import { MotionList, QuickAdd, useRowContext } from '../components/TaskList.tsx';
 import { TaskRow, type RowContext } from '../components/TaskRow.tsx';
 import { updateTask } from '../lib/actions.ts';
 import { formatShortDate, userName } from '../lib/format.ts';
 import { useTasks, useTopics } from '../lib/hooks.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
+import { TopicMark } from '../components/TopicIcon.tsx';
 
 const PRESETS: { value: TaskPreset; label: string }[] = [
   { value: 'inbox', label: N_('Inbox') },
@@ -152,11 +153,11 @@ export function TasksPage() {
         ) : (
           <>
             {result.open.length > 0 && (
-              <ul className="task-list">
+              <MotionList>
                 {result.open.map((t) => (
                   <TaskRow key={t.id} task={t} ctx={ctx} showDate action={sortIn(t)} />
                 ))}
-              </ul>
+              </MotionList>
             )}
             {result.done.length > 0 && (
               <section className="section task-search__done">
@@ -166,11 +167,11 @@ export function TasksPage() {
                     <span className="section__count">{result.done.length}</span>
                   </h2>
                 )}
-                <ul className="task-list">
+                <MotionList>
                   {doneVisible.map((t) => (
                     <TaskRow key={t.id} task={t} ctx={ctx} showDate />
                   ))}
-                </ul>
+                </MotionList>
                 {result.done.length > doneLimit && (
                   <button className="btn btn--secondary btn--sm task-search__more" onClick={() => setDoneLimit(doneLimit + DONE_STEP)}>
                     {t('Weitere {n} anzeigen', { n: Math.min(DONE_STEP, result.done.length - doneLimit) })}
@@ -199,7 +200,7 @@ export function TasksPage() {
                       setMoving(null);
                     }}
                   >
-                    <ColorDot color={topic.color} size={12} />
+                    <TopicMark topic={topic} size={12} />
                     <span className="picker__label">{topic.name}</span>
                     {topic.shared && <Users size={16} className="picker__hint" aria-label={t('geteilt')} />}
                     <ChevronRight size={18} className="picker__chevron" aria-hidden />
