@@ -27,7 +27,7 @@ docker compose up -d
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Änderungen, die weiter in der Zukunft liegen (falsche Uhr am Gerät), bekommen stattdessen die Serverzeit. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leer | Schlüssel für Benachrichtigungen im Browser. Leer heißt: Der Server erzeugt sie beim ersten Start und speichert sie in der Datenbank. Neue Schlüssel machen alle Browser-Anmeldungen für Benachrichtigungen ungültig. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Kontakt für die Push-Dienste (`https://` oder `mailto:`). |
-| `WEBPUSH_EXTRA_HOSTS` | leer | Browser-Anmeldungen dürfen nur auf die Push-Dienste von Chrome, Firefox, Safari und Edge zeigen. Weitere Hosts mit Komma getrennt, etwa für einen eigenen Push-Server. Meist leer. |
+| `WEBPUSH_EXTRA_HOSTS` | leer | Browser-Anmeldungen dürfen nur auf die Push-Dienste von Chrome, Vivaldi, Firefox, Safari und Edge zeigen. Weitere Hosts mit Komma getrennt, etwa für einen eigenen Push-Server. Meist leer. |
 | `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub-Repository, dessen veröffentlichte Releases der Server als Update der Handy- und Uhr-App anbietet, siehe [unten](#android-app-zum-herunterladen-anbieten). Leer = aus. |
 | `CORS_ORIGINS` | leer | Weitere Web-Adressen, die die API aufrufen dürfen. Nur für die Entwicklung. |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` oder `silent`. |

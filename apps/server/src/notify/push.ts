@@ -76,10 +76,20 @@ function postWithDeadline(details: webpush.RequestDetails, timeoutMs: number): P
  */
 export const WEBPUSH_HOSTS: readonly string[] = [
   'fcm.googleapis.com', // Chrome, Edge on Android, Samsung Internet, Opera, Brave
+  'jmt17.google.com', // Vivaldi on the desktop: Google's second FCM endpoint (D-183)
   'updates.push.services.mozilla.com', // Firefox
   'web.push.apple.com', // Safari
   '.notify.windows.com', // Edge on Windows
 ];
+
+/** The host of an endpoint for messages, or "?" if it is no URL. */
+export function pushHost(endpoint: string): string {
+  try {
+    return new URL(endpoint).host || '?';
+  } catch {
+    return '?';
+  }
+}
 
 /** An https URL on the default port of an allowed push service host. */
 export function isPushServiceUrl(endpoint: string, hosts: readonly string[]): boolean {

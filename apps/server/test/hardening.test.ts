@@ -141,17 +141,33 @@ describe('push subscriptions point at a push service (D-131)', () => {
       'https://fcm.googleapis.com:8443/fcm/send/x',
       'https://user@fcm.googleapis.com/fcm/send/x',
       'https://notify.windows.com/w/x',
+      'https://google.com/fcm/send/x',
+      'https://jmt17.google.com.evil.example/x',
     ]) {
       expect((await register(endpoint)).status, endpoint).toBe(400);
     }
     for (const endpoint of [
       'https://fcm.googleapis.com/fcm/send/abc',
+      'https://jmt17.google.com/fcm/send/abc',
       'https://updates.push.services.mozilla.com/wpush/v2/abc',
       'https://web.push.apple.com/QAbc',
       'https://wns2-par02p.notify.windows.com/w/?token=abc',
     ]) {
       expect((await register(endpoint)).status, endpoint).toBe(200);
     }
+  });
+
+  it('the refusal names the host to allow, never the rest of the address (D-183)', async () => {
+    const { anna } = await setup();
+    const res = await anna.req('PUT', `/devices/${anna.deviceId}/push`, {
+      kind: 'webpush',
+      endpoint: 'https://push.browser.example/send/secret-subscription-id',
+      keys: { p256dh: 'BKey', auth: 'secret' },
+    });
+    expect(res.status).toBe(400);
+    const text = JSON.stringify(res.body);
+    expect(text).toContain('endpoint is not a known push service: push.browser.example (WEBPUSH_EXTRA_HOSTS)');
+    expect(text).not.toContain('secret-subscription-id');
   });
 
   it('extra hosts come from WEBPUSH_EXTRA_HOSTS', () => {

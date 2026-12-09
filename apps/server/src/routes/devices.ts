@@ -5,7 +5,7 @@ import { deviceToWire, getDevice, revokeDevice, type DeviceRow } from '../auth/s
 import { badRequest, conflict, HttpError, notFound } from '../errors.ts';
 import { ref } from '../spec.ts';
 import { readTask } from './records.ts';
-import { isPushServiceUrl } from '../notify/push.ts';
+import { isPushServiceUrl, pushHost } from '../notify/push.ts';
 
 const idParams = { type: 'object', required: ['id'], properties: { id: { type: 'string', format: 'uuid' } } };
 
@@ -88,7 +88,8 @@ export async function deviceRoutes(app: FastifyInstance, ctx: AppContext) {
       if (!endpoint) throw badRequest(`${kind} needs an endpoint`);
       if (kind === 'webpush' && (!keys?.p256dh || !keys.auth)) throw badRequest('webpush needs keys.p256dh and keys.auth');
       if (kind === 'webpush' && !isPushServiceUrl(endpoint, ctx.config.pushHosts)) {
-        throw badRequest('endpoint is not a known push service (WEBPUSH_EXTRA_HOSTS)');
+        // The host (never the path, which identifies the subscription) says what to allow.
+        throw badRequest(`endpoint is not a known push service: ${pushHost(endpoint)} (WEBPUSH_EXTRA_HOSTS)`);
       }
       // A browser has one subscription: if it was registered for an older device (re-login), move it.
       db.prepare('UPDATE devices SET push_kind = NULL, push_endpoint = NULL, push_keys = NULL WHERE push_endpoint = ? AND id != ?').run(

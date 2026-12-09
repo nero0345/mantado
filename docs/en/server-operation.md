@@ -27,7 +27,7 @@ docker compose up -d
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Changes stamped further in the future (wrong device clock) get the server time instead. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | empty | Keys for browser notifications. Empty = the server creates them on first start and keeps them in the database. Changing them invalidates all browser subscriptions. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Contact for the push services (`https://` or `mailto:`). |
-| `WEBPUSH_EXTRA_HOSTS` | empty | Browser subscriptions may only point to the push services of Chrome, Firefox, Safari and Edge. Further hosts, comma-separated, e.g. for a self-hosted push server. Usually empty. |
+| `WEBPUSH_EXTRA_HOSTS` | empty | Browser subscriptions may only point to the push services of Chrome, Vivaldi, Firefox, Safari and Edge. Further hosts, comma-separated, e.g. for a self-hosted push server. Usually empty. |
 | `APP_UPDATE_REPO` | `nero0345/mantado` | GitHub repository whose published releases the server offers as update of the phone and watch app, see [below](#offering-the-android-app-for-download). Empty = off. |
 | `CORS_ORIGINS` | empty | Extra web origins allowed to call the API. Only needed for development. |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error` or `silent`. |

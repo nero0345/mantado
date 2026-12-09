@@ -2,6 +2,12 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Web and Linux app: under Settings › Appearance the language now comes first, above colours and manta (D-183).
+- Web: notifications can be switched on in Vivaldi on the desktop. Its push address points to `jmt17.google.com`, Google's second push host, which the server refused (D-183).
+- Server: when a browser's push address is refused, the message names its host, so it is clear what `WEBPUSH_EXTRA_HOSTS` would need. The rest of the address is left out, it identifies the subscription (D-183).
+
 ## 0.10.7
 
 - Android: ticking off in the “Today” widget works on every launcher. On some phones (seen on a OnePlus) the box showed a tick, but the task stayed open and the tick was gone after scrolling. The row now has a circle like the app, and a tap on it takes the same way as a tap on the title (D-181).

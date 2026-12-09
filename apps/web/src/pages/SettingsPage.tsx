@@ -68,7 +68,7 @@ export function settingsGroups({ admin }: { admin: boolean }): { title: string; 
     },
     {
       title: t('Darstellung'),
-      rows: [{ section: 'appearance', title: t('Farbe, Sprache und Manta'), subtitle: t('Gilt nur für dieses Gerät bzw. diesen Browser.') }],
+      rows: [{ section: 'appearance', title: t('Sprache, Farbe und Manta'), subtitle: t('Gilt nur für dieses Gerät bzw. diesen Browser.') }],
     },
     {
       title: t('Aufgaben'),
@@ -224,10 +224,6 @@ function Appearance() {
   return (
     <section className="panel">
       <div className="field">
-        <span className="field__label">{t('Farbschema')}</span>
-        <ThemePicker />
-      </div>
-      <div className="field">
         <span className="field__label">Sprache · Language</span>
         <Segmented<LangChoice>
           label="Sprache · Language"
@@ -235,6 +231,10 @@ function Appearance() {
           options={[{ value: 'system', label: t('Wie System') }, ...LANGUAGES]}
           onChange={setLangChoice}
         />
+      </div>
+      <div className="field">
+        <span className="field__label">{t('Farbschema')}</span>
+        <ThemePicker />
       </div>
       <div className="field">
         <span className="field__label">{t('Manta')}</span>
