@@ -10,9 +10,9 @@ Was der Emulator und die automatischen Tests nicht abdecken. Am besten mit zwei 
 
 ## Web-Push
 
-- [ ] Browser am Handy geschlossen, zweites Konto ändert eine geteilte Aufgabe: Benachrichtigung kommt an.
-- [ ] Erinnerung zu einer Aufgabe mit Uhrzeit kommt bei geschlossenem Browser.
-- [ ] Antippen der Benachrichtigung öffnet die Aufgabe.
+- [x] Browser am Handy geschlossen, zweites Konto ändert eine geteilte Aufgabe: Benachrichtigung kommt an.
+- [x] Erinnerung zu einer Aufgabe mit Uhrzeit kommt bei geschlossenem Browser.
+- [x] Antippen der Benachrichtigung öffnet die Aufgabe.
 - [ ] Morgen-Zusammenfassung (D-164): Unter Einstellungen › Benachrichtigungen eine Uhrzeit in ein paar Minuten wählen. Bei geschlossenem Browser kommt „Heute: … Aufgaben“ mit den ersten drei und der Zahl der überfälligen. Liegt die Uhrzeit in der Ruhezeit, kommt nichts.
 
 ## Android-App
@@ -27,7 +27,7 @@ Im Hintergrund:
 
 - [ ] App geschlossen, Handy eine Stunde liegen lassen, zweites Konto weist eine Aufgabe zu: Benachrichtigung kommt (spätestens nach ein paar Minuten).
 - [ ] Erinnerung kommt pünktlich, auch über Nacht (Doze).
-- [ ] „Erledigt“ in der Benachrichtigung hakt die Aufgabe ab, das Web zeigt es danach.
+- [x] „Erledigt“ in der Benachrichtigung hakt die Aufgabe ab, das Web zeigt es danach.
 
 Teilen, Widget, Kachel, Verknüpfungen:
 
@@ -77,10 +77,10 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [ ] Komplikation „Mantado: offen heute“ auf einem Zifferblatt: Zahl bzw. Ring stimmt und ändert sich nach dem Abhaken auf Uhr oder Handy (D-136).
 - [x] Komplikation „Mantado: Diktat“ startet das Diktat.
 - [x] Diktat auf der Uhr: „Milch Komma Brot holen“ ergibt zwei Aufgaben, „Brot und Butter kaufen“ eine (D-146).
-- [ ] Kachel (D-145): Ring füllt sich beim Abhaken, Mikrofon startet das Diktat, bei allem erledigt erscheint der Manta.
-- [ ] Erinnerung erscheint auch auf der Uhr.
-- [ ] Projektsymbol (D-171): Neben dem Projektnamen steht das Symbol in der Projektfarbe (Handy-App ab 0.10).
-- [ ] Diktat mit Datum (D-162): „Arzt morgen 9 Uhr“ ergibt am Handy die Aufgabe „Arzt“ für morgen um 9:00.
+- [x] Kachel (D-145): Ring füllt sich beim Abhaken, Mikrofon startet das Diktat, bei allem erledigt erscheint der Manta.
+- [x] Erinnerung erscheint auch auf der Uhr.
+- [x] Projektsymbol (D-171): Neben dem Projektnamen steht das Symbol in der Projektfarbe (Handy-App ab 0.10).
+- [x] Diktat mit Datum (D-162): „Arzt morgen 9 Uhr“ ergibt am Handy die Aufgabe „Arzt“ für morgen um 9:00.
 - [x] Neues Uhr-Icon (D-173) in der App-Liste der Uhr.
 
 ## Linux-App

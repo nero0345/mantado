@@ -82,6 +82,15 @@
             android:taskAffinity="org.mantado.app.voice"
             android:excludeFromRecents="true" />
 
+        <!-- The circle in the widget "Heute" (D-181): ticks off, without a window. -->
+        <activity
+            android:name=".widget.TickOffActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Mantado.Quick"
+            android:taskAffinity="org.mantado.app.tick"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
         <!-- "Teilen → Mantado" (D-120): text, links and files from other apps into the inbox. -->
         <activity
             android:name=".ShareActivity"

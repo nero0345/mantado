@@ -18,15 +18,9 @@ import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.CheckBox
-import androidx.glance.appwidget.CheckboxDefaults
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
@@ -56,7 +50,6 @@ import org.familytasks.app.R
 import org.familytasks.app.VoiceActivity
 import org.familytasks.app.core.StartScope
 import org.familytasks.app.core.Task
-import org.familytasks.app.core.TaskStatus
 import org.familytasks.app.core.buildStartView
 import org.familytasks.app.ui.ColorTheme
 import org.familytasks.app.ui.Manta
@@ -106,20 +99,6 @@ class TodayWidget : GlanceAppWidget() {
 
 class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget = TodayWidget()
-}
-
-/** The circle of a row: ticks the task off. */
-class TickOff : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val app = context.applicationContext as MantadoApp
-        val id = parameters[TASK_ID] ?: return
-        app.repo.task(id)?.takeIf { !it.isDone }?.let { app.repo.setStatus(it, TaskStatus.DONE) }
-        app.sync.enqueueOnce()
-    }
-
-    companion object {
-        val TASK_ID = ActionParameters.Key<String>("task_id")
-    }
 }
 
 private fun color(c: Color) = ColorProvider(c)
@@ -188,11 +167,16 @@ private fun TaskRow(t: ColorTheme, task: Task, overdue: Boolean, context: Contex
             GlanceModifier.fillMaxWidth().cornerRadius(12.dp).background(color(t["surface"])).padding(end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CheckBox(
-                checked = false,
-                onCheckedChange = actionRunCallback<TickOff>(actionParametersOf(TickOff.TASK_ID to task.id)),
-                colors = CheckboxDefaults.colors(checkedColor = color(t["primary"]), uncheckedColor = color(if (task.priority == 3) t["danger"] else t["text-muted"])),
-            )
+            // The circle ticks off (D-181): an activity start like the title, not a checkbox.
+            Box(
+                GlanceModifier.size(48.dp).clickable(actionStartActivity(TickOffActivity.intent(context, task.id))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    ImageProvider(R.drawable.ic_widget_circle), tr("Abhaken"), GlanceModifier.size(22.dp),
+                    colorFilter = ColorFilter.tint(color(if (task.priority == 3) t["danger"] else t["text-muted"])),
+                )
+            }
             Column(
                 GlanceModifier.defaultWeight().padding(vertical = 8.dp)
                     .clickable(actionStartActivity(Intent(context, MainActivity::class.java)

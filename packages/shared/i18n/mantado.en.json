@@ -975,6 +975,7 @@
   "Mehr dazu": "More about it",
   "Nächster Tipp": "Next tip",
   "Alle Tipps stehen in der Hilfe unter „Tipps“.": "All tips are in the help under “Tips”.",
+  "Abhaken": "Tick off",
   "Ruhezeit bis": "Quiet hours until",
   "Der Server hat die Testnachricht verschickt, aber sie kam hier nicht an. Beende Mantado über das Symbol in der Leiste und starte es neu.": "The server sent the test message, but it did not arrive here. Quit Mantado from its tray icon and start it again.",
   "Die Testnachricht kam an, aber das System hat sie nicht angezeigt ({error}).": "The test message arrived, but the system did not show it ({error}).",
