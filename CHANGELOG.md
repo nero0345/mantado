@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.7
 
 - Android: ticking off in the “Today” widget works on every launcher. On some phones (seen on a OnePlus) the box showed a tick, but the task stayed open and the tick was gone after scrolling. The row now has a circle like the app, and a tap on it takes the same way as a tap on the title (D-181).
 - Web and Linux app: the settings are no longer one long page. An overview with rows like in the Android app leads to sub pages: Account (profile and password, devices, attachment storage), Appearance (colours, language, manta), Tasks (notifications, reminders, labels), Admin for admins (manage users, invitations, delete everything) and About Mantado. Each sub page has a back arrow, and the help signs are where they were (D-182).
