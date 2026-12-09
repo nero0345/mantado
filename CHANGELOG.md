@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.8
 
 - Web and Linux app: under Settings › Appearance the language now comes first, above colours and manta (D-183).
 - Web: notifications can be switched on in Vivaldi on the desktop. Its push address points to `jmt17.google.com`, Google's second push host, which the server refused (D-183).
