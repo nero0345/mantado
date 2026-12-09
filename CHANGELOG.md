@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.6
 
 - Android: the introduction has three new pages for what is hard to find alone: what quick add and dictation recognise (date, time, #project, !priority), swiping and long press, and the shortcut on the app icon, sharing from other apps and the spoken “comma” on the watch. Each has a small animation like the other pages (D-179).
 - Web and Android: a "Did you know?" card on the start page shows one tip at a time, with "More about it" leading to the help entry. Each device shows a tip once, the × hides them all, and the phone leaves out what its introduction already showed. A new tip appears when an update brings an important feature. All tips are in the help under "Tips" (D-180).
