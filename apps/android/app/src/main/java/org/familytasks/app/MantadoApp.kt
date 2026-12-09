@@ -161,6 +161,12 @@ class MantadoApp : Application() {
         wear.start(scope)
         sync.onAppStart()
         scope.launch { reportLanguage() }
+        // Reminder defaults changed in the browser apply here as soon as the app is opened (D-177).
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
+                scope.launch { refreshAccount() }
+            }
+        })
     }
 
     /** Another language (D-115): texts, notification channels and the server's push texts follow. */

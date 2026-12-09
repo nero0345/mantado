@@ -28,7 +28,7 @@ Benachrichtigungen erlauben, wenn die App fragt. Danach unter Mehr → Zuverläs
 
 So kommen Meldungen auf Android:
 
-- **Erinnerungen** plant die App selbst. Sie kommen pünktlich, auch ohne Verbindung.
+- **Erinnerungen** plant die App selbst. Sie kommen pünktlich, auch ohne Verbindung. Ausnahme: Legst du eine Aufgabe kurz vor ihrer Erinnerung im Browser an, erfährt das Handy davon erst beim nächsten Abgleich. Die Erinnerung kommt dann etwas später, solange sie nicht älter als eine halbe Stunde ist.
 - **Änderungen anderer** (eine neue Aufgabe für dich, ein Kommentar) holt die App beim Abgleich ab: sofort, solange die App offen ist, sonst etwa alle 15 Minuten.
 - Ein Tipp auf eine Erinnerung öffnet eine kleine Karte über dem, was gerade auf dem Bildschirm ist. Dort lässt sich die Aufgabe abhaken, verschieben oder für eine Stunde schlummern, ohne die App zu öffnen.
 

@@ -17,6 +17,8 @@ import org.familytasks.app.core.dailySummary
 import org.familytasks.app.core.nextSummaryAt
 import org.familytasks.app.core.zonedToday
 import org.familytasks.app.core.isQuietTime
+import org.familytasks.app.core.missedReminders
+import org.familytasks.app.core.pruneHandled
 import org.familytasks.app.core.reminderMessage
 import org.familytasks.app.core.reminderPrefsOf
 import org.familytasks.app.core.remindersBetween
@@ -41,12 +43,14 @@ class ReminderScheduler(
     suspend fun replan() = lock.withLock {
         val s = session.current
         val scheduled = prefs.getStringSet(KEY_SET, emptySet())!!.toMutableSet()
+        val now = System.currentTimeMillis()
         val wanted = if (s == null) {
             emptyList()
         } else {
-            val now = System.currentTimeMillis()
+            val tasks = repo.allTasks()
             val items = repo.allReminders().associate { it.id to it.items }
-            remindersBetween(repo.allTasks(), items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, now, now + HORIZON_MS).take(MAX_ALARMS)
+            catchUp(s, tasks, items, now)
+            remindersBetween(tasks, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, now, now + HORIZON_MS).take(MAX_ALARMS)
         }
         val wantedKeys = wanted.map { it.key }.toSet()
         for (key in scheduled - wantedKeys) alarms.cancel(pending(key, null, 0, PendingIntent.FLAG_NO_CREATE) ?: continue)
@@ -62,6 +66,30 @@ class ReminderScheduler(
         saveSnoozes(kept)
         planSummary(s?.me)
     }
+
+    /**
+     * Reminders of the last half hour that never came (D-177): the task reached this phone only after
+     * the reminder time, or the system dropped the alarm. They come now, late but not lost. The very
+     * first run only takes note, so an update does not repeat reminders that were already shown.
+     */
+    private fun catchUp(s: org.familytasks.app.data.SessionState, tasks: List<org.familytasks.app.core.Task>, items: Map<String, List<org.familytasks.app.core.ReminderItem>?>, now: Long) {
+        val first = !prefs.contains(KEY_HANDLED)
+        val handled = handled() + notifications.activeTags()
+        val missed = missedReminders(tasks, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, now, handled)
+        if (missed.isNotEmpty() && !first) {
+            val device = s.device
+            val quiet = isQuietTime(QuietSettings(device.notifyDays, device.quietStart, device.quietEnd), now, s.me.timezone)
+            val byId = tasks.associateBy { it.id }
+            if (device.notificationsEnabled && !quiet) {
+                for (r in missed) byId[r.taskId]?.let { notifications.show(reminderMessage(it, r.key, r.fireAt, s.me.timezone)) }
+            }
+        }
+        saveHandled(pruneHandled(handled() + missed.map { it.key }, now))
+    }
+
+    private fun handled(): Set<String> = prefs.getStringSet(KEY_HANDLED, emptySet())!!.toSet()
+
+    private fun saveHandled(keys: Set<String>) = prefs.edit().putStringSet(KEY_HANDLED, keys).apply()
 
     /** The next morning summary (D-164): one alarm at the chosen time, today or tomorrow. */
     private fun planSummary(me: org.familytasks.app.core.Me?) {
@@ -142,6 +170,13 @@ class ReminderScheduler(
     /** The alarm of a reminder went off. */
     suspend fun fire(key: String, taskId: String, fireAt: Long) {
         val s = session.current ?: return
+        // Already caught up by a sync just before the (late) alarm: shown once is enough.
+        val seen = lock.withLock {
+            val handled = handled()
+            if (key !in handled) saveHandled(pruneHandled(handled + key, System.currentTimeMillis()))
+            key in handled
+        }
+        if (seen) return replan()
         val task = repo.task(taskId) ?: return
         val items = repo.reminder(taskId)?.items
         val stillValid = remindersForTask(task, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone).any { it.key == key }
@@ -177,6 +212,7 @@ class ReminderScheduler(
     companion object {
         private const val KEY_SET = "scheduled"
         private const val KEY_SNOOZED = "snoozed"
+        private const val KEY_HANDLED = "handled"
         const val SNOOZE_MIN = 60
         private const val HORIZON_MS = 8 * 86_400_000L
         private const val MAX_ALARMS = 200

@@ -58,6 +58,33 @@ fun remindersBetween(
         .filter { it.fireAt in (from + 1)..to }
         .sortedBy { it.fireAt }
 
+/** How late a missed reminder may still come; the server skips later ones too (MAX_LATE_MS). */
+const val CATCH_UP_MS = 30 * 60_000L
+
+/**
+ * Reminders whose time passed in the last [CATCH_UP_MS] without being shown on this device (D-177):
+ * the phone learned about the task only after the reminder time (another device created it while
+ * this one slept), or the system dropped or delayed the alarm. [handled] holds the keys already
+ * shown, skipped or dismissed here.
+ */
+fun missedReminders(
+    tasks: Iterable<Task>,
+    itemsByTask: Map<String, List<ReminderItem>?>,
+    me: String,
+    prefs: ReminderPrefs,
+    timeZone: String,
+    now: Long,
+    handled: Set<String>,
+): List<PlannedReminder> =
+    remindersBetween(tasks, itemsByTask, me, prefs, timeZone, now - CATCH_UP_MS, now).filter { it.key !in handled }
+
+/** Fire time of a reminder key, null for other tags. */
+fun fireAtOfReminderKey(key: String): Long? = if (REMINDER_KEY.matches(key)) key.substringAfterLast(':').toLongOrNull() else null
+
+/** Handled keys still worth remembering: those that could come up for catching up again. */
+fun pruneHandled(keys: Set<String>, now: Long): Set<String> =
+    keys.filter { key -> fireAtOfReminderKey(key)?.let { it > now - 2 * CATCH_UP_MS } == true }.toSet()
+
 data class QuietSettings(val notifyDays: List<Int>, val quietStart: String?, val quietEnd: String?)
 
 /** Outside the notification days or inside the quiet hours (household time, may wrap midnight). */

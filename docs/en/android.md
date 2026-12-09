@@ -28,7 +28,7 @@ Allow notifications when the app asks. Then, under More → Reliability, tap "Tu
 
 How notifications work on Android:
 
-- **Reminders** are planned by the app itself and arrive on time, even without a connection.
+- **Reminders** are planned by the app itself and arrive on time, even without a connection. One exception: if you create a task in the browser shortly before its reminder, the phone only learns about it at the next sync. The reminder then comes a little late, as long as it is no more than half an hour old.
 - **Changes by others** (a new task for you, a comment) are fetched when syncing: at once while the app is open, otherwise about every 15 minutes.
 - A tap on a reminder opens a small card over whatever is on screen. There you can tick off the task, postpone it or snooze it for an hour, without opening the app.
 
