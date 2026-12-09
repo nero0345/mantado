@@ -962,5 +962,17 @@
   "Zur Bestätigung dein Passwort": "Your password, to confirm",
   "Endgültig löschen": "Delete for good",
   "Aufgaben, Projekte und Listen aller": "Everyone's tasks, projects and lists",
-  "Das lässt sich nicht rückgängig machen.": "This cannot be undone."
+  "Das lässt sich nicht rückgängig machen.": "This cannot be undone.",
+  "Einfach hinschreiben": "Just write it down",
+  "„Zahnarzt morgen 10 Uhr #Haushalt !hoch“ wird zu einer Aufgabe mit Datum, Uhrzeit, Projekt und Priorität. Das klappt auch beim Diktieren und auf der Uhr.": "“Dentist tomorrow 10am #Home !high” becomes a task with date, time, project and priority. This also works when dictating and on the watch.",
+  "Wischen und halten": "Swipe and hold",
+  "Nach rechts wischen hakt eine Aufgabe ab, nach links verschiebt sie. Langes Drücken wählt mehrere auf einmal aus, etwa um sie zusammen zu verschieben.": "Swipe right to tick a task off, left to postpone it. A long press selects several at once, for example to postpone them together.",
+  "Ohne Umweg": "No detours",
+  "Langes Drücken aufs App-Symbol bietet „Aufgabe sprechen“, und aus anderen Apps teilst du Text direkt in Mantado. Auf der Uhr trennt ein gesprochenes „Komma“ mehrere Aufgaben.": "A long press on the app icon offers “Speak a task”, and from other apps you share text straight into Mantado. On the watch a spoken “comma” separates several tasks.",
+  "Wusstest du?": "Did you know?",
+  "{n} von {total}": "{n} of {total}",
+  "Tipps ausblenden": "Hide tips",
+  "Mehr dazu": "More about it",
+  "Nächster Tipp": "Next tip",
+  "Alle Tipps stehen in der Hilfe unter „Tipps“.": "All tips are in the help under “Tips”."
 }

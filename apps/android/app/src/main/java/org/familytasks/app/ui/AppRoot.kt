@@ -107,7 +107,12 @@ fun AppRoot(openTask: StateFlow<String?>, onTaskOpened: () -> Unit) {
     LaunchedEffect(s != null) { if (s != null) ui.edit().putBoolean(Intro.SEEN, true).apply() }
     androidx.compose.foundation.layout.Box {
         if (s == null) LoginScreen() else Main(vm, s, openTask, onTaskOpened) { intro = true }
-        if (intro) IntroScreen { ui.edit().putBoolean(Intro.SEEN, true).apply(); intro = false }
+        if (intro) IntroScreen {
+            ui.edit().putBoolean(Intro.SEEN, true).apply()
+            // What the introduction showed needs no tip on the start page (D-180).
+            Tips.markSeen(ui, Tips.IN_INTRO)
+            intro = false
+        }
     }
 }
 

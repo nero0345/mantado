@@ -17,6 +17,8 @@ interface RawItem {
   title: Text;
   body: Text;
   platforms?: HelpPlatform[];
+  /** Tips only: the entry behind "Mehr dazu". */
+  more?: string;
 }
 
 interface RawSection {
@@ -85,6 +87,28 @@ export function helpItem(id: string, platform: HelpPlatform, lang: Lang = langua
     if (item) return item;
   }
   return undefined;
+}
+
+/** The help section that feeds the "Wusstest du?" card on the start page (D-180). */
+export const TIPS_SECTION = 'tips';
+
+export interface Tip extends HelpItem {
+  /** The help entry with the details, if any. */
+  more?: string;
+}
+
+/** The tips for one platform, newest first, as they stand in help.json. */
+export function tipsFor(platform: HelpPlatform, lang: Lang = language()): Tip[] {
+  const section = HELP_RAW.sections.find((s) => s.id === TIPS_SECTION);
+  return (section?.items ?? [])
+    .filter((i) => !i.platforms || i.platforms.includes(platform))
+    .map((i) => ({ id: i.id, title: i.title[lang], body: i.body[lang], ...(i.more ? { more: i.more } : {}) }));
+}
+
+/** What the card still has to show: every tip this device has not seen yet, in order. */
+export function unseenTips(tips: readonly Tip[], seen: Iterable<string>): Tip[] {
+  const known = new Set(seen);
+  return tips.filter((t) => !known.has(t.id));
 }
 
 /** Entries the question marks next to tricky settings open, on every platform. */

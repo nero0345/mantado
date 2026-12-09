@@ -44,6 +44,8 @@ Manche Einstellungen gelten nur für diesen Browser: Farbschema und Sprache (unt
 
 In der Seitenleiste steht „Hilfe“, auf dem Handy unter Einstellungen → „Hilfe öffnen“. Sie erklärt kurz die wichtigsten Abläufe und was hilft, wenn etwas nicht klappt, mit einem Suchfeld. Kleine Fragezeichen neben Wiederholung, Zuständig und Ruhezeit zeigen den passenden Eintrag direkt an.
 
+Auf der Startseite steht oben eine Karte „Wusstest du?“ mit einem Tipp nach dem anderen, etwa was die Schnelleingabe erkennt oder welche Tastenkürzel es gibt. Jeder Tipp kommt in diesem Browser nur einmal, das × blendet alle aus. Bringt ein Update eine wichtige Funktion, erscheint dafür ein neuer Tipp. Alle stehen in der Hilfe unter „Tipps“.
+
 ## Android-App holen
 
 Bietet der Server die Android-App an, steht in den Einstellungen „Android-App herunterladen“. Mehr dazu unter [Android](android.md).

@@ -69,6 +69,8 @@ fun StartScreen(vm: AppViewModel, data: AppData, me: String, chosen: StartScope,
     val stats = remember(data.tasks) { subtaskStats(data.tasks) }
     val delegatedOpen = remember(data.tasks) { data.tasks.count { isListable(it) && !it.isDone && isDelegatedByMe(it, me) } }
     val extra = LocalExtraColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ui = remember { context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE) }
     LazyColumn(contentPadding = LIST_PADDING) {
         item { TopSpacer() }
         if (!local) item {
@@ -77,6 +79,8 @@ fun StartScreen(vm: AppViewModel, data: AppData, me: String, chosen: StartScope,
                 scope, onScope, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
+        // "Wusstest du?" (D-180): one tip at a time until this device has seen them all.
+        item(key = "tips") { TipCard(ui) }
         if (view.overdue.isNotEmpty()) section(tr("Überfällig"), view.overdue, vm, data, me, stats, showDate = true, openTask, extra.danger)
         // A quiet day, nothing left and nothing from before: the manta dozes (D-117).
         val quiet = scope == StartScope.MINE && view.overdue.isEmpty() && view.today.isEmpty()

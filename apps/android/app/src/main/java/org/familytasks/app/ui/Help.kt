@@ -62,7 +62,7 @@ data class HelpText(val de: String, val en: String) {
 }
 
 @Serializable
-data class HelpRawItem(val id: String, val title: HelpText, val body: HelpText, val platforms: List<String>? = null)
+data class HelpRawItem(val id: String, val title: HelpText, val body: HelpText, val platforms: List<String>? = null, val more: String? = null)
 
 @Serializable
 data class HelpRawSection(val id: String, val title: HelpText, val items: List<HelpRawItem>)
@@ -101,6 +101,12 @@ object Help {
             s.items.filter { it.platforms == null || PLATFORM in it.platforms }.map { HelpEntry(it.id, it.title.of(lang), it.body.of(lang)) },
         )
     }.filter { it.items.isNotEmpty() }
+
+    /** The tips for the "Wusstest du?" card (D-180), newest first; [Tip.more] is the entry with the details. */
+    fun tips(lang: Lang = I18n.lang): List<Tip> =
+        data.sections.firstOrNull { it.id == Tips.SECTION }?.items.orEmpty()
+            .filter { it.platforms == null || PLATFORM in it.platforms }
+            .map { Tip(it.id, it.title.of(lang), it.body.of(lang), it.more) }
 
     fun item(id: String, lang: Lang = I18n.lang): HelpEntry? = sections(lang).flatMap { it.items }.firstOrNull { it.id == id }
 

@@ -6,6 +6,7 @@ import { formatLongDate, formatShortDate } from '../lib/format.ts';
 import { useTasks } from '../lib/hooks.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
 import { DozingManta } from '../components/Manta.tsx';
+import { TipCard } from '../components/Tips.tsx';
 
 const SCOPE_KEY = 'mantado.startScope';
 
@@ -98,6 +99,7 @@ export function StartPage() {
             ]}
           />
         </div>
+        <TipCard />
         <div className="days">
           <div className="day">
             {view.overdue.length > 0 && (

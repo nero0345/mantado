@@ -4,6 +4,9 @@ All notable changes to Mantado. A release tag `v1.2.3` is the version of every p
 
 ## Unreleased
 
+- Android: the introduction has three new pages for what is hard to find alone: what quick add and dictation recognise (date, time, #project, !priority), swiping and long press, and the shortcut on the app icon, sharing from other apps and the spoken “comma” on the watch. Each has a small animation like the other pages (D-179).
+- Web and Android: a "Did you know?" card on the start page shows one tip at a time, with "More about it" leading to the help entry. Each device shows a tip once, the × hides them all, and the phone leaves out what its introduction already showed. A new tip appears when an update brings an important feature. All tips are in the help under "Tips" (D-180).
+- Help: dictation now says that day, time and priority can be spoken along with the task.
 - “Delete everything” for admins, in the web and Android settings: removes all tasks, projects and shopping lists of everyone, with comments and attachments, after asking for the admin's password. Accounts, devices, labels and settings stay, so nobody has to set anything up again (D-178).
 
 ## 0.10.5

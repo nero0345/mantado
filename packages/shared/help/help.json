@@ -1,6 +1,101 @@
 {
-  "//": "In-app help (D-139), read by the web client, the Linux app and the Android app. Every entry has German and English text. 'platforms' limits an entry to web (browser), desktop (Linux app) or android; without it the entry is everywhere. Body: paragraphs separated by an empty line, lines starting with '- ' form a list. The ids are stable: the small question marks in the apps link to them.",
+  "//": "In-app help (D-139), read by the web client, the Linux app and the Android app. Every entry has German and English text. 'platforms' limits an entry to web (browser), desktop (Linux app) or android; without it the entry is everywhere. Body: paragraphs separated by an empty line, lines starting with '- ' form a list. The ids are stable: the small question marks in the apps link to them. The section 'tips' feeds the \"Did you know?\" card on the start page (D-180): each device shows a tip once, 'more' names the entry behind \"More about it\". A tip for a new feature goes at the top, so it comes first.",
   "sections": [
+    {
+      "id": "tips",
+      "title": { "de": "Tipps", "en": "Tips" },
+      "items": [
+        {
+          "id": "tip-quick-add",
+          "title": { "de": "Datum gleich mittippen", "en": "Type the date along" },
+          "body": {
+            "de": "Schreib „Zahnarzt morgen 10 Uhr #Haushalt !hoch“ ins Feld. Daraus wird „Zahnarzt“, morgen um 10 Uhr, im Projekt Haushalt, mit hoher Priorität.",
+            "en": "Type “Dentist tomorrow 10am #Home !high” into the field. It becomes “Dentist”, tomorrow at 10:00, in the project Home, with high priority."
+          },
+          "more": "quick-add"
+        },
+        {
+          "id": "tip-voice-parse",
+          "title": { "de": "Auch beim Diktieren", "en": "When dictating, too" },
+          "body": {
+            "de": "Gesprochen klappt das genauso: „Zahnarzt morgen um 10 Uhr Priorität hoch“ setzt Tag, Uhrzeit und Priorität, in der App, im Widget und auf der Uhr.",
+            "en": "It works the same when spoken: “dentist tomorrow at 10 am high priority” sets day, time and priority, in the app, in the widget and on the watch."
+          },
+          "platforms": ["android"],
+          "more": "voice"
+        },
+        {
+          "id": "tip-swipe",
+          "title": { "de": "Wischen statt tippen", "en": "Swipe instead of tapping" },
+          "body": {
+            "de": "Nach rechts wischen hakt eine Aufgabe ab, nach links verschiebt sie auf einen anderen Tag. Danach steht kurz „Rückgängig“ unten.",
+            "en": "Swipe right to tick a task off, left to postpone it to another day. “Undo” shows at the bottom for a moment afterwards."
+          },
+          "platforms": ["android"],
+          "more": "postpone"
+        },
+        {
+          "id": "tip-select-android",
+          "title": { "de": "Lange drücken wählt aus", "en": "Long press selects" },
+          "body": {
+            "de": "Lange auf eine Aufgabe drücken wählt sie aus, jeder weitere Tipp wählt noch eine. Dann lassen sich alle zusammen abhaken, verschieben oder in ein Projekt legen.",
+            "en": "A long press on a task selects it, every further tap selects another. Then you can tick them off, postpone them or move them to a project together."
+          },
+          "platforms": ["android"],
+          "more": "multi-select-android"
+        },
+        {
+          "id": "tip-select-web",
+          "title": { "de": "Mehrere auf einmal auswählen", "en": "Select several at once" },
+          "body": {
+            "de": "Strg- oder Umschalt-Klick (am Mac ⌘) wählt Aufgaben aus. Dann lassen sich alle zusammen abhaken, verschieben oder in ein Projekt legen.",
+            "en": "Ctrl or Shift click (⌘ on a Mac) selects tasks. Then you can tick them off, postpone them or move them to a project together."
+          },
+          "platforms": ["web", "desktop"],
+          "more": "multi-select"
+        },
+        {
+          "id": "tip-keyboard",
+          "title": { "de": "Mit der Tastatur", "en": "From the keyboard" },
+          "body": {
+            "de": "Strg K (am Mac ⌘K) sucht überall und legt eine neue Aufgabe an, wenn nichts passt. n beginnt eine neue Aufgabe, ? zeigt alle Kürzel.",
+            "en": "Ctrl K (⌘K on a Mac) searches everywhere and adds a new task if nothing matches. n starts a new task, ? shows all shortcuts."
+          },
+          "platforms": ["web", "desktop"],
+          "more": "shortcuts"
+        },
+        {
+          "id": "tip-app-icon",
+          "title": { "de": "Ohne die App zu öffnen", "en": "Without opening the app" },
+          "body": {
+            "de": "Lange aufs App-Symbol drücken bietet „Aufgabe sprechen“ und „Neue Aufgabe“. Das Widget „Heute“ hat ein Mikrofon, die Schnelleinstellungen eine Kachel.",
+            "en": "A long press on the app icon offers “Speak a task” and “New task”. The “Today” widget has a microphone, the quick settings a tile."
+          },
+          "platforms": ["android"],
+          "more": "widgets"
+        },
+        {
+          "id": "tip-share",
+          "title": { "de": "Aus anderen Apps", "en": "From other apps" },
+          "body": {
+            "de": "In jeder App „Teilen“ wählen und Mantado antippen: Texte und Links werden eine Aufgabe, Fotos ein Anhang.",
+            "en": "Choose “Share” in any app and tap Mantado: texts and links become a task, photos an attachment."
+          },
+          "platforms": ["android"],
+          "more": "share-to"
+        },
+        {
+          "id": "tip-watch-comma",
+          "title": { "de": "„Komma“ auf der Uhr", "en": "“Comma” on the watch" },
+          "body": {
+            "de": "Auf der Uhr trennt ein gesprochenes „Komma“ mehrere Aufgaben: „Milch Komma Brot holen“ werden zwei.",
+            "en": "On the watch a spoken “comma” separates several tasks: “milk comma fetch bread” becomes two."
+          },
+          "platforms": ["android"],
+          "more": "watch"
+        }
+      ]
+    },
     {
       "id": "basics",
       "title": { "de": "So geht's", "en": "How to" },
@@ -136,8 +231,8 @@
           "id": "voice",
           "title": { "de": "Aufgaben diktieren", "en": "Dictate tasks" },
           "body": {
-            "de": "Das Mikrofon in der App, im Widget „Heute“ oder auf der Uhr nimmt eine Aufgabe per Sprache auf. Dafür nutzt Mantado die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.\n\nDiktierte Aufgaben landen in der Inbox, von dort bekommen sie später Datum und Projekt. Auf der Uhr trennt ein gesprochenes „Komma“ mehrere Aufgaben: aus „Milch Komma Brot holen“ werden zwei. In der Einkaufsliste trennt auch „und“.",
-            "en": "The microphone in the app, in the \"Today\" widget or on the watch takes a task by voice. Mantado uses the system's speech recognition for it. Mantado itself records nothing and needs no microphone permission.\n\nDictated tasks go into the Inbox, where they get a date and project later. On the watch a spoken \"comma\" separates several tasks: \"milk comma fetch bread\" becomes two. In the shopping list \"and\" separates too."
+            "de": "Das Mikrofon in der App, im Widget „Heute“ oder auf der Uhr nimmt eine Aufgabe per Sprache auf. Dafür nutzt Mantado die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.\n\nDiktierte Aufgaben landen in der Inbox, außer du sagst Tag, Uhrzeit oder Priorität gleich mit: „Zahnarzt morgen um 10 Uhr Priorität hoch“. Auf der Uhr trennt ein gesprochenes „Komma“ mehrere Aufgaben: aus „Milch Komma Brot holen“ werden zwei. In der Einkaufsliste trennt auch „und“.",
+            "en": "The microphone in the app, in the \"Today\" widget or on the watch takes a task by voice. Mantado uses the system's speech recognition for it. Mantado itself records nothing and needs no microphone permission.\n\nDictated tasks go into the Inbox, unless you say day, time or priority along with them: “dentist tomorrow at 10 am high priority”. On the watch a spoken \"comma\" separates several tasks: \"milk comma fetch bread\" becomes two. In the shopping list \"and\" separates too."
           },
           "platforms": ["android"]
         },

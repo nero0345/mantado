@@ -43,8 +43,8 @@ class IntroTest {
     }
 
     @Test
-    fun hasFourPagesInBothLanguages() {
-        assertEquals(4, Intro.pages.size)
+    fun hasSevenPagesInBothLanguages() {
+        assertEquals(7, Intro.pages.size)
         for (p in Intro.pages) {
             assertNotEquals(p.title, I18n.translate(Lang.EN, p.title))
             assertNotEquals(p.text, I18n.translate(Lang.EN, p.text))
@@ -67,6 +67,6 @@ class IntroTest {
     @Test
     fun drawsWithEveryManta() {
         val theme = Themes.resolve("dark", true)
-        for (variant in Manta.variants) for (page in listOf(0, 3)) scene(page, 4f, theme, variant)
+        for (variant in Manta.variants) for (page in listOf(0, 1, 6)) scene(page, 4f, theme, variant)
     }
 }
