@@ -70,6 +70,11 @@ data class WatchSnapshot(
     val reminders: List<WatchReminder> = emptyList(),
     /** Changes on the phone not yet at the server. */
     val unsynced: Int = 0,
+    /**
+     * Overdue tasks ticked off today. They leave [tasks] but count towards the day's progress, as
+     * on the phone (D-168), so the ring fills when an overdue task is done. 0 from older phones.
+     */
+    val doneEarlier: Int = 0,
     /** Action ids the phone has applied; the watch drops them from its queue. */
     val applied: List<String> = emptyList(),
 )
@@ -127,6 +132,19 @@ fun WatchSnapshot.withPending(pending: List<WatchAction>): WatchSnapshot {
  */
 fun orderForWatch(tasks: List<WatchTask>, today: String): List<WatchTask> =
     tasks.sortedWith(compareBy { if (it.dueDate < today) 0 else if (!it.done) 1 else 2 })
+
+/**
+ * Progress of the day as the watch shows it (ring on tile and complication): open = what is in
+ * the list and not done; done = ticked in the list plus overdue tasks done today (D-175).
+ */
+data class WatchProgress(val open: Int, val done: Int) {
+    val total: Int get() = open + done
+}
+
+fun WatchSnapshot.progress(): WatchProgress {
+    val open = tasks.count { !it.done }
+    return WatchProgress(open = open, done = tasks.size - open + doneEarlier)
+}
 
 /** Drops actions the phone has confirmed. */
 fun List<WatchAction>.without(applied: Collection<String>): List<WatchAction> {

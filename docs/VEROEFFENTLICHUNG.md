@@ -4,7 +4,6 @@ Mantado ist seit dem 08.12.2026 öffentlich (Repository, Image, apt-Paketquelle,
 
 ## Bald
 
-- [ ] **Automatisches APK-Update des Servers prüfen:** Nach dem Update auf das neueste Image sollte im Server-Log `android app updated from GitHub` stehen, und die Web-Einstellungen bieten die Android-App in der neuesten Version an.
 - [ ] **Anleitungen von außen prüfen:** in einem privaten Browserfenster den Schnellstart aus der README ausführen und den Stack in Portainer ohne Token aus dem Repository anlegen.
 - [ ] **Werbeclip in die READMEs:** Die Clips aus `docs/promo/` (D-138) im Editor auf github.com in die README ziehen; GitHub lädt sie hoch und zeigt sie als Video. Von der Kommandozeile geht das nicht.
 - [ ] **Android-Entwicklerverifizierung:** Google verlangt ab 2027 weltweit, dass Apps auch außerhalb von Play von einem verifizierten Entwickler stammen; ohne Verifizierung bleibt nur adb oder ein eigener Ablauf mit Wartezeit. Ein kostenloses Konto für Hobbyentwickler reicht für bis zu 20 Geräte, für die freie Verteilung braucht es ein verifiziertes Konto (25 US-Dollar). Vor dem Jahreswechsel den Stand prüfen und das Konto anlegen. Stand 08.12.2026: gilt seit dem 30.09.2026 in Brasilien, Indonesien, Singapur und Thailand.

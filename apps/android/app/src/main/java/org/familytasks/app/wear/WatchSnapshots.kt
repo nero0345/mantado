@@ -10,6 +10,9 @@ import org.familytasks.app.core.StartScope
 import org.familytasks.app.core.Task
 import org.familytasks.app.core.Topic
 import org.familytasks.app.core.buildStartView
+import org.familytasks.app.core.isDelegatedByMe
+import org.familytasks.app.core.isListable
+import org.familytasks.app.core.isRelevantForMe
 import org.familytasks.app.core.reminderPrefsOf
 import org.familytasks.app.core.remindersBetween
 import org.familytasks.app.core.subtaskStats
@@ -70,5 +73,11 @@ fun buildWatchSnapshot(
         reminders = reminders,
         unsynced = unsynced,
         applied = applied,
+        doneEarlier = tasks.count { t ->
+            val due = t.dueDate
+            val at = t.doneAt
+            isListable(t) && t.isDone && at != null && due != null && due < today && !isDelegatedByMe(t, me.id) &&
+                isRelevantForMe(t, me.id) && runCatching { zonedToday(java.time.Instant.parse(at).toEpochMilli(), me.timezone) }.getOrNull() == today
+        },
     )
 }

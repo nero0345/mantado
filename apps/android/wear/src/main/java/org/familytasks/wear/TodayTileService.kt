@@ -42,6 +42,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.familytasks.wearlink.progress
 import org.familytasks.wearlink.Colors
 import org.familytasks.wearlink.tr
 
@@ -86,7 +87,8 @@ fun tileContent(state: WatchState, today: String): TileContent {
     val open = s.tasks.filter { !it.done }
     if (open.isEmpty() && s.today != today) return TileContent(emptyList(), 0, tr("Noch keine Liste für heute. Handy in der Nähe?"))
     val tasks = open.take(TILE_TASKS).map { TileTask(it.title, watchMeta(it, s.today), isOverdue(it, s.today), it.topicColor?.let(Colors::darkVariant)) }
-    return TileContent(tasks, (open.size - TILE_TASKS).coerceAtLeast(0), null, done = s.tasks.size - open.size, total = s.tasks.size)
+    val progress = s.progress()
+    return TileContent(tasks, (open.size - TILE_TASKS).coerceAtLeast(0), null, done = progress.done, total = progress.total)
 }
 
 /** "#RRGGBB" as ARGB, or null. */

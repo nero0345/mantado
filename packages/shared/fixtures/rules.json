@@ -9212,6 +9212,536 @@
         }
       },
       {
+        "text": "Zahnarzt #Haushalt! Hoch",
+        "ignore": [],
+        "result": {
+          "title": "Zahnarzt",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 9,
+              "end": 18
+            },
+            {
+              "kind": "priority",
+              "text": "! Hoch",
+              "start": 18,
+              "end": 24
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt #Haushalt! Hoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Zahnarzt",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 9,
+              "end": 18
+            },
+            {
+              "kind": "priority",
+              "text": "! Hoch",
+              "start": 18,
+              "end": 24
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt #Haushalt! Hoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Zahnarzt #Haushalt",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "! Hoch",
+              "start": 18,
+              "end": 24
+            }
+          ]
+        }
+      },
+      {
+        "text": "Zahnarzt #Haushalt! Hoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Zahnarzt! Hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": "h",
+          "parts": [
+            {
+              "kind": "topic",
+              "text": "#Haushalt",
+              "start": 9,
+              "end": 18
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung ! hoch",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "! hoch",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung ! hoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "! hoch",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung ! hoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "! hoch",
+              "start": 9,
+              "end": 15
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung ! hoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung ! hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung Ausrufezeichen hoch",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Ausrufezeichen hoch",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Ausrufezeichen hoch",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Ausrufezeichen hoch",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Ausrufezeichen hoch",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Ausrufezeichen hoch",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Ausrufezeichen hoch",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung Ausrufezeichen hoch",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung Priorität 3",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Priorität 3",
+              "start": 9,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Priorität 3",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Priorität 3",
+              "start": 9,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Priorität 3",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "Priorität 3",
+              "start": 9,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung Priorität 3",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung Priorität 3",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Rechnung mit hoher Priorität",
+        "ignore": [],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "mit hoher Priorität",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung mit hoher Priorität",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "mit hoher Priorität",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung mit hoher Priorität",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Rechnung",
+          "due_date": null,
+          "due_time": null,
+          "priority": 3,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "mit hoher Priorität",
+              "start": 9,
+              "end": 28
+            }
+          ]
+        }
+      },
+      {
+        "text": "Rechnung mit hoher Priorität",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Rechnung mit hoher Priorität",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "invoice low priority",
+        "ignore": [],
+        "result": {
+          "title": "invoice",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "low priority",
+              "start": 8,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "invoice low priority",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "invoice",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "low priority",
+              "start": 8,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "invoice low priority",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "invoice",
+          "due_date": null,
+          "due_time": null,
+          "priority": 1,
+          "topic_id": null,
+          "parts": [
+            {
+              "kind": "priority",
+              "text": "low priority",
+              "start": 8,
+              "end": 20
+            }
+          ]
+        }
+      },
+      {
+        "text": "invoice low priority",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "invoice low priority",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Super! Hochbeet bauen",
+        "ignore": [],
+        "result": {
+          "title": "Super! Hochbeet bauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Super! Hochbeet bauen",
+        "ignore": [
+          "date"
+        ],
+        "result": {
+          "title": "Super! Hochbeet bauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Super! Hochbeet bauen",
+        "ignore": [
+          "time",
+          "topic"
+        ],
+        "result": {
+          "title": "Super! Hochbeet bauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
+        "text": "Super! Hochbeet bauen",
+        "ignore": [
+          "priority"
+        ],
+        "result": {
+          "title": "Super! Hochbeet bauen",
+          "due_date": null,
+          "due_time": null,
+          "priority": null,
+          "topic_id": null,
+          "parts": []
+        }
+      },
+      {
         "text": "Koffer #sommer urlaub packen",
         "ignore": [],
         "result": {

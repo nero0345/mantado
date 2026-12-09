@@ -48,7 +48,8 @@ const MONTHS: Record<string, number> = {
 };
 
 const PRIORITIES: Record<string, number> = {
-  hoch: 3, high: 3, '3': 3, '!!': 3, mittel: 2, medium: 2, '2': 2, '!': 2, niedrig: 1, low: 1, '1': 1,
+  hoch: 3, high: 3, hohe: 3, hoher: 3, '3': 3, '!!': 3, mittel: 2, medium: 2, mittlere: 2, mittlerer: 2, '2': 2, '!': 2,
+  niedrig: 1, low: 1, niedrige: 1, niedriger: 1, '1': 1,
 };
 
 const alt = (words: string[]) => [...words].sort((a, b) => b.length - a.length).join('|');
@@ -135,8 +136,16 @@ function time(hour: number, minute: number, meridiem?: string): string | null {
   return `${pad(h)}:${pad(minute)}`;
 }
 
-// "!hoch", "!3", "!!!": only at the start of a word.
-const PRIORITY = /(?<!\S)!(hoch|high|mittel|medium|niedrig|low|[123]|!!|!)(?!\S)/giu;
+// "!hoch", "!3", "!!!": the "!" at the start of a word. Keyboards and dictation often move it to
+// the word before and put a space after ("#Haushalt! Hoch"), so that counts too; "Hallo!hoch"
+// does not. Spoken: "Priorität hoch", "Ausrufezeichen hoch", "mit hoher Priorität", "high priority".
+const PRIORITY_WORD = 'hoch|high|mittel|medium|niedrig|low';
+const PRIORITY = [
+  /(?<!\S)!([123]|!!|!)(?!\S)/giu,
+  new RegExp(`(?:(?<!\\S)!|!(?=\\s))\\s*(${PRIORITY_WORD})(?![\\p{L}\\p{N}_-])`, 'giu'),
+  new RegExp(`(?<![\\p{L}\\p{N}_-])(?:ausrufezeichen|priorität|prioritaet|priority)\\s+(${PRIORITY_WORD}|[123])(?![\\p{L}\\p{N}_-])`, 'giu'),
+  new RegExp(`(?<![\\p{L}\\p{N}_-])(?:mit\\s+|with\\s+)?(hohe|hoher|mittlere|mittlerer|niedrige|niedriger|high|medium|low)\\s+(?:priorität|prioritaet|priority)(?![\\p{L}\\p{N}_-])`, 'giu'),
+];
 
 const fold = (s: string) => s.toLocaleLowerCase('de').normalize('NFC');
 
@@ -169,7 +178,8 @@ export function parseQuickAdd(
     });
     if (topic) take('topic', i, i + 1 + topic.name.trim().length, topic.id);
   }
-  for (const m of text.matchAll(PRIORITY)) {
+  const priorities = PRIORITY.flatMap((re) => [...text.matchAll(re)]).sort((a, b) => a.index - b.index);
+  for (const m of priorities) {
     take('priority', m.index, m.index + m[0].length, PRIORITIES[m[1]!.toLowerCase()]!);
   }
   const found: { kind: QuickPartKind; start: number; end: number; value: string | number | null; order: number }[] = [];

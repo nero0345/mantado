@@ -181,7 +181,6 @@
   "dieses Gerät": "this device",
   "Dieses Gerät: {name}": "This device: {name}",
   "Dieses Projekt gibt es nicht (mehr) oder es ist nicht für dich freigegeben.": "This project does not exist (anymore) or is not shared with you.",
-  "Diktat": "Dictate",
   "Dir ist gerade nichts zugewiesen.": "Nothing is assigned to you right now.",
   "Do": "Thu",
   "Donnerstag": "Thursday",
@@ -940,5 +939,7 @@
   "Foto entfernt": "Photo removed",
   "Entfernen": "Remove",
   "Die anderen sehen es bei Aufgaben, Kommentaren und in geteilten Projekten. Ohne Foto stehen dort deine Initialen.": "Others see it next to tasks, comments and in shared projects. Without a photo they see your initials.",
-  "Foto gespeichert": "Photo saved"
+  "Foto gespeichert": "Photo saved",
+  "Gemeinsam": "Shared",
+  "Meine Standard-Erinnerungen. Gelten für Aufgaben, die du selbst erledigst; in jeder Aufgabe kannst du sie überschreiben.": "My default reminders. They apply to tasks you do yourself; each task can override them."
 }

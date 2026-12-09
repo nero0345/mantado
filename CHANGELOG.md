@@ -2,6 +2,13 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.10.3
+
+- Watch: the complication “Mantado: open today” only shows a tick when nothing is left; before, many watch faces showed the tick next to overdue tasks. Ring on tile and complication now also fill when an overdue task is ticked off. This needs the phone app of this version (D-175).
+- Watch: projects without a symbol show a dot in their colour in the list. “Mantado: dictate” is a round blue button where the watch face allows colour, otherwise just the microphone (D-175).
+- Quick add understands the priority also as keyboards and dictation write it: “#Home! high”, “priority high”, “with high priority” (D-175).
+- Android: the settings are sorted from your account outwards, with sign-out and “About Mantado” at the end (D-174).
+
 ## 0.10.2
 
 - The manta in the app icons, the watch icon, the notification symbol and the logo has smooth edges; before, its outline looked slightly wavy when shown large. The logo and the lettering “Mantado” are now also available as SVG in `docs/brand` (D-173).

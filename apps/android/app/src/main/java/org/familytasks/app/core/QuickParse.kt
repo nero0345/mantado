@@ -51,8 +51,8 @@ object QuickParser {
     )
 
     private val PRIORITIES = mapOf(
-        "hoch" to 3, "high" to 3, "3" to 3, "!!" to 3, "mittel" to 2, "medium" to 2, "2" to 2, "!" to 2,
-        "niedrig" to 1, "low" to 1, "1" to 1,
+        "hoch" to 3, "high" to 3, "hohe" to 3, "hoher" to 3, "3" to 3, "!!" to 3, "mittel" to 2, "medium" to 2,
+        "mittlere" to 2, "mittlerer" to 2, "2" to 2, "!" to 2, "niedrig" to 1, "low" to 1, "niedrige" to 1, "niedriger" to 1, "1" to 1,
     )
 
     private fun alt(words: Collection<String>) = words.sortedByDescending { it.length }.joinToString("|")
@@ -134,8 +134,16 @@ object QuickParser {
         Rule(QuickPartKind.TIME, "(?:um|at)\\s+([0-9]{1,2})") { m, _ -> time(m.g(1)!!.toInt(), 0) },
     )
 
-    // "!hoch", "!3", "!!!": only at the start of a word.
-    private val PRIORITY = regex("(?<!\\S)!(hoch|high|mittel|medium|niedrig|low|[123]|!!|!)(?!\\S)")
+    // "!hoch", "!3", "!!!": the "!" at the start of a word. Keyboards and dictation often move it to
+    // the word before and put a space after ("#Haushalt! Hoch"), so that counts too; "Hallo!hoch"
+    // does not. Spoken: "Priorität hoch", "Ausrufezeichen hoch", "mit hoher Priorität", "high priority".
+    private const val PRIORITY_WORD = "hoch|high|mittel|medium|niedrig|low"
+    private val PRIORITY = listOf(
+        regex("(?<!\\S)!([123]|!!|!)(?!\\S)"),
+        regex("(?:(?<!\\S)!|!(?=\\s))\\s*($PRIORITY_WORD)$E"),
+        regex("$B(?:ausrufezeichen|priorität|prioritaet|priority)\\s+($PRIORITY_WORD|[123])$E"),
+        regex("$B(?:mit\\s+|with\\s+)?(hohe|hoher|mittlere|mittlerer|niedrige|niedriger|high|medium|low)\\s+(?:priorität|prioritaet|priority)$E"),
+    )
 
     private fun fold(s: String) = Normalizer.normalize(s.lowercase(Locale.GERMAN), Normalizer.Form.NFC)
     private val WORD_CHAR = regex("[\\p{L}\\p{N}_-]")
@@ -177,7 +185,7 @@ object QuickParser {
             }
             i = text.indexOf('#', i + 1)
         }
-        for (m in PRIORITY.findAll(text)) {
+        for (m in PRIORITY.flatMap { it.findAll(text).toList() }.sortedBy { it.range.first }) {
             take(QuickPartKind.PRIORITY, m.range.first, m.range.last + 1, PRIORITIES.getValue(m.groupValues[1].lowercase(Locale.ROOT)))
         }
         val found = RULES.flatMapIndexed { order, r ->

@@ -46,6 +46,9 @@ class WearBridgeTest {
             task("tomorrow", "2026-11-22"),
             task("delegated", "2026-11-21", assignee = "ben"),
             task("old-done", "2026-11-18", status = TaskStatus.DONE),
+            // Overdue, ticked off this morning: not in the list, but part of the day's progress (D-175).
+            task("late", "2026-11-19", status = TaskStatus.DONE).copy(doneAt = "2026-11-21T07:00:00Z"),
+            task("late-yesterday", "2026-11-19", status = TaskStatus.DONE).copy(doneAt = "2026-11-20T07:00:00Z"),
         )
         val topics = listOf(Topic("garden", "Garten", "#2e7d32", ownerId = "me", createdAt = "2026-11-01T00:00:00Z", icon = "garden"))
         val files = listOf(
@@ -70,6 +73,7 @@ class WearBridgeTest {
         assertEquals("T-mow", s.reminders.single().title)
         assertEquals(2, s.unsynced)
         assertEquals(listOf("a1"), s.applied)
+        assertEquals(1, s.doneEarlier)
     }
 
     @Test

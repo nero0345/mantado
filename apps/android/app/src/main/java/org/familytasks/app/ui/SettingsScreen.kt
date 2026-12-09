@@ -193,14 +193,12 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
                 }
             }
         }
+        // Order (D-174): me, how it looks and speaks to me, what is shared, the watch, then sync,
+        // sign-out and the app itself.
         SectionHeader(if (local) tr("Profil") else tr("Konto"))
         CardGroup {
             NavRow(if (local) tr("Profil") else tr("Profil und Passwort"), me.displayName) { open("settings/profile") }
-            NavRow(tr("Labels"), if (local) tr("Eigene Labels für Aufgaben") else tr("Für alle Nutzer gemeinsam")) { open("settings/labels") }
             if (!local) NavRow(tr("Geräte"), tr("Anmeldungen ansehen und sperren")) { open("settings/devices") }
-            if (!local && me.role == "admin") NavRow(tr("Nutzer verwalten"), tr("Konten anlegen, einladen, Rollen")) { open("settings/users") }
-            usage?.let { StorageRow(it) }
-
         }
         SectionHeader(tr("Darstellung"))
         CardGroup {
@@ -262,9 +260,9 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
             }
 
         }
-        SectionHeader(tr("Meine Standard-Erinnerungen"))
+        SectionHeader(tr("Erinnerungen"))
         CardGroup {
-            Hint(tr("Gelten für Aufgaben, die du selbst erledigst. In jeder Aufgabe kannst du sie überschreiben."))
+            Hint(tr("Meine Standard-Erinnerungen. Gelten für Aufgaben, die du selbst erledigst; in jeder Aufgabe kannst du sie überschreiben."))
             ChoiceRow(tr("Aufgaben mit Uhrzeit"), LEADS.map { it to leadLabel(it) }, me.defaultReminderMin) {
                 patchMe("default_reminder_min" to (it?.let(::JsonPrimitive) ?: JsonNull))
             }
@@ -315,6 +313,36 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
             }
 
         }
+        SectionHeader(if (local) tr("Aufgaben") else tr("Gemeinsam"))
+        CardGroup {
+            NavRow(tr("Labels"), if (local) tr("Eigene Labels für Aufgaben") else tr("Für alle Nutzer gemeinsam")) { open("settings/labels") }
+            if (!local && me.role == "admin") NavRow(tr("Nutzer verwalten"), tr("Konten anlegen, einladen, Rollen")) { open("settings/users") }
+            usage?.let { StorageRow(it) }
+        }
+        // The first installation on a watch (D-144); later the phone hands updates over itself.
+        if (!local) {
+            SectionHeader(tr("Uhr"))
+            CardGroup {
+                Hint(tr("Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber."))
+                OutlinedButton(
+                    enabled = !savingWatchApp,
+                    onClick = {
+                        savingWatchApp = true
+                        scope.launch {
+                            val (result, release) = app.watchUpdates.saveToDownloads()
+                            savingWatchApp = false
+                            when (result) {
+                                org.familytasks.app.wear.WatchUpdates.Saved.OK ->
+                                    toast(tr("Uhr-App {version} liegt jetzt unter „Downloads“.", "version" to (release?.versionName ?: "")))
+                                org.familytasks.app.wear.WatchUpdates.Saved.NONE -> toast(tr("Der Server bietet keine Uhr-App an."))
+                                org.familytasks.app.wear.WatchUpdates.Saved.FAILED -> toast(tr("Das hat nicht geklappt. Bist du online?"))
+                            }
+                        }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                ) { Text(if (savingWatchApp) tr("Wird heruntergeladen …") else tr("Uhr-App herunterladen")) }
+            }
+        }
         if (local) {
             SectionHeader(tr("Ohne Server"))
             CardGroup {
@@ -342,7 +370,7 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
             OutlinedButton(onClick = { vm.syncNow() }, Modifier.padding(horizontal = 16.dp)) { Text(tr("Jetzt abgleichen")) }
 
         }
-        if (!local) SectionHeader(tr("Konto"))
+        if (!local) SectionHeader(tr("Abmelden"))
         if (!local) CardGroup {
             Hint(tr("Angemeldet als {name} ({username}) bei {server}", "name" to me.displayName, "username" to me.username, "server" to session.serverUrl))
             OutlinedButton(onClick = { scope.launch { app.logout() } }, Modifier.padding(horizontal = 16.dp)) { Text(tr("Abmelden")) }
@@ -370,30 +398,6 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
                 modifier = Modifier.padding(horizontal = 16.dp),
             ) { Text(tr("Nach Updates suchen")) }
             OutlinedButton(onClick = { open("intro") }, Modifier.padding(horizontal = 16.dp)) { Text(tr("Einführung ansehen")) }
-        }
-        // The first installation on a watch (D-144); later the phone hands updates over itself.
-        if (!local) {
-            SectionHeader(tr("Uhr"))
-            CardGroup {
-                Hint(tr("Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber."))
-                OutlinedButton(
-                    enabled = !savingWatchApp,
-                    onClick = {
-                        savingWatchApp = true
-                        scope.launch {
-                            val (result, release) = app.watchUpdates.saveToDownloads()
-                            savingWatchApp = false
-                            when (result) {
-                                org.familytasks.app.wear.WatchUpdates.Saved.OK ->
-                                    toast(tr("Uhr-App {version} liegt jetzt unter „Downloads“.", "version" to (release?.versionName ?: "")))
-                                org.familytasks.app.wear.WatchUpdates.Saved.NONE -> toast(tr("Der Server bietet keine Uhr-App an."))
-                                org.familytasks.app.wear.WatchUpdates.Saved.FAILED -> toast(tr("Das hat nicht geklappt. Bist du online?"))
-                            }
-                        }
-                    },
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                ) { Text(if (savingWatchApp) tr("Wird heruntergeladen …") else tr("Uhr-App herunterladen")) }
-            }
         }
     }
 

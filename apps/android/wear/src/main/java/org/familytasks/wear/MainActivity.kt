@@ -21,6 +21,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -410,14 +412,15 @@ private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit
         modifier = Modifier.fillMaxWidth(),
         secondaryLabel = meta?.let {
             {
-                // The project symbol in its colour, as on the phone (D-171); the watch is always dark.
+                // The project symbol in its colour, as on the phone (D-171); a project without a
+                // symbol gets a dot in its colour (D-175). The watch is always dark.
                 val icon = LucideIcons.forKey(task.topicIcon)
+                val color = task.topicColor?.let(::watchColor)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (icon != null) {
-                        Icon(
-                            icon, null, Modifier.padding(end = 4.dp).size(14.dp),
-                            tint = task.topicColor?.let(::watchColor) ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Icon(icon, null, Modifier.padding(end = 4.dp).size(14.dp), tint = color ?: MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (task.topic != null && color != null) {
+                        Box(Modifier.padding(end = 5.dp).size(8.dp).background(color, CircleShape))
                     }
                     Text(
                         it, maxLines = 2, overflow = TextOverflow.Ellipsis,

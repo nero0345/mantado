@@ -515,7 +515,7 @@ function quickCases() {
     'Steuer am 31.5.', 'Steuer 31.5.2028', 'Steuer 1.3.27', 'Party 3. Januar', 'Party am 3. Jan. 2028', 'party jan 3rd',
     'party March 1, 2027', 'Termin 2027-02-01', 'Termin 31.2.', 'Anruf um 14:30', 'Anruf 9.15 Uhr', 'call at 3pm',
     'call 12am', 'call 7:45 pm', 'Anruf um 25', 'Anruf gegen 8 Uhr', 'Rechnung !1', 'Rechnung !mittel', 'Rechnung !!!',
-    'Rechnung !!', 'Hallo!hoch', 'Koffer #sommer urlaub packen', 'Rasen #Gartenhaus', 'Rasen #Unbekannt',
+    'Rechnung !!', 'Hallo!hoch', 'Zahnarzt #Haushalt! Hoch', 'Rechnung ! hoch', 'Rechnung Ausrufezeichen hoch', 'Rechnung Priorität 3', 'Rechnung mit hoher Priorität', 'invoice low priority', 'Super! Hochbeet bauen', 'Koffer #sommer urlaub packen', 'Rasen #Gartenhaus', 'Rasen #Unbekannt',
     'Heute-Show schauen', 'Morgenroutine planen', 'Version 1.2.3 testen', 'Morgen', '  Brot   morgen  ',
     'morgen oder übermorgen anrufen', 'Zahnarzt morgen um 10 Uhr', 'Termin bis Freitag, dann Urlaub', 'Abgabe am 1. April um 9',
     '#Garten Rasen mähen !2 Samstag', '', 'Fußball 18 Uhr', 'Feb 29', '29. Februar 2028',

@@ -41,7 +41,7 @@ body:
     attributes:
       label: Version
       description: Shown under Settings › About Mantado, or at /api/v1/health on the server. · Steht unter Einstellungen › Über Mantado bzw. unter /api/v1/health.
-      placeholder: 0.10.2
+      placeholder: 0.10.3
     validations:
       required: true
   - type: input
