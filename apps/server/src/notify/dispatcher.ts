@@ -134,7 +134,7 @@ export class Notifier {
       title: 'Mantado',
       lang,
       body: translate(lang, 'Benachrichtigungen funktionieren auf diesem Gerät.'),
-      url: '/settings',
+      url: '/settings/notifications',
       actions: false,
       timestamp: this.deps.now(),
     };

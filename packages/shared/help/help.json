@@ -315,8 +315,8 @@
           "id": "daily-summary",
           "title": { "de": "Morgen-Zusammenfassung", "en": "Morning summary" },
           "body": {
-            "de": "In den Einstellungen unter Benachrichtigungen kannst du dir jeden Tag zu einer festen Uhrzeit eine Übersicht schicken lassen: wie viele Aufgaben heute anstehen, die ersten davon mit Uhrzeit, und wie viele überfällig sind. An Tagen ohne Fälliges kommt nichts. In der Ruhezeit eines Geräts bleibt es dort still.\n\nDie Uhrzeit gilt für alle deine Geräte. Die Android-App plant die Zusammenfassung selbst, der Browser bekommt sie vom Server.",
-            "en": "Under Settings › Notifications you can get an overview every day at a fixed time: how many tasks are due today, the first of them with their time, and how many are overdue. On days with nothing due nothing comes. A device in its quiet hours stays silent.\n\nThe time applies to all your devices. The Android app plans the summary itself, the browser gets it from the server."
+            "de": "In den Einstellungen unter „Erinnerungen“ (in der Android-App unter „Morgen-Zusammenfassung“) kannst du dir jeden Tag zu einer festen Uhrzeit eine Übersicht schicken lassen: wie viele Aufgaben heute anstehen, die ersten davon mit Uhrzeit, und wie viele überfällig sind. An Tagen ohne Fälliges kommt nichts. In der Ruhezeit eines Geräts bleibt es dort still.\n\nDie Uhrzeit gilt für alle deine Geräte. Die Android-App plant die Zusammenfassung selbst, der Browser bekommt sie vom Server.",
+            "en": "Under Settings › Reminders (in the Android app under “Morning summary”) you can get an overview every day at a fixed time: how many tasks are due today, the first of them with their time, and how many are overdue. On days with nothing due nothing comes. A device in its quiet hours stays silent.\n\nThe time applies to all your devices. The Android app plans the summary itself, the browser gets it from the server."
           }
         },
         {

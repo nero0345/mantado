@@ -23,6 +23,7 @@ import {
   showDesktopNotification,
 } from './desktop.ts';
 import { isDesktop } from './platform.ts';
+import { awaitTestMessage, withTimeout, type TestOutcome } from './inbox-guard.ts';
 import { getSession, setSession } from './session.ts';
 import { sync } from './sync.ts';
 import { openQuick, openTask, showToast, type QuickEntry } from './ui-state.ts';
@@ -161,7 +162,10 @@ export async function disablePush(): Promise<void> {
 }
 
 export async function sendTestPush(): Promise<void> {
+  testOutcome = null;
   await api('POST', `/devices/${getSession()!.deviceId}/push/test`);
+  // Linux app: only report success once the message was really handed to the desktop (D-182).
+  if (isDesktop()) await awaitTestMessage(pollInbox, () => testOutcome);
 }
 
 /** Logout: the browser subscription belongs to the account that is leaving. */
@@ -337,6 +341,10 @@ function inboxKey(deviceId: string): string {
 
 let inboxRun: Promise<void> | null = null;
 let inboxAgain = false;
+/** What became of the last test message (D-182). */
+let testOutcome: TestOutcome | null = null;
+/** A fetch that hangs must not block every later one until a restart (D-182). */
+const INBOX_TIMEOUT_MS = 30_000;
 
 /**
  * Fetches the messages waiting for this device (D-059) and shows them. The id of the last one
@@ -350,7 +358,7 @@ export async function pollInbox(): Promise<void> {
   inboxRun = (async () => {
     do {
       inboxAgain = false;
-      await fetchInbox();
+      await withTimeout(fetchInbox(), INBOX_TIMEOUT_MS);
     } while (inboxAgain);
   })().finally(() => {
     inboxRun = null;
@@ -360,7 +368,10 @@ export async function pollInbox(): Promise<void> {
 
 async function fetchInbox(): Promise<void> {
   const session = getSession();
-  if (!isDesktop() || !session || currentDevice?.push_kind !== 'poll') return;
+  if (!isDesktop() || !session) return;
+  // Started with the computer before the network was up: the device was never loaded (D-182).
+  if (!currentDevice) await loadCurrentDevice();
+  if (currentDevice?.push_kind !== 'poll') return;
   const key = inboxKey(session.deviceId);
   let after = 0;
   try {
@@ -378,8 +389,10 @@ async function fetchInbox(): Promise<void> {
     try {
       if (message.type === 'dismiss') await closeTags(message.tags ?? []);
       else await showMessage(message);
-    } catch {
+      if (message.type === 'test') testOutcome = { shown: true };
+    } catch (err) {
       // the notification service is gone (desktop session ending): drop it, like a missed push
+      if (message.type === 'test') testOutcome = { shown: false, error: err instanceof Error ? err.message : String(err) };
     }
     after = Math.max(after, id);
   }

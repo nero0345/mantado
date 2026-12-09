@@ -1,5 +1,6 @@
-// Settings "Benachrichtigungen": this device (on/off, quiet hours, days, test) and my reminder
-// defaults (lead time for tasks with time, time of day for all-day tasks).
+// Settings › Aufgaben (D-182): "Benachrichtigungen" for this device (on/off, quiet hours, days,
+// test, start with the computer in the Linux app) and "Erinnerungen" for all my devices (lead time
+// for tasks with time, time of day for all-day tasks, morning summary).
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BellOff, BellRing } from 'lucide-react';
 import { DEFAULT_ALLDAY_TIME, reminderPrefsOf, type Device, type Me, t, N_, WEEKDAY_SHORT } from '@family-tasks/shared';
@@ -23,6 +24,9 @@ import { getSession, setSession } from '../lib/session.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { HELP_LINKS } from '@family-tasks/shared';
 import { HelpHint } from './Help.tsx';
+import { TimeField } from './TimeField.tsx';
+import { quietHoursPatch, quietToggle } from '../lib/quiet-hours.ts';
+import { TestMessageError } from '../lib/inbox-guard.ts';
 
 
 export const LEAD_OPTIONS: { value: number; label: string }[] = [
@@ -52,19 +56,42 @@ function failure(err: unknown): string {
   if (err instanceof Error && err.message === 'permission-denied') {
     return t('Der Browser hat Benachrichtigungen blockiert. Erlaube sie in den Website-Einstellungen und versuche es noch einmal.');
   }
+  if (err instanceof TestMessageError) {
+    return err.kind === 'not-arrived'
+      ? t('Der Server hat die Testnachricht verschickt, aber sie kam hier nicht an. Beende Mantado über das Symbol in der Leiste und starte es neu.')
+      : t('Die Testnachricht kam an, aber das System hat sie nicht angezeigt ({error}).', { error: err.detail });
+  }
   if (err instanceof ApiRequestError) return err.message;
   return t('Das hat nicht geklappt. Bist du online?');
 }
 
-export function NotificationSettings() {
+/** Settings › Benachrichtigungen: everything here applies to this device only. */
+export function DeviceNotificationSettings() {
   return (
-    <section className="panel">
-      <h2>{t('Benachrichtigungen')}</h2>
-      <ThisDevice />
-      {isDesktop() && <Autostart />}
-      <ReminderDefaults />
-      <DailySummary />
-    </section>
+    <>
+      <section className="panel">
+        <ThisDevice />
+      </section>
+      {isDesktop() && (
+        <section className="panel">
+          <Autostart />
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Settings › Erinnerungen: stored with the account, the same on all devices. */
+export function ReminderSettings() {
+  return (
+    <>
+      <section className="panel">
+        <ReminderDefaults />
+      </section>
+      <section className="panel">
+        <DailySummary />
+      </section>
+    </>
   );
 }
 
@@ -110,6 +137,11 @@ function ThisDevice() {
     );
   }
 
+  const saveQuiet = (field: 'start' | 'end', value: string | null) => {
+    const patch = quietHoursPatch(field, value, device);
+    if (patch) void run(() => updateCurrentDevice(patch));
+  };
+  const quietOn = device.quiet_start !== null || device.quiet_end !== null;
   const desktop = isDesktop();
   const active = device.notifications_enabled && device.push_kind === (desktop ? 'poll' : 'webpush') && perm === 'granted';
   return (
@@ -142,37 +174,25 @@ function ThisDevice() {
 
       {active && (
         <>
-          <div className="form-row notify-fields">
-            <label className="field">
-              <span className="field__label">
-                {t('Ruhezeit von')} <HelpHint id={HELP_LINKS.quietHours} />
-              </span>
-              <input
-                type="time"
-                className="input"
-                value={device.quiet_start ?? ''}
-                onChange={(e) =>
-                  void run(() =>
-                    updateCurrentDevice({
-                      quiet_start: e.target.value || null,
-                      ...(e.target.value && !device.quiet_end ? { quiet_end: '07:00' } : {}),
-                      ...(e.target.value ? {} : { quiet_end: null }),
-                    }),
-                  )
-                }
-              />
+          <div className="quiet-toggle">
+            <label className="toggle">
+              <input type="checkbox" checked={quietOn} disabled={busy} onChange={(e) => void run(() => updateCurrentDevice(quietToggle(e.target.checked)))} />
+              <span>{t('Ruhezeit')}</span>
             </label>
-            <label className="field">
-              <span className="field__label">{t('bis')}</span>
-              <input
-                type="time"
-                className="input"
-                value={device.quiet_end ?? ''}
-                disabled={!device.quiet_start}
-                onChange={(e) => void run(() => updateCurrentDevice({ quiet_end: e.target.value || null }))}
-              />
-            </label>
+            <HelpHint id={HELP_LINKS.quietHours} />
           </div>
+          {quietOn && (
+            <div className="form-row notify-fields toggle--sub">
+              <label className="field">
+                <span className="field__label">{t('Von')}</span>
+                <TimeField label={t('Ruhezeit von')} value={device.quiet_start} onCommit={(v) => saveQuiet('start', v)} />
+              </label>
+              <label className="field">
+                <span className="field__label">{t('bis')}</span>
+                <TimeField label={t('Ruhezeit bis')} value={device.quiet_end} onCommit={(v) => saveQuiet('end', v)} />
+              </label>
+            </div>
+          )}
           <div className="field">
             <span className="field__label">{t('An diesen Tagen benachrichtigen')}</span>
             <div className="chips" role="group" aria-label={t('Wochentage')}>

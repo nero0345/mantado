@@ -1988,6 +1988,65 @@ button {
   margin-bottom: var(--space-3);
 }
 
+/* Overview of the settings (D-182): rows that open a sub page, like NavRow in the Android app. */
+.nav-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-rows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-row:hover {
+  background: var(--surface-2);
+}
+
+.nav-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.nav-row__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav-row__text .hint {
+  margin: 0;
+}
+
+.nav-row__chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.panel > .btn + .nav-rows {
+  margin-top: var(--space-3);
+}
+
+/* The tick in front of the quiet hours with its help sign (D-182). */
+.quiet-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .settings-list {
   list-style: none;
   margin: 0 0 var(--space-3);

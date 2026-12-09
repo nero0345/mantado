@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
-import { Link } from 'wouter';
+import { ArrowLeft, Camera, ChevronRight, CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
+import { Link, Redirect } from 'wouter';
 import { LANGUAGES, t, type AppRelease, type AttachmentUsage, type Device, type Label, type Me, type User } from '@family-tasks/shared';
 import { Avatar, ColorDot, Segmented } from '../components/common.tsx';
 import { removeAvatar, uploadAvatar } from '../lib/avatars.ts';
 import { Popover } from '../components/Popover.tsx';
-import { NotificationSettings } from '../components/NotificationSettings.tsx';
+import { DeviceNotificationSettings, ReminderSettings } from '../components/NotificationSettings.tsx';
 import { api, ApiRequestError } from '../lib/api.ts';
 import { createLabel, deleteLabel, updateLabel } from '../lib/actions.ts';
 import { formatBytes } from '../lib/attachments.ts';
@@ -19,7 +19,7 @@ import { langChoice, setLangChoice, type LangChoice } from '../lib/language.ts';
 import { MantaPicker } from '../components/Manta.tsx';
 import { ThemePicker } from '../components/ThemePicker.tsx';
 import { showToast } from '../lib/ui-state.ts';
-import { WaveHeader } from '../components/PageHeader.tsx';
+import { FlatWaveBand, WaveHeader } from '../components/PageHeader.tsx';
 
 function errorText(err: unknown): string {
   if (err instanceof ApiRequestError) {
@@ -46,27 +46,119 @@ export async function logout(): Promise<void> {
   setSession(null);
 }
 
+export type SettingsSectionId = 'profile' | 'devices' | 'storage' | 'appearance' | 'notifications' | 'reminders' | 'labels' | 'users' | 'invites' | 'wipe' | 'apps';
+
+/** A row of the overview (D-182); it opens the sub page /settings/<section>. */
+export interface SettingsRow {
+  section: SettingsSectionId;
+  title: string;
+  subtitle: string;
+}
+
+/** The groups of the overview, in the order the user chose (D-182); "Admin" only for admins. */
+export function settingsGroups({ admin }: { admin: boolean }): { title: string; rows: SettingsRow[] }[] {
+  const groups: { title: string; rows: SettingsRow[] }[] = [
+    {
+      title: t('Konto'),
+      rows: [
+        { section: 'profile', title: t('Profil und Passwort'), subtitle: t('Foto, Name, neue Aufgaben, Passwort') },
+        { section: 'devices', title: t('Geräte'), subtitle: t('Anmeldungen ansehen und sperren') },
+        { section: 'storage', title: t('Speicher für Anhänge'), subtitle: t('Belegung im ganzen Haushalt') },
+      ],
+    },
+    {
+      title: t('Darstellung'),
+      rows: [{ section: 'appearance', title: t('Farbe, Sprache und Manta'), subtitle: t('Gilt nur für dieses Gerät bzw. diesen Browser.') }],
+    },
+    {
+      title: t('Aufgaben'),
+      rows: [
+        { section: 'notifications', title: t('Benachrichtigungen'), subtitle: t('Dieses Gerät: an oder aus, Ruhezeit, Testnachricht') },
+        { section: 'reminders', title: t('Erinnerungen'), subtitle: t('Standard-Erinnerungen und Morgen-Zusammenfassung') },
+        { section: 'labels', title: t('Labels'), subtitle: t('Für alle Nutzer gemeinsam') },
+      ],
+    },
+  ];
+  if (admin) {
+    groups.push({
+      title: t('Admin'),
+      rows: [
+        { section: 'users', title: t('Nutzer verwalten'), subtitle: t('Konten anlegen, Rollen, deaktivieren') },
+        { section: 'invites', title: t('Einladungen'), subtitle: t('Links für neue Konten') },
+        { section: 'wipe', title: t('Alles löschen'), subtitle: t('Aufgaben, Projekte und Listen aller Nutzer') },
+      ],
+    });
+  }
+  return groups;
+}
+
+/** The row under "Über Mantado", shown when the server offers the Android apps. */
+export const appsRow = (): SettingsRow => ({ section: 'apps', title: t('Android-App und Uhr'), subtitle: t('Apps von diesem Server herunterladen') });
+
+/** Title of a sub page; null if there is none of that name for this user. */
+export function settingsSectionTitle(section: string, admin: boolean): string | null {
+  const row = [...settingsGroups({ admin }).flatMap((g) => g.rows), appsRow()].find((r) => r.section === section);
+  return row?.title ?? null;
+}
+
+function NavRow({ row }: { row: SettingsRow }) {
+  return (
+    <li>
+      <Link href={`/settings/${row.section}`} className="nav-row">
+        <span className="nav-row__text">
+          <strong>{row.title}</strong>
+          <span className="hint">{row.subtitle}</span>
+        </span>
+        <ChevronRight size={18} aria-hidden className="nav-row__chevron" />
+      </Link>
+    </li>
+  );
+}
+
+/** Whether the server offers the Android apps (D-125, D-144). */
+function useAppsOffered(): boolean {
+  const [offered, setOffered] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void Promise.allSettled([api('GET', '/apps/android'), api('GET', '/apps/wear')]).then((r) => {
+      if (live) setOffered(r.some((x) => x.status === 'fulfilled'));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return offered;
+}
+
+/** The overview: groups of rows like in the Android app (D-174, D-182). */
 export function SettingsPage() {
   const session = useSession()!;
+  const apps = useAppsOffered();
   return (
     <>
       <WaveHeader title={t('Einstellungen')} />
       <div className="page">
-        <Profile me={session.user} />
-        <Appearance />
-        <NotificationSettings />
-        <Labels />
-        <Storage />
-        <Devices />
-        <AndroidApp />
-        {session.user.role === 'admin' && <Admin />}
-        {session.user.role === 'admin' && <WipeAll />}
+        {settingsGroups({ admin: session.user.role === 'admin' }).map((g) => (
+          <section className="panel" key={g.title}>
+            <h2>{g.title}</h2>
+            <ul className="nav-rows">
+              {g.rows.map((r) => (
+                <NavRow key={r.section} row={r} />
+              ))}
+            </ul>
+          </section>
+        ))}
         <section className="panel">
           <h2>{t('Über Mantado')}</h2>
           <p className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</p>
           <Link href="/help" className="btn btn--secondary">
             <CircleHelp size={18} /> {t('Hilfe öffnen')}
           </Link>
+          {apps && (
+            <ul className="nav-rows">
+              <NavRow row={appsRow()} />
+            </ul>
+          )}
           <ServerVersion />
         </section>
         <section className="panel">
@@ -79,11 +171,58 @@ export function SettingsPage() {
   );
 }
 
+/** A sub page of the settings, with the way back to the overview. */
+export function SettingsSubPage({ section }: { section: string }) {
+  const session = useSession()!;
+  const title = settingsSectionTitle(section, session.user.role === 'admin');
+  if (!title) return <Redirect to="/settings" replace />;
+  return (
+    <>
+      <FlatWaveBand />
+      <div className="page">
+        <header className="page__header">
+          <Link href="/settings" className="icon-btn" aria-label={t('Zurück zu den Einstellungen')} title={t('Zurück zu den Einstellungen')}>
+            <ArrowLeft size={20} />
+          </Link>
+          <h1>{title}</h1>
+        </header>
+        <SettingsSection section={section as SettingsSectionId} me={session.user} />
+      </div>
+    </>
+  );
+}
+
+function SettingsSection({ section, me }: { section: SettingsSectionId; me: Me }) {
+  switch (section) {
+    case 'profile':
+      return <Profile me={me} />;
+    case 'devices':
+      return <Devices />;
+    case 'storage':
+      return <Storage />;
+    case 'appearance':
+      return <Appearance />;
+    case 'notifications':
+      return <DeviceNotificationSettings />;
+    case 'reminders':
+      return <ReminderSettings />;
+    case 'labels':
+      return <Labels />;
+    case 'users':
+      return <Admin />;
+    case 'invites':
+      return <Invites />;
+    case 'wipe':
+      return <WipeAll />;
+    case 'apps':
+      return <AndroidApp />;
+  }
+}
+
 /** Colour scheme (D-114, D-118), language (D-115) and manta (D-117) of this device. */
 function Appearance() {
   return (
     <section className="panel">
-      <h2>{t('Darstellung')}</h2>
       <div className="field">
         <span className="field__label">{t('Farbschema')}</span>
         <ThemePicker />
@@ -160,60 +299,64 @@ function Profile({ me }: { me: Me }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   return (
-    <section className="panel">
-      <h2>{t('Profil')}</h2>
-      <ProfilePhoto me={me} />
-      <form
-        className="form-row"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          try {
-            const user = await api<Me>('PATCH', '/me', { display_name: name.trim() });
-            setSession({ ...getSession()!, user });
-            showToast(t('Anzeigename gespeichert'));
-            sync.schedule(0);
-          } catch (err) {
-            showToast(errorText(err), 'error');
-          }
-        }}
-      >
-        <label className="field field--grow">
-          <span className="field__label">{t('Anzeigename')}</span>
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
-        </label>
-        <button className="btn btn--secondary" type="submit">
-          {t('Speichern')}
-        </button>
-      </form>
-      <p className="hint">{t('Benutzername: {name}', { name: me.username })} · {t('Rolle: {role}', { role: me.role === 'admin' ? t('Admin') : t('Nutzer') })}</p>
-      <AssignSetting me={me} />
-      <form
-        className="form-row form-row--stack"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          try {
-            await api('POST', '/me/password', { current_password: current, new_password: next, revoke_other_devices: true });
-            setCurrent('');
-            setNext('');
-            showToast(t('Passwort geändert. Andere Geräte wurden abgemeldet.'));
-          } catch (err) {
-            showToast(err instanceof ApiRequestError && err.status === 403 ? t('Das aktuelle Passwort stimmt nicht.') : errorText(err), 'error');
-          }
-        }}
-      >
-        <label className="field field--grow">
-          <span className="field__label">{t('Aktuelles Passwort')}</span>
-          <input className="input" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
-        </label>
-        <label className="field field--grow">
-          <span className="field__label">{t('Neues Passwort (mind. 10 Zeichen)')}</span>
-          <input className="input" type="password" value={next} onChange={(e) => setNext(e.target.value)} minLength={10} autoComplete="new-password" required />
-        </label>
-        <button className="btn btn--secondary" type="submit">
-          {t('Ändern')}
-        </button>
-      </form>
-    </section>
+    <>
+      <section className="panel">
+        <ProfilePhoto me={me} />
+        <form
+          className="form-row"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const user = await api<Me>('PATCH', '/me', { display_name: name.trim() });
+              setSession({ ...getSession()!, user });
+              showToast(t('Anzeigename gespeichert'));
+              sync.schedule(0);
+            } catch (err) {
+              showToast(errorText(err), 'error');
+            }
+          }}
+        >
+          <label className="field field--grow">
+            <span className="field__label">{t('Anzeigename')}</span>
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+          </label>
+          <button className="btn btn--secondary" type="submit">
+            {t('Speichern')}
+          </button>
+        </form>
+        <p className="hint">{t('Benutzername: {name}', { name: me.username })} · {t('Rolle: {role}', { role: me.role === 'admin' ? t('Admin') : t('Nutzer') })}</p>
+        <AssignSetting me={me} />
+      </section>
+      <section className="panel">
+        <h2>{t('Passwort ändern')}</h2>
+        <form
+          className="form-row form-row--stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api('POST', '/me/password', { current_password: current, new_password: next, revoke_other_devices: true });
+              setCurrent('');
+              setNext('');
+              showToast(t('Passwort geändert. Andere Geräte wurden abgemeldet.'));
+            } catch (err) {
+              showToast(err instanceof ApiRequestError && err.status === 403 ? t('Das aktuelle Passwort stimmt nicht.') : errorText(err), 'error');
+            }
+          }}
+        >
+          <label className="field field--grow">
+            <span className="field__label">{t('Aktuelles Passwort')}</span>
+            <input className="input" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+          </label>
+          <label className="field field--grow">
+            <span className="field__label">{t('Neues Passwort (mind. 10 Zeichen)')}</span>
+            <input className="input" type="password" value={next} onChange={(e) => setNext(e.target.value)} minLength={10} autoComplete="new-password" required />
+          </label>
+          <button className="btn btn--secondary" type="submit">
+            {t('Ändern')}
+          </button>
+        </form>
+      </section>
+    </>
   );
 }
 
@@ -259,7 +402,6 @@ function Labels() {
   const [name, setName] = useState('');
   return (
     <section className="panel">
-      <h2>{t('Labels')}</h2>
       <p className="hint">{t('Labels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer.')}</p>
       <ul className="settings-list">
         {labels.map((l, i) => (
@@ -349,7 +491,6 @@ function Storage() {
   if (usage === null) return null;
   return (
     <section className="panel">
-      <h2>{t('Speicher für Anhänge')}</h2>
       {usage === 'offline' ? (
         <p className="hint">{t('Nur mit Verbindung zum Server sichtbar.')}</p>
       ) : (
@@ -392,19 +533,20 @@ function AndroidApp() {
   }, []);
   if (!phone && !watch) return null;
   return (
-    <section className="panel">
-      <h2>{t('Android-App')}</h2>
+    <>
       {phone && (
-        <>
+        <section className="panel">
+          <h2>{t('Android-App')}</h2>
           <p>{t('Version {version} liegt auf diesem Server bereit ({size}).', { version: phone.version_name, size: formatBytes(phone.size_bytes) })}</p>
           <a className="btn btn--secondary" href={apiUrl(phone.url)} download>
             {t('Android-App herunterladen')}
           </a>
           <p className="hint">{t('Auf dem Handy herunterladen und öffnen. Später meldet die App selbst, wenn eine neue Version bereitliegt.')}</p>
-        </>
+        </section>
       )}
       {watch && (
-        <>
+        <section className="panel">
+          <h2>{t('Uhr-App')}</h2>
           <p>{t('Für Wear-OS-Uhren liegt Version {version} bereit ({size}).', { version: watch.version_name, size: formatBytes(watch.size_bytes) })}</p>
           <a className="btn btn--secondary" href={apiUrl(watch.url)} download>
             {t('Uhr-App herunterladen')}
@@ -412,9 +554,9 @@ function AndroidApp() {
           <p className="hint">
             {t('Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber.')}
           </p>
-        </>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 
@@ -430,7 +572,6 @@ function Devices() {
   useEffect(() => void load(), [load]);
   return (
     <section className="panel">
-      <h2>{t('Geräte')}</h2>
       <p className="hint">{t('Jedes Gerät hat eine eigene Anmeldung. Ein verlorenes Gerät kannst du hier sperren.')}</p>
       {devices === null ? (
         <p className="hint">{t('Geräteliste nur mit Verbindung verfügbar.')}</p>
@@ -476,7 +617,6 @@ function WipeAll() {
   const [busy, setBusy] = useState(false);
   return (
     <section className="panel">
-      <h2>{t('Alles löschen')}</h2>
       <p className="hint">
         {t('Löscht alle Aufgaben, Projekte und Einkaufslisten auf dem Server, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben. Die Geräte räumen beim nächsten Abgleich auf.')}
       </p>
@@ -543,62 +683,64 @@ function Admin() {
     }
   };
   return (
-    <section className="panel">
-      <h2>{t('Nutzer verwalten')}</h2>
-      {users && (
-        <ul className="settings-list">
-          {users.map((u) => (
-            <li key={u.id} className={u.disabled ? 'is-muted' : ''}>
-              <div className="settings-list__main">
-                <strong>{u.display_name}</strong>
-                <span className="hint">
-                  {u.username}
-                  {u.disabled ? ` · ${t('deaktiviert')}` : ''}
-                </span>
-              </div>
-              <select
-                className="input input--inline"
-                value={u.role}
-                aria-label={t('Rolle von {name}', { name: u.display_name })}
-                onChange={(e) => void patch(u.id, { role: e.target.value })}
-              >
-                <option value="user">{t('Nutzer')}</option>
-                <option value="admin">{t('Admin')}</option>
-              </select>
-              {u.id !== me.id && (
-                <button className="btn btn--secondary btn--sm" onClick={() => void patch(u.id, { disabled: !u.disabled })}>
-                  {u.disabled ? t('Aktivieren') : t('Deaktivieren')}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <h3>{t('Konto anlegen')}</h3>
-      <form
-        className="form-row form-row--wrap"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          try {
-            await api('POST', '/users', form);
-            setForm({ username: '', display_name: '', password: '' });
-            showToast(t('Konto angelegt'));
-            await load();
-            sync.schedule(0);
-          } catch (err) {
-            showToast(errorText(err), 'error');
-          }
-        }}
-      >
-        <input className="input" placeholder={t('Benutzername')} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required pattern="[a-zA-Z0-9._\-]{2,32}" aria-label={t('Benutzername')} />
-        <input className="input" placeholder={t('Anzeigename')} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} required maxLength={60} aria-label={t('Anzeigename')} />
-        <input className="input" type="password" placeholder={t('Startpasswort (mind. 10)')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={10} aria-label={t('Startpasswort')} autoComplete="new-password" />
-        <button className="btn btn--secondary" type="submit">
-          {t('Anlegen')}
-        </button>
-      </form>
-      <Invites />
-    </section>
+    <>
+      <section className="panel">
+        {users && (
+          <ul className="settings-list">
+            {users.map((u) => (
+              <li key={u.id} className={u.disabled ? 'is-muted' : ''}>
+                <div className="settings-list__main">
+                  <strong>{u.display_name}</strong>
+                  <span className="hint">
+                    {u.username}
+                    {u.disabled ? ` · ${t('deaktiviert')}` : ''}
+                  </span>
+                </div>
+                <select
+                  className="input input--inline"
+                  value={u.role}
+                  aria-label={t('Rolle von {name}', { name: u.display_name })}
+                  onChange={(e) => void patch(u.id, { role: e.target.value })}
+                >
+                  <option value="user">{t('Nutzer')}</option>
+                  <option value="admin">{t('Admin')}</option>
+                </select>
+                {u.id !== me.id && (
+                  <button className="btn btn--secondary btn--sm" onClick={() => void patch(u.id, { disabled: !u.disabled })}>
+                    {u.disabled ? t('Aktivieren') : t('Deaktivieren')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="panel">
+        <h2>{t('Konto anlegen')}</h2>
+        <form
+          className="form-row form-row--wrap"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api('POST', '/users', form);
+              setForm({ username: '', display_name: '', password: '' });
+              showToast(t('Konto angelegt'));
+              await load();
+              sync.schedule(0);
+            } catch (err) {
+              showToast(errorText(err), 'error');
+            }
+          }}
+        >
+          <input className="input" placeholder={t('Benutzername')} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required pattern="[a-zA-Z0-9._\-]{2,32}" aria-label={t('Benutzername')} />
+          <input className="input" placeholder={t('Anzeigename')} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} required maxLength={60} aria-label={t('Anzeigename')} />
+          <input className="input" type="password" placeholder={t('Startpasswort (mind. 10)')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={10} aria-label={t('Startpasswort')} autoComplete="new-password" />
+          <button className="btn btn--secondary" type="submit">
+            {t('Anlegen')}
+          </button>
+        </form>
+      </section>
+    </>
   );
 }
 
@@ -658,8 +800,7 @@ function Invites() {
   // Newest first, so a link just created is at the top.
   const list = [...(open ?? [])].reverse();
   return (
-    <>
-      <h3>{t('Einladen')}</h3>
+    <section className="panel">
       <p className="hint">
         {t('Jeder Link gilt 72 Stunden und nur für ein Konto. Für mehrere Personen erzeugst du einfach mehrere Links. Die eingeladene Person öffnet ihn im Browser oder fügt ihn in der Android-App unter „Ich habe eine Einladung“ ein.')}
       </p>
@@ -696,6 +837,6 @@ function Invites() {
           </ul>
         </>
       )}
-    </>
+    </section>
   );
 }

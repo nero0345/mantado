@@ -13,7 +13,7 @@ import { HelpPage } from './components/Help.tsx';
 import { CalendarPage, CalendarRedirect } from './pages/CalendarPage.tsx';
 import { TasksPage } from './pages/TasksPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
-import { SettingsPage } from './pages/SettingsPage.tsx';
+import { SettingsPage, SettingsSubPage } from './pages/SettingsPage.tsx';
 import { StartPage } from './pages/StartPage.tsx';
 import { TopicPage, TopicsPage } from './pages/TopicPages.tsx';
 import { t } from '@family-tasks/shared';
@@ -66,6 +66,7 @@ export function App() {
           <Route path="/topics" component={TopicsPage} />
           <Route path="/topics/:id">{(params) => <TopicPage id={params.id} />}</Route>
           <Route path="/settings" component={SettingsPage} />
+          <Route path="/settings/:section">{(params) => <SettingsSubPage section={params.section} />}</Route>
           <Route path="/help" component={HelpPage} />
           <Route>
             <div className="page">

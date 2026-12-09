@@ -2,6 +2,12 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Web and Linux app: the settings are no longer one long page. An overview with rows like in the Android app leads to sub pages: Account (profile and password, devices, attachment storage), Appearance (colours, language, manta), Tasks (notifications, reminders, labels), Admin for admins (manage users, invitations, delete everything) and About Mantado. Each sub page has a back arrow, and the help signs are where they were (D-182).
+- Web and Linux app: quiet hours have a tick. Without it the fields are hidden; with it they start at 22:00 to 07:00, and “from” and “to” can both be changed right away. Before, “to” stayed locked until “from” was saved, and in the Linux app it never unlocked, because WebKitGTK reports a time only when the field is left (D-182).
+- Linux app: “Send test message” only reports success once the message was handed to the desktop, and says so if it did not arrive or the system refused to show it. A fetch of the notification inbox that never returns no longer blocks all later notifications until a restart, and an app started with the computer before the network was up now loads its device settings at the next sync instead of staying silent (D-182).
+
 ## 0.10.6
 
 - Android: the introduction has three new pages for what is hard to find alone: what quick add and dictation recognise (date, time, #project, !priority), swiping and long press, and the shortcut on the app icon, sharing from other apps and the spoken “comma” on the watch. Each has a small animation like the other pages (D-179).

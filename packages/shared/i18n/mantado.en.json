@@ -974,5 +974,22 @@
   "Tipps ausblenden": "Hide tips",
   "Mehr dazu": "More about it",
   "Nächster Tipp": "Next tip",
-  "Alle Tipps stehen in der Hilfe unter „Tipps“.": "All tips are in the help under “Tips”."
+  "Alle Tipps stehen in der Hilfe unter „Tipps“.": "All tips are in the help under “Tips”.",
+  "Ruhezeit bis": "Quiet hours until",
+  "Der Server hat die Testnachricht verschickt, aber sie kam hier nicht an. Beende Mantado über das Symbol in der Leiste und starte es neu.": "The server sent the test message, but it did not arrive here. Quit Mantado from its tray icon and start it again.",
+  "Die Testnachricht kam an, aber das System hat sie nicht angezeigt ({error}).": "The test message arrived, but the system did not show it ({error}).",
+  "Ruhezeit": "Quiet hours",
+  "Foto, Name, neue Aufgaben, Passwort": "Photo, name, new tasks, password",
+  "Belegung im ganzen Haushalt": "Usage across the household",
+  "Farbe, Sprache und Manta": "Colours, language and manta",
+  "Dieses Gerät: an oder aus, Ruhezeit, Testnachricht": "This device: on or off, quiet hours, test message",
+  "Standard-Erinnerungen und Morgen-Zusammenfassung": "Default reminders and morning summary",
+  "Konten anlegen, Rollen, deaktivieren": "Create accounts, roles, deactivate",
+  "Einladungen": "Invitations",
+  "Links für neue Konten": "Links for new accounts",
+  "Aufgaben, Projekte und Listen aller Nutzer": "Tasks, projects and lists of all users",
+  "Android-App und Uhr": "Android app and watch",
+  "Apps von diesem Server herunterladen": "Download the apps from this server",
+  "Zurück zu den Einstellungen": "Back to settings",
+  "Uhr-App": "Watch app"
 }
