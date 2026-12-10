@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.9
 
 - Android: the settings are an overview of rows like in the web client: Account, Appearance, Tasks, Admin, App, Help and About Mantado. Notifications, reminders with the morning summary, appearance and attachment storage each open their own page. The new group App holds reliability, updates and the watch app; its rows name in red what is missing or waiting (D-184).
 - Web and Linux app: the settings get the same groups App (download of the Android apps), Help and About Mantado (D-184).
