@@ -42,14 +42,14 @@ No Google push service is involved.
 - **App shortcuts:** long-press the app icon for "New task" and "Today".
 - **Share to Mantado:** text, links, photos and files shared from other apps become a task in the Inbox, with the file attached.
 - **Voice input:** "Dictate a new task" uses the speech recognition of the system. Mantado itself records nothing and needs no microphone permission.
-- **Help:** More › About Mantado › "Help" explains the main things and what helps when something goes wrong, with search. Small question marks next to repeat, assignee, notifications, reliability and the server address show the matching entry right there.
-- **Introduction:** On the first start seven short pages explain what Mantado can do, including what is hard to find alone: what quick add recognises, the swipe and hold gestures and the ways in without opening the app. More › About Mantado › "Show introduction" brings them back.
+- **Help:** More › Help explains the main things and what helps when something goes wrong, with search. Small question marks next to repeat, assignee, notifications, reliability and the server address show the matching entry right there.
+- **Introduction:** On the first start seven short pages explain what Mantado can do, including what is hard to find alone: what quick add recognises, the swipe and hold gestures and the ways in without opening the app. More › Help › "Show introduction" brings them back.
 - **Did you know?:** At the top of "Today" a card shows one tip after another. "Next tip" moves on, "More about it" opens the help entry, the × hides them all. Each tip comes only once; what the introduction already showed is left out. When an update brings an important feature, a new tip appears for it. All of them are in the help under "Tips".
 - **Shopping lists:** in a project, "Show as shopping list" turns it into a simple list.
 
 ## Updates
 
-If the server offers the app (by default it fetches every new version from GitHub by itself), Mantado checks for a new version when it comes to the front, at most every six hours. A dot on the "More" tab and a card with "Download" show that one is available. Installing is confirmed in the system dialog as usual. Under More → About Mantado you see the installed version and can "Check for updates".
+If the server offers the app (by default it fetches every new version from GitHub by itself), Mantado checks for a new version when it comes to the front, at most every six hours. A dot on the "More" tab and a card with "Download" show that one is available. Installing is confirmed in the system dialog as usual. Under More → App → Updates you see the installed version and can "Check for updates".
 
 An update installs over the existing app only if it is signed with the same key. Your data stays.
 

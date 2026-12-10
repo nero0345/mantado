@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, ChevronRight, CircleHelp, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronRight, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
 import { Link, Redirect } from 'wouter';
 import { LANGUAGES, t, type AppRelease, type AttachmentUsage, type Device, type Label, type Me, type User } from '@family-tasks/shared';
 import { Avatar, ColorDot, Segmented } from '../components/common.tsx';
@@ -13,7 +13,8 @@ import { TOPIC_COLORS, formatTimestamp, shownColor } from '../lib/format.ts';
 import { useLabels, useSession } from '../lib/hooks.ts';
 import { getSession, setSession } from '../lib/session.ts';
 import { forgetPushSubscription } from '../lib/notifications.ts';
-import { apiUrl, webOrigin } from '../lib/platform.ts';
+import { apiUrl, isDesktop, webOrigin } from '../lib/platform.ts';
+import { desktopVersion } from '../lib/desktop.ts';
 import { sync } from '../lib/sync.ts';
 import { langChoice, setLangChoice, type LangChoice } from '../lib/language.ts';
 import { MantaPicker } from '../components/Manta.tsx';
@@ -63,7 +64,7 @@ export function settingsGroups({ admin }: { admin: boolean }): { title: string; 
       rows: [
         { section: 'profile', title: t('Profil und Passwort'), subtitle: t('Foto, Name, neue Aufgaben, Passwort') },
         { section: 'devices', title: t('Geräte'), subtitle: t('Anmeldungen ansehen und sperren') },
-        { section: 'storage', title: t('Speicher für Anhänge'), subtitle: t('Belegung im ganzen Haushalt') },
+        { section: 'storage', title: t('Speicher für Anhänge'), subtitle: t('Speicherbelegung auf dem Server') },
       ],
     },
     {
@@ -92,7 +93,7 @@ export function settingsGroups({ admin }: { admin: boolean }): { title: string; 
   return groups;
 }
 
-/** The row under "Über Mantado", shown when the server offers the Android apps. */
+/** The row under "App" (D-184), shown when the server offers the Android apps. */
 export const appsRow = (): SettingsRow => ({ section: 'apps', title: t('Android-App und Uhr'), subtitle: t('Apps von diesem Server herunterladen') });
 
 /** Title of a sub page; null if there is none of that name for this user. */
@@ -148,18 +149,32 @@ export function SettingsPage() {
             </ul>
           </section>
         ))}
-        <section className="panel">
-          <h2>{t('Über Mantado')}</h2>
-          <p className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</p>
-          <Link href="/help" className="btn btn--secondary">
-            <CircleHelp size={18} /> {t('Hilfe öffnen')}
-          </Link>
-          {apps && (
+        {apps && (
+          <section className="panel">
+            <h2>{t('App')}</h2>
             <ul className="nav-rows">
               <NavRow row={appsRow()} />
             </ul>
-          )}
-          <ServerVersion />
+          </section>
+        )}
+        <section className="panel">
+          <h2>{t('Hilfe')}</h2>
+          <ul className="nav-rows">
+            <li>
+              <Link href="/help" className="nav-row">
+                <span className="nav-row__text">
+                  <strong>{t('Hilfe')}</strong>
+                  <span className="hint">{t('Kurz erklärt, wie Mantado funktioniert, und was hilft, wenn etwas nicht klappt.')}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden className="nav-row__chevron" />
+              </Link>
+            </li>
+          </ul>
+        </section>
+        <section className="panel">
+          <h2>{t('Über Mantado')}</h2>
+          <p className="hint">{t('Mantado ist eine Aufgaben-App für dich allein oder gemeinsam mit anderen. Sie läuft auf deinem eigenen Server und ist freie Software unter der AGPL.')}</p>
+          <Versions />
         </section>
         <section className="panel">
           <button className="btn btn--secondary" onClick={() => void logout()}>
@@ -482,7 +497,7 @@ function LabelColor({ label }: { label: Label }) {
   );
 }
 
-/** Attachment storage of the household (ATTACHMENT_STORAGE_GB on the server). */
+/** Attachment storage of all users on the server (ATTACHMENT_STORAGE_GB). */
 function Storage() {
   const [usage, setUsage] = useState<AttachmentUsage | null | 'offline'>(null);
   useEffect(() => {
@@ -504,7 +519,7 @@ function Storage() {
             <meter className="storage-meter" min={0} max={usage.limit_bytes} high={usage.limit_bytes * 0.9} value={usage.used_bytes} />
           )}
           <p className="hint">
-            {usage.count === 1 ? t('1 Anhang im ganzen Haushalt') : t('{n} Anhänge im ganzen Haushalt', { n: usage.count })} ·{' '}
+            {usage.count === 1 ? t('1 Anhang auf dem Server') : t('{n} Anhänge auf dem Server', { n: usage.count })} ·{' '}
             {t('höchstens {size} pro Datei. Die Grenzen legt der Server fest (ATTACHMENT_STORAGE_GB, MAX_ATTACHMENT_MB).', { size: formatBytes(usage.max_file_bytes) })}
           </p>
         </>
@@ -513,14 +528,23 @@ function Storage() {
   );
 }
 
-/** The version the server runs, which is also the version of this web app (the server delivers it). */
-function ServerVersion() {
-  const [version, setVersion] = useState<string | null>(null);
+/**
+ * The version the server runs, which is also the version of this web app (the server delivers it).
+ * The Linux app brings its own client, so it shows its own version as well (D-184).
+ */
+function Versions() {
+  const [server, setServer] = useState<string | null>(null);
+  const [desktop, setDesktop] = useState<string | null>(null);
   useEffect(() => {
-    api<{ version?: string }>('GET', '/health').then((health) => setVersion(health.version ?? null), () => setVersion(null));
+    api<{ version?: string }>('GET', '/health').then((health) => setServer(health.version ?? null), () => setServer(null));
+    if (isDesktop()) desktopVersion().then(setDesktop, () => setDesktop(null));
   }, []);
-  if (!version) return null;
-  return <p className="hint">{t('Mantado {version} auf diesem Server', { version })}</p>;
+  return (
+    <>
+      {desktop && <p className="hint">{t('Linux-App {version}', { version: desktop })}</p>}
+      {server && <p className="hint">{t('Server {version}', { version: server })}</p>}
+    </>
+  );
 }
 
 /** Download of the Android apps, when the server offers them: phone (D-125) and watch (D-144). */

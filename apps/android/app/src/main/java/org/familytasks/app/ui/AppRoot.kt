@@ -214,6 +214,14 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         route == "settings/devices" -> tr("Geräte")
         route == "settings/users" -> tr("Nutzer verwalten")
         route == "settings/connect" -> tr("Mit Server verbinden")
+        route == "settings/storage" -> tr("Speicher für Anhänge")
+        route == "settings/appearance" -> tr("Sprache, Farbe und Manta")
+        route == "settings/notifications" -> tr("Benachrichtigungen")
+        route == "settings/reminders" -> tr("Erinnerungen")
+        route == "settings/reliability" -> tr("Zuverlässigkeit")
+        route == "settings/watch" -> tr("Uhr-App")
+        route == "settings/updates" -> tr("Aktualisierung")
+        route == "settings/data" -> tr("Sicherung und Daten")
         route.startsWith("settings/help") -> tr("Hilfe")
         topicId != null -> data.topicsById[topicId]?.name ?: tr("Projekt")
         taskId != null -> tr("Aufgabe")
@@ -351,6 +359,14 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             composable("settings/devices") { DevicesScreen() }
             composable("settings/users") { UsersScreen(session) }
             composable("settings/connect") { ConnectScreen { nav.popBackStack() } }
+            composable("settings/storage") { StorageScreen() }
+            composable("settings/appearance") { AppearanceScreen() }
+            composable("settings/notifications") { NotificationsScreen(session) }
+            composable("settings/reminders") { RemindersScreen(session) }
+            composable("settings/reliability") { ReliabilityScreen(session, vm) }
+            composable("settings/watch") { WatchAppScreen() }
+            composable("settings/updates") { UpdatesScreen() }
+            composable("settings/data") { LocalDataScreen() }
         }
         // System back (button or gesture) pops like the arrow in the bar, with the same cross-fade.
         // Registered after the NavHost, so it wins over the NavHost's predictive back, which some

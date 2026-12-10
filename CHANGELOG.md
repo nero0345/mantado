@@ -2,6 +2,14 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Android: the settings are an overview of rows like in the web client: Account, Appearance, Tasks, Admin, App, Help and About Mantado. Notifications, reminders with the morning summary, appearance and attachment storage each open their own page. The new group App holds reliability, updates and the watch app; its rows name in red what is missing or waiting (D-184).
+- Web and Linux app: the settings get the same groups App (download of the Android apps), Help and About Mantado (D-184).
+- About Mantado now has only a short description and the versions: the Linux app shows its own version as well as the server's, the Android app its own and the server's (D-184).
+- Web, Linux and Android: the attachment storage is described as "storage used on the server" instead of the household's (D-184).
+- Docs: the FAQ and the server guides no longer speak of a household; `TZ` is the time zone of the server (D-147, D-184).
+
 ## 0.10.8
 
 - Web and Linux app: under Settings › Appearance the language now comes first, above colours and manta (D-183).

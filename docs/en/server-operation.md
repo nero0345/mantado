@@ -19,7 +19,7 @@ docker compose up -d
 | `MANTADO_PORT` | `3000` | Port on the host. |
 | `MANTADO_BIND` | `0.0.0.0` | Interface for that port. `127.0.0.1` if the reverse proxy runs on the same host. |
 | `TRUST_PROXY` | `true` | Which proxies may report the client address. `true` = proxies on private addresses, `false` = none, or a list of addresses. |
-| `TZ` | `Europe/Berlin` | Household time zone. Reminders, "today" and all-day reminders are computed in it, no matter where a device is. |
+| `TZ` | `Europe/Berlin` | Time zone of the server. Reminders, "today" and all-day reminders are computed in it, no matter where a device is. |
 | `MAX_ATTACHMENT_MB` | `25` | Maximum size of one attachment. |
 | `ATTACHMENT_STORAGE_GB` | `10` | Storage for all attachments together, `0` = no limit. When full, uploads are refused. Current usage is shown under Settings → Attachment storage. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Login attempts per address and minute. |

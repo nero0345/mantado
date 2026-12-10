@@ -42,7 +42,7 @@ Some settings apply only to this browser: color scheme and language (under "Appe
 
 ## Help in the app
 
-The sidebar has "Help", on a phone it is under Settings → "Open help". It briefly explains the main things and what helps when something goes wrong, with a search field. Small question marks next to repeat, assignee and quiet hours show the matching entry right there.
+The sidebar has "Help", on a phone it is under Settings → Help. It briefly explains the main things and what helps when something goes wrong, with a search field. Small question marks next to repeat, assignee and quiet hours show the matching entry right there.
 
 At the top of the start page a "Did you know?" card shows one tip after another, such as what quick add recognises or which keyboard shortcuts exist. Each tip comes only once in this browser, the × hides them all. When an update brings an important feature, a new tip appears for it. All of them are in the help under "Tips".
 

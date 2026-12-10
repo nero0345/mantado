@@ -36,7 +36,7 @@ Die `.env` anpassen. Für den ersten Start sind diese Werte wichtig:
 | `ADMIN_PASSWORD` | ein langes Passwort, mindestens 10 Zeichen |
 | `ADMIN_DISPLAY_NAME` | der Name, den die anderen sehen, z. B. `Alex` |
 | `PUBLIC_URL` | die Adresse, unter der Mantado erreichbar sein soll, z. B. `https://mantado.example.org` |
-| `TZ` | Zeitzone des Haushalts, z. B. `Europe/Berlin` |
+| `TZ` | Zeitzone des Servers, z. B. `Europe/Berlin` |
 
 Alles andere kann bleiben, wie es ist. Unter [Betrieb](server-betrieb.md#einstellungen) ist jede Einstellung erklärt. Starten:
 

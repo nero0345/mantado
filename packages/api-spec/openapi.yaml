@@ -796,7 +796,7 @@ paths:
     get:
       tags: [attachments]
       operationId: attachmentUsage
-      summary: Storage used by all attachments of the household and the configured limits
+      summary: Storage used by all attachments on the server and the configured limits
       responses:
         '200':
           description: Usage
@@ -1196,10 +1196,10 @@ components:
         daily_summary_time:
           type: [string, 'null']
           pattern: '^([01]\d|2[0-3]):[0-5]\d$'
-          description: 'Time of the morning summary (HH:MM, household time zone), null = off (D-164)'
+          description: 'Time of the morning summary (HH:MM, server time zone), null = off (D-164)'
         timezone:
           type: string
-          description: 'Household time zone of the server (IANA), used for reminder times'
+          description: 'Time zone of the server (IANA), used for reminder times'
 
     TaskHistory:
       type: object

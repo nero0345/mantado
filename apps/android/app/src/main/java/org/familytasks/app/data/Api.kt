@@ -190,6 +190,11 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
 
     suspend fun attachmentUsage(): AttachmentUsage = WireJson.decodeFromString(request("GET", "/attachments/usage"))
 
+    /** The version the server runs (GET /health); null if it does not say. */
+    suspend fun serverVersion(): String? =
+        (WireJson.parseToJsonElement(request("GET", "/health", auth = false)) as? kotlinx.serialization.json.JsonObject)
+            ?.get("version")?.let { it as? kotlinx.serialization.json.JsonPrimitive }?.takeIf { it.isString }?.content
+
     suspend fun messages(after: Long): PushMessages = WireJson.decodeFromString(request("GET", "/push/messages?after=$after"))
 
     suspend fun changePassword(current: String, new: String) {

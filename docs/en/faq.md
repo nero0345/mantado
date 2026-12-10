@@ -10,8 +10,8 @@ No native one. On iPhone and iPad, open Mantado in Safari and add it to the home
 **Does Mantado send my data anywhere?**
 No. The data stays on your server and on your devices. The only exception are browser notifications: the server hands them to the push service of the respective browser (Google for Chrome, Mozilla for Firefox, Apple for Safari, Microsoft for Edge), which delivers them. Their content is end-to-end encrypted; the push service cannot read it. The Android and Linux apps use no push service at all.
 
-**Can several households share one server?**
-Mantado is built for one household per server. All accounts can see each other's names, so tasks can be assigned. Tasks and projects themselves are visible only to the people they belong to or are shared with.
+**Can several groups share one server?**
+Mantado is built for one group per server, such as a shared flat, a club or a small team. All accounts can see each other's names, so tasks can be assigned. Tasks and projects themselves are visible only to the people they belong to or are shared with.
 
 **Can I use Mantado without a server?**
 On Android, yes: see [Android without a server](local-mode.md). The web app and the Linux app need a server.
@@ -43,7 +43,7 @@ Under Settings → Devices, block it. It is signed out at once and gets no more 
 Reminders are planned on the phone and come on time. Changes by others are fetched by the app at sync: at once while it is open, otherwise about every 15 minutes. If it takes much longer, battery optimisation is probably still on: More → Reliability → "Turn off battery optimisation". Some manufacturers have their own power-saving settings on top; there, too, Mantado should be allowed to run in the background.
 
 **Reminders come at the wrong time.**
-Reminder times are computed in the time zone of the household, the `TZ` setting on the server (default `Europe/Berlin`). Set it to your time zone and recreate the container. A device with a clock that is far off can also confuse things; let it set the time automatically.
+Reminder times are computed in the time zone of the server, the `TZ` setting on the server (default `Europe/Berlin`). Set it to your time zone and recreate the container. A device with a clock that is far off can also confuse things; let it set the time automatically.
 
 ## Sync and server
 
@@ -82,7 +82,7 @@ It gets the list from the phone. Open Mantado on the phone once and keep it near
 The new APK is signed with a different key than the installed one, for example a self-built app over one from GitHub. Android allows updates only with the same key. Uninstall the old app first. A server account loads everything again after signing in; unsent offline changes are lost. With a local account, make a backup first.
 
 **The app does not offer an update.**
-It only asks if the server offers the app (see [operation](server-operation.md#offering-the-android-app-for-download)), and at most every six hours. More → About Mantado → "Check for updates" asks right away. Local accounts without a server do not ask.
+It only asks if the server offers the app (see [operation](server-operation.md#offering-the-android-app-for-download)), and at most every six hours. More → App → Updates → "Check for updates" asks right away. Local accounts without a server do not ask.
 
 ## Still stuck?
 

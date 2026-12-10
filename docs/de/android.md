@@ -42,14 +42,14 @@ Ein Push-Dienst von Google ist nicht beteiligt.
 - **Verknüpfungen:** langes Drücken auf das App-Symbol zeigt „Neue Aufgabe“ und „Heute“.
 - **Teilen an Mantado:** Texte, Links, Fotos und Dateien aus anderen Apps werden eine Aufgabe in der Inbox, Dateien hängen daran.
 - **Spracheingabe:** „Neue Aufgabe diktieren“ nutzt die Spracherkennung des Systems. Mantado selbst nimmt nichts auf und braucht keine Mikrofon-Berechtigung.
-- **Hilfe:** Mehr › Über Mantado › „Hilfe“ erklärt die wichtigsten Abläufe und was hilft, wenn etwas nicht klappt, mit Suche. Kleine Fragezeichen neben Wiederholung, Zuständig, Benachrichtigungen, Zuverlässigkeit und der Server-Adresse zeigen den passenden Eintrag direkt an.
-- **Einführung:** Beim ersten Start erklären sieben kurze Seiten, was Mantado kann, auch das, was man allein kaum findet: was die Schnelleingabe erkennt, die Gesten zum Wischen und Halten und die Wege ohne die App zu öffnen. Unter Mehr › Über Mantado › „Einführung ansehen“ kommen sie wieder.
+- **Hilfe:** Mehr › Hilfe erklärt die wichtigsten Abläufe und was hilft, wenn etwas nicht klappt, mit Suche. Kleine Fragezeichen neben Wiederholung, Zuständig, Benachrichtigungen, Zuverlässigkeit und der Server-Adresse zeigen den passenden Eintrag direkt an.
+- **Einführung:** Beim ersten Start erklären sieben kurze Seiten, was Mantado kann, auch das, was man allein kaum findet: was die Schnelleingabe erkennt, die Gesten zum Wischen und Halten und die Wege ohne die App zu öffnen. Unter Mehr › Hilfe › „Einführung ansehen“ kommen sie wieder.
 - **Wusstest du?:** Oben auf „Heute“ steht eine Karte mit einem Tipp nach dem anderen. „Nächster Tipp“ blättert weiter, „Mehr dazu“ öffnet den Hilfeeintrag, das × blendet alle aus. Jeder Tipp kommt nur einmal; was die Einführung schon gezeigt hat, fehlt. Kommt mit einem Update eine wichtige Funktion dazu, erscheint dafür ein neuer Tipp. Alle stehen in der Hilfe unter „Tipps“.
 - **Einkaufslisten:** In einem Projekt macht „Als Einkaufsliste anzeigen“ daraus eine schlichte Liste.
 
 ## Updates
 
-Bietet der Server die App an (von Haus aus holt er jede neue Version selbst von GitHub), schaut Mantado beim Öffnen nach einer neuen Version, höchstens alle sechs Stunden. Ein Punkt am Reiter „Mehr“ und dort eine Karte mit „Herunterladen“ zeigen, dass es eine gibt. Die Installation bestätigt man wie gewohnt im Systemdialog. Unter Mehr → Über Mantado stehen die installierte Version und „Nach Updates suchen“.
+Bietet der Server die App an (von Haus aus holt er jede neue Version selbst von GitHub), schaut Mantado beim Öffnen nach einer neuen Version, höchstens alle sechs Stunden. Ein Punkt am Reiter „Mehr“ und dort eine Karte mit „Herunterladen“ zeigen, dass es eine gibt. Die Installation bestätigt man wie gewohnt im Systemdialog. Unter Mehr → App → Aktualisierung stehen die installierte Version und „Nach Updates suchen“.
 
 Ein Update lässt sich nur über die installierte App spielen, wenn es mit demselben Schlüssel signiert ist. Die Daten bleiben erhalten.
 

@@ -36,7 +36,7 @@ Edit `.env`. For the first start these matter:
 | `ADMIN_PASSWORD` | a long password, at least 10 characters |
 | `ADMIN_DISPLAY_NAME` | the name others see, e.g. `Alex` |
 | `PUBLIC_URL` | the address you will open Mantado under, e.g. `https://mantado.example.org` |
-| `TZ` | your household's time zone, e.g. `Europe/London` |
+| `TZ` | your time zone, e.g. `Europe/London` |
 
 Everything else can stay as it is; [Operation](server-operation.md#configuration) explains every setting. Start it:
 

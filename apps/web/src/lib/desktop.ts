@@ -1,6 +1,7 @@
 // Desktop app (Tauri, D-087): native notifications with actions, and autostart.
 // The Rust side (apps/desktop/src-tauri/src/notify.rs) shows the notifications through the
 // desktop's notification service and reports clicks and actions back as "notification-action".
+import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
@@ -60,6 +61,9 @@ export function onDesktopAction(handler: (action: DesktopAction) => void): Promi
 }
 
 export const autostart = { isEnabled, enable, disable };
+
+/** Version of the installed Linux app (tauri.conf.json, set from the release tag). */
+export const desktopVersion = (): Promise<string> => getVersion();
 
 /** The tray menu follows the language of the client (D-115). */
 export async function setDesktopLanguage(lang: Lang): Promise<void> {

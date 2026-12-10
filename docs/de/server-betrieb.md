@@ -19,7 +19,7 @@ docker compose up -d
 | `MANTADO_PORT` | `3000` | Port auf dem Host. |
 | `MANTADO_BIND` | `0.0.0.0` | Schnittstelle für diesen Port. `127.0.0.1`, wenn der Reverse Proxy auf demselben Host läuft. |
 | `TRUST_PROXY` | `true` | Welche Proxys die Client-Adresse melden dürfen. `true` = Proxys mit privater Adresse, `false` = keiner, oder eine Liste von Adressen. |
-| `TZ` | `Europe/Berlin` | Zeitzone des Haushalts. Darin werden Erinnerungen, „heute“ und ganztägige Erinnerungen berechnet, egal wo ein Gerät gerade ist. |
+| `TZ` | `Europe/Berlin` | Zeitzone des Servers. Darin werden Erinnerungen, „heute“ und ganztägige Erinnerungen berechnet, egal wo ein Gerät gerade ist. |
 | `MAX_ATTACHMENT_MB` | `25` | Größe eines Anhangs höchstens. |
 | `ATTACHMENT_STORAGE_GB` | `10` | Platz für alle Anhänge zusammen, `0` = unbegrenzt. Ist er voll, lehnt der Server Uploads ab. Die Belegung steht unter Einstellungen → Speicher für Anhänge. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Anmeldeversuche pro Adresse und Minute. |

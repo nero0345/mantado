@@ -10,8 +10,8 @@ Keine eigene. Auf iPhone und iPad Mantado in Safari öffnen und zum Home-Bildsch
 **Schickt Mantado meine Daten irgendwohin?**
 Nein. Die Daten bleiben auf dem eigenen Server und den eigenen Geräten. Einzige Ausnahme sind Benachrichtigungen im Browser: Der Server übergibt sie dem Push-Dienst des jeweiligen Browsers (Google bei Chrome, Mozilla bei Firefox, Apple bei Safari, Microsoft bei Edge), der sie zustellt. Der Inhalt ist Ende-zu-Ende verschlüsselt, der Push-Dienst kann ihn nicht lesen. Die Android- und die Linux-App nutzen gar keinen Push-Dienst.
 
-**Können sich mehrere Haushalte einen Server teilen?**
-Mantado ist für einen Haushalt pro Server gedacht. Alle Konten sehen die Namen der anderen, damit man Aufgaben vergeben kann. Aufgaben und Projekte selbst sehen nur die Personen, denen sie gehören oder mit denen sie geteilt sind.
+**Können sich mehrere Gruppen einen Server teilen?**
+Mantado ist für eine Gruppe pro Server gedacht, etwa eine WG, einen Verein oder ein kleines Team. Alle Konten sehen die Namen der anderen, damit man Aufgaben vergeben kann. Aufgaben und Projekte selbst sehen nur die Personen, denen sie gehören oder mit denen sie geteilt sind.
 
 **Geht Mantado ohne Server?**
 Auf Android ja, siehe [Android ohne Server](ohne-server.md). Web-App und Linux-App brauchen einen Server.
@@ -43,7 +43,7 @@ Unter Einstellungen → Geräte sperren. Es ist sofort abgemeldet und bekommt ke
 Erinnerungen plant das Handy selbst, sie kommen pünktlich. Änderungen anderer holt die App beim Abgleich: sofort, solange sie offen ist, sonst etwa alle 15 Minuten. Dauert es deutlich länger, ist vermutlich die Akku-Optimierung noch an: Mehr → Zuverlässigkeit → „Akku-Optimierung ausschalten“. Manche Hersteller haben zusätzlich eigene Energiespar-Einstellungen. Auch dort sollte Mantado im Hintergrund laufen dürfen.
 
 **Erinnerungen kommen zur falschen Zeit.**
-Erinnerungszeiten rechnet Mantado in der Zeitzone des Haushalts, das ist die Einstellung `TZ` auf dem Server (Standard `Europe/Berlin`). Auf die eigene Zeitzone setzen und den Container neu erstellen. Auch ein Gerät, dessen Uhr weit danebenliegt, kann stören. Die Zeit dort am besten automatisch stellen lassen.
+Erinnerungszeiten rechnet Mantado in der Zeitzone des Servers, das ist die Einstellung `TZ` auf dem Server (Standard `Europe/Berlin`). Auf die eigene Zeitzone setzen und den Container neu erstellen. Auch ein Gerät, dessen Uhr weit danebenliegt, kann stören. Die Zeit dort am besten automatisch stellen lassen.
 
 ## Abgleich und Server
 
@@ -82,7 +82,7 @@ Sie bekommt die Liste vom Handy. Mantado auf dem Handy einmal öffnen und das Ha
 Die neue APK ist mit einem anderen Schlüssel signiert als die installierte, zum Beispiel eine selbst gebaute über einer von GitHub. Android lässt Updates nur mit demselben Schlüssel zu. Die alte App vorher deinstallieren. Ein Server-Konto lädt nach dem Anmelden alles neu; noch nicht gesendete Offline-Änderungen gehen dabei verloren. Bei einem lokalen Konto vorher eine Sicherung erstellen.
 
 **Die App bietet kein Update an.**
-Sie fragt nur, wenn der Server die App anbietet (siehe [Betrieb](server-betrieb.md#android-app-zum-herunterladen-anbieten)), und höchstens alle sechs Stunden. Mehr → Über Mantado → „Nach Updates suchen“ fragt sofort. Lokale Konten ohne Server fragen nicht.
+Sie fragt nur, wenn der Server die App anbietet (siehe [Betrieb](server-betrieb.md#android-app-zum-herunterladen-anbieten)), und höchstens alle sechs Stunden. Mehr → App → Aktualisierung → „Nach Updates suchen“ fragt sofort. Lokale Konten ohne Server fragen nicht.
 
 ## Weitere Hilfe
 
