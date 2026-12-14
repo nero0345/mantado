@@ -482,7 +482,8 @@ private fun QuickAddDialog(
                     ) else androidx.compose.material3.OutlinedTextFieldDefaults.colors(),
                 )
                 if (parsed.parts.isNotEmpty()) FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    parsed.parts.forEach { part ->
+                    // One chip per kind: "um 8 abends" is two parts but one time (D-186).
+                    parsed.parts.distinctBy { it.kind }.forEach { part ->
                         val label = when (part.kind) {
                             QuickPartKind.DATE -> describeDay(parsed.dueDate!!, today)
                             QuickPartKind.TIME -> parsed.dueTime!!

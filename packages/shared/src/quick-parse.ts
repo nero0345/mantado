@@ -56,8 +56,35 @@ const alt = (words: string[]) => [...words].sort((a, b) => b.length - a.length).
 const MONTH = alt(Object.keys(MONTHS));
 const WEEKDAY = alt(Object.keys(WEEKDAYS));
 const COUNT = `\\d{1,3}|${alt(Object.keys(NUMBER_WORDS))}`;
+// Times of day (D-186). Alone they set a time ("abends" → 18:00); next to a clock time they say
+// which half of the day it is ("um 8 abends" → 20:00).
+type DayPart = 'morning' | 'forenoon' | 'noon' | 'afternoon' | 'evening' | 'night';
+const DAY_PART_TIMES: Record<DayPart, string> = {
+  morning: '08:00', forenoon: '10:00', noon: '12:00', afternoon: '15:00', evening: '18:00', night: '22:00',
+};
+// Words that mean a time of day on their own.
+const DAY_PART_WORDS: [DayPart, string][] = [
+  ['morning', 'morgens|frühmorgens|fruehmorgens|in\\s+der\\s+(?:früh|frueh)|am\\s+morgen|in\\s+the\\s+morning|this\\s+morning'],
+  ['forenoon', 'vormittags|am\\s+vormittag'],
+  ['noon', 'mittags|am\\s+mittag|zu\\s+mittag|at\\s+noon|noon|midday'],
+  ['afternoon', 'nachmittags|am\\s+nachmittag|in\\s+the\\s+afternoon|this\\s+afternoon'],
+  ['evening', 'abends|am\\s+abend|in\\s+the\\s+evening|this\\s+evening|tonight'],
+  ['night', 'nachts|in\\s+der\\s+nacht|at\\s+night'],
+];
+// Nouns that count only right after a day: "morgen Abend", "Freitag früh", "Sonntagabend",
+// "tomorrow morning". Alone, "Abend" or "Nacht" may well be part of the title.
+const DAY_PART_NOUNS: Record<string, DayPart> = {
+  morgen: 'morning', 'früh': 'morning', frueh: 'morning', morning: 'morning', vormittag: 'forenoon',
+  mittag: 'noon', noon: 'noon', nachmittag: 'afternoon', afternoon: 'afternoon', abend: 'evening',
+  evening: 'evening', nacht: 'night', night: 'night',
+};
+// German weekdays take the noun as one word: "Freitagabend".
+const DAY_PART_SUFFIX = 'vormittag|nachmittag|morgen|mittag|abend|nacht';
+
 // "am", "on", "bis", "by" before a date and "um", "at", "gegen" before a time belong to it.
 const ON = '(?:(?:am|on|bis|by|ab)\\s+)?';
+// "bis zum Monatsende", "at the end of the month".
+const END_ON = '(?:(?:bis\\s+)?zum\\s+|(?:am|bis|by|at)\\s+(?:the\\s+)?)?';
 const AT = '(?:(?:um|at|gegen|ab)\\s+)?';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -90,11 +117,21 @@ function addMonths(today: LocalDate, months: number): LocalDate {
 
 type Rule = { kind: QuickPartKind; re: RegExp; value: (m: RegExpExecArray, today: LocalDate) => string | number | null };
 
-const rule = (kind: QuickPartKind, pattern: string, value: Rule['value']): Rule => ({
+const rule = (kind: QuickPartKind, pattern: string, value: Rule['value'], end = E): Rule => ({
   kind,
-  re: new RegExp(`${B}${pattern}${E}`, 'giu'),
+  re: new RegExp(`${B}${pattern}${end}`, 'giu'),
   value,
 });
+
+/** The first day of a month that is `months` away. */
+function monthStart(today: LocalDate, months: number): LocalDate {
+  return `${addMonths(today, months).slice(0, 8)}01`;
+}
+
+/** The last day of this month. */
+function monthEnd(today: LocalDate): LocalDate {
+  return addDays(monthStart(today, 1), -1);
+}
 
 /** The earliest match of a kind wins; at the same spot, the rule listed first. */
 const RULES: Rule[] = [
@@ -107,23 +144,56 @@ const RULES: Rule[] = [
     withYear(today, MONTHS[m[1]!.toLowerCase()]!, Number(m[2]), m[3]),
   ),
   rule('date', '(?:übermorgen|day after tomorrow)', (_m, today) => addDays(today, 2)),
-  rule('date', '(?:heute abend|heute|today|tonight)', (_m, today) => today),
-  rule('date', '(?:morgen|tomorrow)', (_m, today) => addDays(today, 1)),
+  rule('date', '(?:heute|today)', (_m, today) => today),
+  // "am Morgen" is the morning, not tomorrow.
+  rule('date', '(?<!^am\\s)(?<![^\\p{L}\\p{N}_-]am\\s)(?:morgen|tomorrow)', (_m, today) => addDays(today, 1)),
   rule('date', `in\\s+(${COUNT})\\s+(tag|tagen|day|days)`, (m, today) => addDays(today, count(m[1]!))),
   rule('date', `in\\s+(${COUNT})\\s+(woche|wochen|week|weeks)`, (m, today) => addDays(today, 7 * count(m[1]!))),
   rule('date', `in\\s+(${COUNT})\\s+(monat|monaten|month|months)`, (m, today) => addMonths(today, count(m[1]!))),
+  rule('date', `in\\s+(${COUNT})\\s+(jahr|jahren|year|years)`, (m, today) => addMonths(today, 12 * count(m[1]!))),
+  rule('date', '(?:übernächste|uebernaechste)\\s+woche|week\\s+after\\s+next', (_m, today) => addDays(nextWeekStart(today), 7)),
   rule('date', '(?:nächste|naechste|kommende)\\s+woche|next\\s+week', (_m, today) => nextWeekStart(today)),
+  // A coming month or year starts on its first day, like "nächste Woche" on Monday.
+  rule('date', '(?:im\\s+)?(?:nächsten|naechsten|kommenden)\\s+monat|(?:nächster|naechster|kommender)\\s+monat|next\\s+month', (_m, today) => monthStart(today, 1)),
+  rule('date', '(?:im\\s+)?(?:nächsten|naechsten|kommenden)\\s+jahr|(?:nächstes|naechstes|kommendes)\\s+jahr|next\\s+year', (_m, today) => `${Number(today.slice(0, 4)) + 1}-01-01`),
+  rule('date', `${END_ON}(?:ende\\s+(?:des\\s+)?monats|monatsende|end\\s+of\\s+(?:the\\s+)?month)`, (_m, today) => monthEnd(today)),
+  rule('date', `${END_ON}(?:ende\\s+(?:des\\s+)?jahres|jahresende|end\\s+of\\s+(?:the\\s+)?year)`, (_m, today) => `${today.slice(0, 4)}-12-31`),
   rule('date', `${ON}(?:(?:nächsten|nächster|naechsten|kommenden|next|this)\\s+)?(${WEEKDAY})`, (m, today) => {
     const target = WEEKDAYS[m[1]!.toLowerCase()]!;
     const diff = (target - isoWeekday(today) + 7) % 7 || 7; // never today: "Freitag" on a Friday is next week
     return addDays(today, diff);
-  }),
+  }, `(?=(?:${DAY_PART_SUFFIX})?${E})`),
   rule('time', `${AT}(\\d{1,2})[:.](\\d{2})\\s*uhr`, (m) => time(Number(m[1]), Number(m[2]))),
   rule('time', `${AT}(\\d{1,2}):(\\d{2})(?:\\s*(am|pm))?`, (m) => time(Number(m[1]), Number(m[2]), m[3])),
   rule('time', `${AT}(\\d{1,2})\\s*(am|pm)`, (m) => time(Number(m[1]), 0, m[2])),
   rule('time', `${AT}(\\d{1,2})\\s*uhr`, (m) => time(Number(m[1]), 0)),
   rule('time', '(?:um|at)\\s+(\\d{1,2})', (m) => time(Number(m[1]), 0)),
 ];
+
+// Standalone words first, so that "am Abend" wins over its noun "Abend".
+const DAY_PART_RULES: { re: RegExp; part: (m: RegExpExecArray) => DayPart; afterDate: boolean }[] = [
+  ...DAY_PART_WORDS.map(([part, words]) => ({
+    re: new RegExp(`${B}(?:${words})${E}`, 'giu'),
+    part: () => part,
+    afterDate: false,
+  })),
+  {
+    // No boundary in front, so that "Sonntagabend" works; it must follow a date anyway.
+    re: new RegExp(`(${alt(Object.keys(DAY_PART_NOUNS))})${E}`, 'giu'),
+    part: (m) => DAY_PART_NOUNS[m[1]!.toLowerCase()]!,
+    afterDate: true,
+  },
+];
+
+/** A clock time in the given part of the day: 8 in the evening is 20:00, 2 at night stays 02:00. */
+function inDayPart(clock: string, part: DayPart): string {
+  const h = Number(clock.slice(0, 2));
+  const later =
+    (part === 'noon' && h < 6) ||
+    ((part === 'afternoon' || part === 'evening') && h < 12) ||
+    (part === 'night' && h >= 6 && h < 12);
+  return later ? `${pad(h + 12)}${clock.slice(2)}` : clock;
+}
 
 function time(hour: number, minute: number, meridiem?: string): string | null {
   let h = hour;
@@ -160,7 +230,7 @@ export function parseQuickAdd(
   topics: readonly { id: string; name: string }[] = [],
   ignore: ReadonlySet<QuickPartKind> = new Set(),
 ): QuickParse {
-  const parts: (QuickPart & { value: string | number })[] = [];
+  const parts: (QuickPart & { value: string | number; dayPart?: boolean })[] = [];
   const free = (start: number, end: number) => parts.every((p) => end <= p.start || start >= p.end);
   const take = (kind: QuickPartKind, start: number, end: number, value: string | number | null) => {
     if (value === null || ignore.has(kind) || parts.some((p) => p.kind === kind) || !free(start, end)) return;
@@ -190,6 +260,20 @@ export function parseQuickAdd(
   });
   found.sort((a, b) => a.start - b.start || a.order - b.order);
   for (const f of found) take(f.kind, f.start, f.end, f.value);
+
+  // Times of day last: they may only add to a clock time or a date found above.
+  const dayParts = DAY_PART_RULES.flatMap((r, order) =>
+    [...text.matchAll(r.re)].map((m) => ({ start: m.index, end: m.index + m[0].length, part: r.part(m), afterDate: r.afterDate, order })),
+  ).sort((a, b) => a.start - b.start || a.order - b.order);
+  for (const d of dayParts) {
+    if (ignore.has('time') || !free(d.start, d.end)) continue;
+    if (d.afterDate && !parts.some((p) => p.kind === 'date' && p.end <= d.start && /^\s*$/u.test(text.slice(p.end, d.start)))) continue;
+    const clock = parts.find((p) => p.kind === 'time');
+    if (clock?.dayPart) continue;
+    const value = clock ? inDayPart(clock.value as string, d.part) : DAY_PART_TIMES[d.part];
+    if (clock) clock.value = value;
+    parts.push({ kind: 'time', text: text.slice(d.start, d.end), start: d.start, end: d.end, value, dayPart: true });
+  }
 
   parts.sort((a, b) => a.start - b.start);
   let title = '';

@@ -59,7 +59,37 @@ object QuickParser {
     private val MONTH = alt(MONTHS.keys)
     private val WEEKDAY = alt(WEEKDAYS.keys)
     private val COUNT = "[0-9]{1,3}|${alt(NUMBER_WORDS.keys)}"
+    // Times of day (D-186). Alone they set a time ("abends" → 18:00); next to a clock time they say
+    // which half of the day it is ("um 8 abends" → 20:00).
+    private enum class DayPart(val time: String) {
+        MORNING("08:00"), FORENOON("10:00"), NOON("12:00"), AFTERNOON("15:00"), EVENING("18:00"), NIGHT("22:00")
+    }
+
+    // Words that mean a time of day on their own.
+    private val DAY_PART_WORDS = listOf(
+        DayPart.MORNING to "morgens|frühmorgens|fruehmorgens|in\\s+der\\s+(?:früh|frueh)|am\\s+morgen|in\\s+the\\s+morning|this\\s+morning",
+        DayPart.FORENOON to "vormittags|am\\s+vormittag",
+        DayPart.NOON to "mittags|am\\s+mittag|zu\\s+mittag|at\\s+noon|noon|midday",
+        DayPart.AFTERNOON to "nachmittags|am\\s+nachmittag|in\\s+the\\s+afternoon|this\\s+afternoon",
+        DayPart.EVENING to "abends|am\\s+abend|in\\s+the\\s+evening|this\\s+evening|tonight",
+        DayPart.NIGHT to "nachts|in\\s+der\\s+nacht|at\\s+night",
+    )
+
+    // Nouns that count only right after a day: "morgen Abend", "Freitag früh", "Sonntagabend",
+    // "tomorrow morning". Alone, "Abend" or "Nacht" may well be part of the title.
+    private val DAY_PART_NOUNS = mapOf(
+        "morgen" to DayPart.MORNING, "früh" to DayPart.MORNING, "frueh" to DayPart.MORNING, "morning" to DayPart.MORNING,
+        "vormittag" to DayPart.FORENOON, "mittag" to DayPart.NOON, "noon" to DayPart.NOON,
+        "nachmittag" to DayPart.AFTERNOON, "afternoon" to DayPart.AFTERNOON, "abend" to DayPart.EVENING,
+        "evening" to DayPart.EVENING, "nacht" to DayPart.NIGHT, "night" to DayPart.NIGHT,
+    )
+
+    // German weekdays take the noun as one word: "Freitagabend".
+    private const val DAY_PART_SUFFIX = "vormittag|nachmittag|morgen|mittag|abend|nacht"
+
     private const val ON = "(?:(?:am|on|bis|by|ab)\\s+)?"
+    // "bis zum Monatsende", "at the end of the month".
+    private const val END_ON = "(?:(?:bis\\s+)?zum\\s+|(?:am|bis|by|at)\\s+(?:the\\s+)?)?"
     private const val AT = "(?:(?:um|at|gegen|ab)\\s+)?"
 
     // Unicode case folding, like the JavaScript "iu" flags. No UNICODE_CHARACTER_CLASS: Android's
@@ -86,6 +116,21 @@ object QuickParser {
 
     private fun addMonths(today: String, months: Int): String = LocalDate.parse(today).plusMonths(months.toLong()).toString()
 
+    /** The first day of a month that is [months] away. */
+    private fun monthStart(today: String, months: Int): String = LocalDate.parse(today).plusMonths(months.toLong()).withDayOfMonth(1).toString()
+
+    /** The last day of this month. */
+    private fun monthEnd(today: String): String = YearMonth.from(LocalDate.parse(today)).atEndOfMonth().toString()
+
+    /** A clock time in the given part of the day: 8 in the evening is 20:00, 2 at night stays 02:00. */
+    private fun inDayPart(clock: String, part: DayPart): String {
+        val h = clock.substring(0, 2).toInt()
+        val later = (part == DayPart.NOON && h < 6) ||
+            ((part == DayPart.AFTERNOON || part == DayPart.EVENING) && h < 12) ||
+            (part == DayPart.NIGHT && h in 6..11)
+        return if (later) pad(h + 12) + clock.substring(2) else clock
+    }
+
     private fun time(hour: Int, minute: Int, meridiem: String? = null): String? {
         var h = hour
         if (!meridiem.isNullOrEmpty()) {
@@ -96,8 +141,8 @@ object QuickParser {
         return "${pad(h)}:${pad(minute)}"
     }
 
-    private class Rule(val kind: QuickPartKind, pattern: String, val value: (MatchResult, String) -> Any?) {
-        val re = regex("$B$pattern$E")
+    private class Rule(val kind: QuickPartKind, pattern: String, end: String = E, val value: (MatchResult, String) -> Any?) {
+        val re = regex("$B$pattern$end")
     }
 
     private fun MatchResult.g(i: Int): String? = groups[i]?.value
@@ -116,13 +161,25 @@ object QuickParser {
             withYear(today, MONTHS.getValue(m.g(1)!!.lowercase(Locale.GERMAN)), m.g(2)!!.toInt(), m.g(3))
         },
         Rule(QuickPartKind.DATE, "(?:übermorgen|day after tomorrow)") { _, today -> addDays(today, 2) },
-        Rule(QuickPartKind.DATE, "(?:heute abend|heute|today|tonight)") { _, today -> today },
-        Rule(QuickPartKind.DATE, "(?:morgen|tomorrow)") { _, today -> addDays(today, 1) },
+        Rule(QuickPartKind.DATE, "(?:heute|today)") { _, today -> today },
+        // "am Morgen" is the morning, not tomorrow.
+        Rule(QuickPartKind.DATE, "(?<!^am\\s)(?<![^\\p{L}\\p{N}_-]am\\s)(?:morgen|tomorrow)") { _, today -> addDays(today, 1) },
         Rule(QuickPartKind.DATE, "in\\s+($COUNT)\\s+(tag|tagen|day|days)") { m, today -> addDays(today, count(m.g(1)!!)) },
         Rule(QuickPartKind.DATE, "in\\s+($COUNT)\\s+(woche|wochen|week|weeks)") { m, today -> addDays(today, 7 * count(m.g(1)!!)) },
         Rule(QuickPartKind.DATE, "in\\s+($COUNT)\\s+(monat|monaten|month|months)") { m, today -> addMonths(today, count(m.g(1)!!)) },
+        Rule(QuickPartKind.DATE, "in\\s+($COUNT)\\s+(jahr|jahren|year|years)") { m, today -> addMonths(today, 12 * count(m.g(1)!!)) },
+        Rule(QuickPartKind.DATE, "(?:übernächste|uebernaechste)\\s+woche|week\\s+after\\s+next") { _, today -> addDays(nextWeekStart(today), 7) },
         Rule(QuickPartKind.DATE, "(?:nächste|naechste|kommende)\\s+woche|next\\s+week") { _, today -> nextWeekStart(today) },
-        Rule(QuickPartKind.DATE, "$ON(?:(?:nächsten|nächster|naechsten|kommenden|next|this)\\s+)?($WEEKDAY)") { m, today ->
+        // A coming month or year starts on its first day, like "nächste Woche" on Monday.
+        Rule(QuickPartKind.DATE, "(?:im\\s+)?(?:nächsten|naechsten|kommenden)\\s+monat|(?:nächster|naechster|kommender)\\s+monat|next\\s+month") { _, today ->
+            monthStart(today, 1)
+        },
+        Rule(QuickPartKind.DATE, "(?:im\\s+)?(?:nächsten|naechsten|kommenden)\\s+jahr|(?:nächstes|naechstes|kommendes)\\s+jahr|next\\s+year") { _, today ->
+            "${today.substring(0, 4).toInt() + 1}-01-01"
+        },
+        Rule(QuickPartKind.DATE, "$END_ON(?:ende\\s+(?:des\\s+)?monats|monatsende|end\\s+of\\s+(?:the\\s+)?month)") { _, today -> monthEnd(today) },
+        Rule(QuickPartKind.DATE, "$END_ON(?:ende\\s+(?:des\\s+)?jahres|jahresende|end\\s+of\\s+(?:the\\s+)?year)") { _, today -> "${today.substring(0, 4)}-12-31" },
+        Rule(QuickPartKind.DATE, "$ON(?:(?:nächsten|nächster|naechsten|kommenden|next|this)\\s+)?($WEEKDAY)", "(?=(?:$DAY_PART_SUFFIX)?$E)") { m, today ->
             val target = WEEKDAYS.getValue(m.g(1)!!.lowercase(Locale.GERMAN))
             val diff = ((target - isoWeekday(today) + 7) % 7).let { if (it == 0) 7 else it } // never today
             addDays(today, diff)
@@ -133,6 +190,13 @@ object QuickParser {
         Rule(QuickPartKind.TIME, "$AT([0-9]{1,2})\\s*uhr") { m, _ -> time(m.g(1)!!.toInt(), 0) },
         Rule(QuickPartKind.TIME, "(?:um|at)\\s+([0-9]{1,2})") { m, _ -> time(m.g(1)!!.toInt(), 0) },
     )
+
+    private class DayPartRule(val re: Regex, val afterDate: Boolean, val part: (MatchResult) -> DayPart)
+
+    // Standalone words first, so that "am Abend" wins over its noun "Abend".
+    private val DAY_PART_RULES = DAY_PART_WORDS.map { (part, words) -> DayPartRule(regex("$B(?:$words)$E"), false) { part } } +
+        // No boundary in front, so that "Sonntagabend" works; it must follow a date anyway.
+        DayPartRule(regex("(${alt(DAY_PART_NOUNS.keys)})$E"), true) { m -> DAY_PART_NOUNS.getValue(m.g(1)!!.lowercase(Locale.GERMAN)) }
 
     // "!hoch", "!3", "!!!": the "!" at the start of a word. Keyboards and dictation often move it to
     // the word before and put a space after ("#Haushalt! Hoch"), so that counts too; "Hallo!hoch"
@@ -164,6 +228,7 @@ object QuickParser {
         ignore: Set<QuickPartKind> = emptySet(),
     ): QuickParse {
         val parts = mutableListOf<Pair<QuickPart, Any>>()
+        val dayPartAt = mutableSetOf<Int>() // starts of the parts that came from a time of day
         fun free(start: Int, end: Int) = parts.all { (p) -> end <= p.start || start >= p.end }
         fun take(kind: QuickPartKind, start: Int, end: Int, value: Any?) {
             if (value == null || kind in ignore || parts.any { it.first.kind == kind } || !free(start, end)) return
@@ -192,6 +257,26 @@ object QuickParser {
             r.re.findAll(text).map { m -> Found(r.kind, m.range.first, m.range.last + 1, r.value(m, today), order) }.toList()
         }.sortedWith(compareBy<Found> { it.start }.thenBy { it.order })
         for (f in found) take(f.kind, f.start, f.end, f.value)
+
+        // Times of day last: they may only add to a clock time or a date found above.
+        class DayPartFound(val start: Int, val end: Int, val part: DayPart, val afterDate: Boolean, val order: Int)
+        val dayParts = DAY_PART_RULES.flatMapIndexed { order, r ->
+            r.re.findAll(text).map { m -> DayPartFound(m.range.first, m.range.last + 1, r.part(m), r.afterDate, order) }.toList()
+        }.sortedWith(compareBy<DayPartFound> { it.start }.thenBy { it.order })
+        val blank = regex("\\s*")
+        for (d in dayParts) {
+            if (QuickPartKind.TIME in ignore || !free(d.start, d.end)) continue
+            if (d.afterDate && parts.none { (p) ->
+                    p.kind == QuickPartKind.DATE && p.end <= d.start && blank.matches(text.substring(p.end, d.start))
+                }
+            ) continue
+            val clock = parts.indexOfFirst { it.first.kind == QuickPartKind.TIME }
+            if (clock >= 0 && parts[clock].first.start in dayPartAt) continue
+            val value = if (clock >= 0) inDayPart(parts[clock].second as String, d.part) else d.part.time
+            if (clock >= 0) parts[clock] = parts[clock].first to value
+            parts += QuickPart(QuickPartKind.TIME, text.substring(d.start, d.end), d.start, d.end) to value
+            dayPartAt += d.start
+        }
 
         parts.sortBy { it.first.start }
         val sb = StringBuilder()

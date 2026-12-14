@@ -2,6 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Quick add understands more: next month and next year (their first day), the week after next, end of the month or year, in 2 years. Times of day set a time: "morgens"/"früh" 8:00, "vormittags" 10:00, "mittags" 12:00, "nachmittags" 15:00, "abends" 18:00, "nachts" 22:00, also as "morgen früh", "heute Abend", "Freitagabend" or "tomorrow morning". Next to a clock time they pick the half of the day, "um 8 abends" is 20:00. "heute abend" used to set only the date (D-186).
+
 ## 0.10.10
 
 - Linux app: a click on the tray icon opens the window again. The icon now registers through ksni instead of libappindicator, which offered panels such as Cinnamon no way to report a click; only the menu worked (D-185).

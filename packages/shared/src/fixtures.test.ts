@@ -519,6 +519,16 @@ function quickCases() {
     'Heute-Show schauen', 'Morgenroutine planen', 'Version 1.2.3 testen', 'Morgen', '  Brot   morgen  ',
     'morgen oder übermorgen anrufen', 'Zahnarzt morgen um 10 Uhr', 'Termin bis Freitag, dann Urlaub', 'Abgabe am 1. April um 9',
     '#Garten Rasen mähen !2 Samstag', '', 'Fußball 18 Uhr', 'Feb 29', '29. Februar 2028',
+    // D-186
+    'Steuer nächsten Monat', 'Steuer im kommenden Monat', 'taxes next month', 'Urlaub nächstes Jahr', 'holiday next year',
+    'Pass in einem Jahr', 'Pass in 2 Jahren', 'Plan übernächste Woche', 'Miete Ende des Monats', 'Miete bis zum Monatsende', 'pay rent at the end of the month',
+    'Bilanz Jahresende', 'Bäcker morgen früh', 'Bäcker morgen Morgen', 'Joggen am Morgen', 'Am Morgen joggen', 'Joggen morgens',
+    'Anruf vormittags', 'Essen heute Mittag', 'Post nachmittags', 'Kino Freitagabend', 'Kino am Sonntagnachmittag',
+    'Kino Freitag Abend', 'Teleskop nachts', 'Teleskop in der Nacht', 'call mum tomorrow morning', 'call mum tonight',
+    'lunch at noon', 'Kino morgen Abend um 8', 'Kino um 8 Uhr abends', 'Kino abends 20 Uhr', 'Zug um 2 nachts',
+    'Zug um 11 nachts', 'Essen um 1 mittags', 'Bäcker morgen früh um 7', 'Feierabend planen', 'Abendessen kochen',
+    'Nacht der Museen', 'Frühstück machen', 'Morgenroutine morgen', 'gemeinsam morgen kochen', 'Freitags Sport',
+    'abends abends', 'Kino heute Abend, Freitag Nacht',
   ];
   const ignores: QuickPartKind[][] = [[], ['date'], ['time', 'topic'], ['priority']];
   return {

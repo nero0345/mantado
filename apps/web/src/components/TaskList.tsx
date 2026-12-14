@@ -207,7 +207,8 @@ export function QuickAdd({
       </div>
       {parsed && parsed.parts.length > 0 && (
         <div className="quick-add__parsed" aria-live="polite">
-          {parsed.parts.map((part) => (
+          {/* One chip per kind: "um 8 abends" is two parts but one time (D-186). */}
+          {parsed.parts.filter((p, i, all) => all.findIndex((q) => q.kind === p.kind) === i).map((part) => (
             <span key={part.kind} className={`quick-add__part quick-add__part--${part.kind}`}>
               <PartIcon kind={part.kind} />
               <span>{partLabel(part, parsed, today, topics)}</span>
