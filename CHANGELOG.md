@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.10
 
 - Linux app: a click on the tray icon opens the window again. The icon now registers through ksni instead of libappindicator, which offered panels such as Cinnamon no way to report a click; only the menu worked (D-185).
 
