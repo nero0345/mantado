@@ -112,7 +112,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             "quit" => app.exit(0),
             _ => {}
         })
-        // Not every Linux panel reports clicks on the icon; the menu always works.
+        // On Linux the icon is a StatusNotifierItem through ksni (D-185), so a left click arrives here.
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
                 show_main(tray.app_handle());
