@@ -1,0 +1,20 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Mon, 14 Dec 2026 22:24:37 +0000
+Description: Mantado for Linux
+Label: Mantado
+Origin: Mantado
+Suite: stable
+MD5Sum:
+ ba74bee58daf7c85fb20b3b5db1bb93c             3584 main/binary-amd64/Packages
+ 3cff4d005caa437184b1cd0f6271ac2d             1265 main/binary-amd64/Packages.gz
+SHA1:
+ ba73ab9c19c1c3795ffc7a12394593de27f21310             3584 main/binary-amd64/Packages
+ a3fe47742b6daaaff8424c42e69388f85f37c559             1265 main/binary-amd64/Packages.gz
+SHA256:
+ 73187e63207912cfbeaaf99dfa23ccdfd91374a7d6e6da17ce54c7a0f7295b11             3584 main/binary-amd64/Packages
+ 2413b25b120bb8d2253441c3f54a22ccab60ef64d6e7c08ba94d62c910ada86a             1265 main/binary-amd64/Packages.gz
+SHA512:
+ cc717ca172696b0b504d5c0238380732880a12c8d3e2a5896b84534eb4f7d5f675fb95cdeb2e3cddc019324c96557e8b18b494ac1045dca634ae9c72ad64f36e             3584 main/binary-amd64/Packages
+ bfe5dfdc18842cd3cbda664898a29f48b14356b861171b19ce20ba84d3c7ba5419530f5a0ab7bdfac19b54ee7732859d9a7542305798cdc1743c336cf9bd2ae1             1265 main/binary-amd64/Packages.gz
