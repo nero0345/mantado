@@ -2,7 +2,7 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.10.11
 
 - Quick add understands more: next month and next year (their first day), the week after next, end of the month or year, in 2 years. Times of day set a time: "morgens"/"früh" 8:00, "vormittags" 10:00, "mittags" 12:00, "nachmittags" 15:00, "abends" 18:00, "nachts" 22:00, also as "morgen früh", "heute Abend", "Freitagabend" or "tomorrow morning". Next to a clock time they pick the half of the day, "um 8 abends" is 20:00. "heute abend" used to set only the date (D-186).
 
