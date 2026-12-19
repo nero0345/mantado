@@ -158,8 +158,10 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         pendingTask?.let {
             when (it) {
                 // App shortcut or quick settings tile (D-121): the quick entry on "Heute".
-                org.familytasks.app.MainActivity.OPEN_NEW_TASK, org.familytasks.app.MainActivity.OPEN_TODAY -> {
+                org.familytasks.app.MainActivity.OPEN_NEW_TASK, org.familytasks.app.MainActivity.OPEN_TODAY, org.familytasks.app.MainActivity.OPEN_SUMMARY -> {
                     nav.navigate("start") { popUpTo("start") { inclusive = true }; launchSingleTop = true }
+                    // The morning summary counts "Meine" (D-187).
+                    if (it == org.familytasks.app.MainActivity.OPEN_SUMMARY) scope = StartScope.MINE
                     if (it == org.familytasks.app.MainActivity.OPEN_NEW_TASK) quickAdd = true
                 }
                 else -> nav.navigate("task/$it") { launchSingleTop = true }

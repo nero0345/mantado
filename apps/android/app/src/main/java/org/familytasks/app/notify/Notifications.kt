@@ -61,6 +61,10 @@ class Notifications(private val context: Context) {
                 putExtra(QuickActivity.EXTRA_TASK_ID, msg.taskId)
                 putExtra(QuickActivity.EXTRA_TAG, msg.tag)
             }
+        } else if (msg.type == "summary") {
+            // The morning summary lists today and what is overdue: open exactly that (D-187),
+            // not the app where it was left.
+            MainActivity.summaryIntent(context)
         } else {
             Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
         }

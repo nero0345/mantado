@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         when (intent?.action) {
             ACTION_NEW_TASK -> openTask.value = OPEN_NEW_TASK
             ACTION_TODAY -> openTask.value = OPEN_TODAY
+            ACTION_SUMMARY -> openTask.value = OPEN_SUMMARY
         }
         if (intent?.getBooleanExtra(EXTRA_MANTA, false) == true) app.forceMantaSurprise()
     }
@@ -60,15 +61,21 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_MANTA = "manta"
         const val ACTION_NEW_TASK = "org.familytasks.app.NEW_TASK"
         const val ACTION_TODAY = "org.familytasks.app.TODAY"
+        const val ACTION_SUMMARY = "org.familytasks.app.SUMMARY"
         /** Requests for AppRoot besides a task id. */
         const val OPEN_NEW_TASK = "@new"
         const val OPEN_TODAY = "@today"
+        const val OPEN_SUMMARY = "@summary"
 
         fun newTaskIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java).setAction(ACTION_NEW_TASK).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
         fun todayIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java).setAction(ACTION_TODAY).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+        /** Tap on the morning summary (D-187): "Heute" with "Meine", where today's tasks and the overdue ones are. */
+        fun summaryIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java).setAction(ACTION_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
         /** Long press on the app icon: "Neue Aufgabe", "Aufgabe sprechen" (D-128) and "Heute", in the app's language. */
         fun publishShortcuts(context: Context) {
