@@ -111,6 +111,7 @@ class SyncManager(
                 }
                 _problems.value = summary.problems
             }
+            refreshDevice()
             inbox.fetch()
             // Uploads wait for their task to reach the server, so they run after the sync.
             afterSync()
@@ -134,6 +135,17 @@ class SyncManager(
             reminders.replan()
             reminders.closeStale()
         }
+    }
+
+    /**
+     * Another device may have switched this one's notifications or quiet hours (D-188): take the
+     * server's values over; the reminders are replanned right after the sync. A failure is not a
+     * sync problem, the next sync tries again.
+     */
+    private suspend fun refreshDevice() {
+        val s = session.current?.takeUnless { it.isLocal } ?: return
+        val server = runCatching { api.devices() }.getOrNull()?.firstOrNull { it.id == s.device.id && it.revokedAt == null } ?: return
+        if (differs(s.device, server)) session.updateDevice(server)
     }
 
     fun clearProblems() {
@@ -230,3 +242,8 @@ class SyncManager(
         WorkManager.getInstance(context).cancelUniqueWork(SyncWorker.ONCE)
     }
 }
+
+/** Whether the server has other notification settings for the device than this phone. */
+internal fun differs(mine: org.familytasks.app.core.Device, server: org.familytasks.app.core.Device): Boolean =
+    mine.notificationsEnabled != server.notificationsEnabled || mine.quietStart != server.quietStart ||
+        mine.quietEnd != server.quietEnd || mine.notifyDays != server.notifyDays

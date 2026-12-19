@@ -597,6 +597,7 @@ function Devices() {
   return (
     <section className="panel">
       <p className="hint">{t('Jedes Gerät hat eine eigene Anmeldung. Ein verlorenes Gerät kannst du hier sperren.')}</p>
+      <p className="hint">{t('Mit dem Schalter stellst du die Benachrichtigungen eines anderen Geräts ein. Einschalten wirkt bei einem Browser erst, wenn er sie dort selbst erlaubt hat.')}</p>
       {devices === null ? (
         <p className="hint">{t('Geräteliste nur mit Verbindung verfügbar.')}</p>
       ) : (
@@ -609,7 +610,28 @@ function Devices() {
                 <span className="hint">
                   {d.revoked_at ? t('gesperrt {when}', { when: formatTimestamp(d.revoked_at) }) : d.last_seen_at ? t('zuletzt aktiv {when}', { when: formatTimestamp(d.last_seen_at) }) : ''}
                 </span>
+                {!d.revoked_at && !d.current && !d.notifications_enabled && <span className="hint">{t('Benachrichtigungen aus')}</span>}
+                {!d.revoked_at && !d.current && d.notifications_enabled && d.push_kind === null && (
+                  <span className="hint">{t('Benachrichtigungen dort noch nicht eingerichtet')}</span>
+                )}
               </div>
+              {!d.revoked_at && !d.current && (
+                <label className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={d.notifications_enabled}
+                    onChange={async (e) => {
+                      try {
+                        await api('PATCH', `/devices/${d.id}`, { notifications_enabled: e.target.checked });
+                        await load();
+                      } catch (err) {
+                        showToast(errorText(err), 'error');
+                      }
+                    }}
+                  />
+                  <span>{t('Benachrichtigungen')}</span>
+                </label>
+              )}
               {!d.revoked_at && !d.current && (
                 <button
                   className="btn btn--danger btn--sm"

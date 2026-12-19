@@ -88,6 +88,8 @@ import org.familytasks.app.core.AVATAR_UNKNOWN
 import org.familytasks.app.core.Me
 import org.familytasks.app.core.TopicIcons
 import org.familytasks.wearlink.tr
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 private val STAMP get() = datePattern("dd.MM.yyyy, HH:mm", "dd/MM/yyyy, HH:mm")
 val USERNAME = Regex("[a-zA-Z0-9._\\-]{2,32}")
@@ -486,6 +488,7 @@ fun DevicesScreen() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         TopSpacer()
         Note(tr("Jedes Gerät hat eine eigene Anmeldung. Ein verlorenes Gerät kannst du hier sperren."))
+        Note(tr("Mit dem Schalter stellst du die Benachrichtigungen eines anderen Geräts ein. Einschalten wirkt bei einem Browser erst, wenn er sie dort selbst erlaubt hat."))
         when {
             failed -> Note(tr("Die Geräteliste gibt es nur mit Verbindung zum Server."))
             devices == null -> Note(tr("Lädt …"))
@@ -498,11 +501,24 @@ fun DevicesScreen() {
                         listOfNotNull(
                             when (d.platform) { "android" -> "Android"; "web" -> "Browser"; else -> d.platform },
                             d.revokedAt?.let { tr("gesperrt {when}", "when" to formatTimestamp(it)) } ?: d.lastSeenAt?.let { tr("zuletzt aktiv {when}", "when" to formatTimestamp(it)) },
+                            if (d.revokedAt != null || d.current) null
+                            else if (!d.notificationsEnabled) tr("Benachrichtigungen aus")
+                            else if (d.pushKind == null) tr("Benachrichtigungen dort noch nicht eingerichtet")
+                            else null,
                         ).joinToString(" · "),
                     )
                 },
                 trailingContent = {
-                    if (d.revokedAt == null && !d.current) OutlinedButton(onClick = { revoking = d }) { Text(tr("Sperren")) }
+                    if (d.revokedAt == null && !d.current) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Another device's notifications (D-188); that device takes the change over at its next sync.
+                        Switch(d.notificationsEnabled, { on ->
+                            scope.launch {
+                                runCatching { app.api.updateDevice(d.id, buildJsonObject { put("notifications_enabled", on) }) }.onFailure { context.toast(errorText(it)) }
+                                load()
+                            }
+                        })
+                        OutlinedButton(onClick = { revoking = d }) { Text(tr("Sperren")) }
+                    }
                 },
                 colors = if (d.revokedAt != null) androidx.compose.material3.ListItemDefaults.colors(headlineColor = MaterialTheme.colorScheme.onSurfaceVariant) else androidx.compose.material3.ListItemDefaults.colors(),
             )
