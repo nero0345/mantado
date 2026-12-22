@@ -2,13 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
-## Unreleased
+## 0.11.1
 
 - Watch: if the speech input stays black after a tap on the microphone, Mantado closes it after five seconds and starts it once more; if that fails too, the keyboard opens. An update that arrived earlier no longer interrupts a dictation (D-198).
 - Watch: installing an update works on Wear OS 3 too; the app used a function that only exists from Android 13 on.
-
-## 0.11.0
-
 - Web and Linux app, a round of polish: in dark mode, all-day tasks of a project are readable in the calendar and the active menu item stands out. The calendar fits the width of a phone, and the assignee's face sits beside the title. Icons in lists line up at the right edge, Kanban cards are aligned, and quick add floats above the bottom edge (D-189).
 - Linux app: drop-down fields take the colours of the scheme instead of the desktop theme's (D-190).
 - Android: in dark mode the active tab, chosen chips and the plus button stand out. Switches look like those in the web client, labels are coloured chips, attachments and comments have symbols instead of emojis, Kanban cards are aligned, and the sign-in page has the blue header with the logo (D-190).
