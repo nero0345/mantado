@@ -127,6 +127,8 @@ After each finished archive `backup.sh` leaves the time in the data volume. Admi
 
 If you have been using `backup.sh` for a while, fetch it again once (the `curl` command above). Until then the settings say “No backup known” and no warning is sent. Fetch `restore.sh` again as well: the older version sets the time back to an earlier run when it restores. The server does not see backups made in other ways, for example of the whole VM.
 
+An update of the server does not replace the two scripts, because they are on the host and not in the image. When a later version needs newer ones, a note appears under Settings → Backup. Fetch both again then; the note disappears after the next backup.
+
 ### Restoring
 
 ```bash

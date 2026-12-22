@@ -302,6 +302,7 @@ export function BackupInfo() {
               {t('Das ist länger her als erwartet. Sieh auf dem Server nach, ob backup.sh noch läuft.')}
             </p>
           )}
+          {status.script_outdated && <p role="status">{t('Auf dem Server läuft eine ältere Version von backup.sh. Hole backup.sh und restore.sh neu, die Befehle stehen in der Anleitung „Server betreiben“. Nach dem nächsten Backup verschwindet dieser Hinweis.')}</p>}
           <p className="hint">
             {status.warn_after_days > 0
               ? t('Ist das letzte Backup älter als {n} Tage, bekommen alle Admins eine Benachrichtigung (BACKUP_WARN_DAYS).', { n: status.warn_after_days })

@@ -188,6 +188,8 @@ export interface BackupStatus {
   size_bytes: number | null;
   warn_after_days: number;
   overdue: boolean;
+  /** The last backup was made by an older backup.sh than the one of this server (D-197). */
+  script_outdated: boolean;
 }
 
 export interface Device {

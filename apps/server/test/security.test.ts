@@ -1,10 +1,12 @@
 // Second factor (D-193), access keys (D-192) and the backup status (D-191).
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runAdmin } from '../src/admin/commands.ts';
 import { base32, currentStep, fromBase32, totpCode } from '../src/auth/totp.ts';
+import { BACKUP_SCRIPT_VERSION, readBackupStatus } from '../src/backup.ts';
 import { keyMayCall } from '../src/routes/security.ts';
 import { expectValid, TestServer, type TestUser } from './helpers.ts';
 
@@ -211,9 +213,29 @@ describe('backup status (D-191)', () => {
     expect((await ben.req('GET', '/backup')).status).toBe(403);
     const res = await anna.req('GET', '/backup');
     expectValid('BackupStatus', res.body);
-    expect(res.body).toEqual({ last_at: null, size_bytes: null, warn_after_days: 3, overdue: false });
+    expect(res.body).toEqual({ last_at: null, size_bytes: null, warn_after_days: 3, overdue: false, script_outdated: false });
     fs.writeFileSync(path.join(dir, 'last-backup.json'), 'kaputt');
     expect((await anna.req('GET', '/backup')).body.last_at).toBeNull();
+  });
+
+  it('notices an older backup.sh (D-197)', () => {
+    const outdated = (script_version: number | undefined, current: number) => {
+      fs.writeFileSync(path.join(dir, 'last-backup.json'), JSON.stringify({ at: new Date(server.time).toISOString(), size_bytes: 1, script_version }));
+      return readBackupStatus(dir, 3, server.time, current).script_outdated;
+    };
+    expect(outdated(undefined, 1)).toBe(false);
+    expect(outdated(undefined, 2)).toBe(true);
+    expect(outdated(1, 2)).toBe(true);
+    expect(outdated(2, 2)).toBe(false);
+    expect(outdated(3, 2)).toBe(false);
+  });
+
+  it('knows the version of the scripts in deploy/', () => {
+    const script = (name: string) => fs.readFileSync(new URL(`../../../deploy/${name}`, import.meta.url), 'utf8');
+    expect(Number(/^SCRIPT_VERSION=(\d+)$/m.exec(script('backup.sh'))?.[1])).toBe(BACKUP_SCRIPT_VERSION);
+    // Fails on every change to the scripts. Do servers need the new ones? Then raise the version in
+    // backup.sh and src/backup.ts first. Update the hash either way.
+    expect(createHash('sha256').update(script('backup.sh')).update(script('restore.sh')).digest('hex').slice(0, 16)).toBe('9c4b8a27793fb468');
   });
 
   it('warns the admins once a week when the backups stop', async () => {

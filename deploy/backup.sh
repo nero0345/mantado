@@ -12,6 +12,9 @@
 #   BACKUP_DIR         target folder (ideally on another disk or synced elsewhere)
 #   KEEP_DAYS          how many daily archives to keep
 set -eu
+# Goes up when servers should fetch backup.sh and restore.sh again; the settings then say so (D-197).
+# Keep it equal to BACKUP_SCRIPT_VERSION in apps/server/src/backup.ts.
+SCRIPT_VERSION=1
 # The archives hold everything, device tokens and push keys included: only root may read them (D-131).
 umask 077
 
@@ -36,7 +39,7 @@ chmod 600 "$BACKUP_DIR"/mantado-*.tgz
 # Tells the server when the last backup ran; admins see it in the settings and are warned when it
 # stops (D-191). Written only now, so it always stands for a finished archive.
 docker run --rm -v "$VOLUME":/data -v "$BACKUP_DIR":/backup:ro alpine sh -c "
-  printf '{\"at\":\"%s\",\"size_bytes\":%s}\n' \"\$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"\$(stat -c %s /backup/$(basename "$FILE"))\" > /data/last-backup.json &&
+  printf '{\"at\":\"%s\",\"size_bytes\":%s,\"script_version\":%s}\n' \"\$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"\$(stat -c %s /backup/$(basename "$FILE"))\" $SCRIPT_VERSION > /data/last-backup.json &&
   chown 1000:1000 /data/last-backup.json && chmod 644 /data/last-backup.json" ||
   echo "backup is fine, but its time could not be noted for the server" >&2
 docker start "$CONTAINER" >/dev/null

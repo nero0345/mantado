@@ -1307,12 +1307,13 @@ components:
 
     BackupStatus:
       type: object
-      required: [last_at, size_bytes, warn_after_days, overdue]
+      required: [last_at, size_bytes, warn_after_days, overdue, script_outdated]
       properties:
         last_at: { type: [string, 'null'], format: date-time, description: 'null = no backup known' }
         size_bytes: { type: [integer, 'null'] }
         warn_after_days: { type: integer, minimum: 0, description: 'BACKUP_WARN_DAYS, 0 = no warning' }
         overdue: { type: boolean }
+        script_outdated: { type: boolean, description: 'The last backup was made by an older backup.sh than the one of this server (D-197)' }
 
     AcceptInviteRequest:
       type: object

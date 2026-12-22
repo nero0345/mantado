@@ -1049,6 +1049,7 @@
   "Mantado sieht nur Backups, die das mitgelieferte Skript backup.sh macht, und erst ab der Version des Skripts, die zu diesem Server gehört. Wie du es einrichtest, steht in der Anleitung „Server betreiben“.": "Mantado only sees backups made by the backup.sh script it comes with, and only from the version of the script that belongs to this server. The guide “Running the server” explains how to set it up.",
   "Letztes Backup: {when}": "Last backup: {when}",
   "Das ist länger her als erwartet. Sieh auf dem Server nach, ob backup.sh noch läuft.": "That is longer ago than expected. Check on the server whether backup.sh still runs.",
+  "Auf dem Server läuft eine ältere Version von backup.sh. Hole backup.sh und restore.sh neu, die Befehle stehen in der Anleitung „Server betreiben“. Nach dem nächsten Backup verschwindet dieser Hinweis.": "The server runs an older version of backup.sh. Fetch backup.sh and restore.sh again; the commands are in the guide “Running the server”. This note disappears after the next backup.",
   "Ist das letzte Backup älter als {n} Tage, bekommen alle Admins eine Benachrichtigung (BACKUP_WARN_DAYS).": "If the last backup is older than {n} days, all admins get a notification (BACKUP_WARN_DAYS).",
   "Die Warnung vor ausbleibenden Backups ist ausgeschaltet (BACKUP_WARN_DAYS).": "The warning about missing backups is off (BACKUP_WARN_DAYS).",
   "Zweiter Faktor": "Second factor",

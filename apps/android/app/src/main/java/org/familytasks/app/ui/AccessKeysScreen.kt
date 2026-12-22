@@ -166,6 +166,7 @@ fun BackupStatusScreen() {
                         Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                     )
                     if (s.overdue) Text(tr("Das ist länger her als erwartet. Sieh auf dem Server nach, ob backup.sh noch läuft."), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.error)
+                    if (s.scriptOutdated) Text(tr("Auf dem Server läuft eine ältere Version von backup.sh. Hole backup.sh und restore.sh neu, die Befehle stehen in der Anleitung „Server betreiben“. Nach dem nächsten Backup verschwindet dieser Hinweis."), Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                     Hint(
                         if (s.warnAfterDays > 0) tr("Ist das letzte Backup älter als {n} Tage, bekommen alle Admins eine Benachrichtigung (BACKUP_WARN_DAYS).", "n" to s.warnAfterDays)
                         else tr("Die Warnung vor ausbleibenden Backups ist ausgeschaltet (BACKUP_WARN_DAYS)."),

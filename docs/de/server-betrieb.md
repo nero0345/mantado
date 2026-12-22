@@ -127,6 +127,8 @@ Nach jedem fertigen Archiv hinterlässt `backup.sh` die Uhrzeit im Daten-Volume.
 
 Wer `backup.sh` schon länger benutzt, muss es dafür einmal neu holen (der `curl`-Befehl oben). Bis dahin steht in den Einstellungen „Kein Backup bekannt“, und es kommt keine Warnung. Auch `restore.sh` neu holen: Die ältere Fassung setzt beim Zurückspielen den Zeitpunkt auf einen früheren Lauf zurück. Backups auf anderem Weg, etwa von der ganzen VM, sieht der Server nicht.
 
+Ein Update des Servers tauscht die beiden Skripte nicht aus, denn sie liegen auf dem Host und nicht im Image. Braucht eine spätere Version neuere, steht unter Einstellungen → Backup ein Hinweis. Dann beide neu holen; nach dem nächsten Backup verschwindet der Hinweis.
+
 ### Wiederherstellen
 
 ```bash

@@ -289,4 +289,4 @@ data class TwoFactorEnabled(val recoveryCodes: List<String>)
 data class AccessKey(val id: String, val name: String, val readOnly: Boolean, val lastUsedAt: String?, val token: String? = null)
 
 @kotlinx.serialization.Serializable
-data class BackupStatus(val lastAt: String?, val sizeBytes: Long?, val warnAfterDays: Int, val overdue: Boolean)
+data class BackupStatus(val lastAt: String?, val sizeBytes: Long?, val warnAfterDays: Int, val overdue: Boolean, val scriptOutdated: Boolean = false)
