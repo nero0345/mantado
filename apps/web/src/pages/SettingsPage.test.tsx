@@ -7,14 +7,14 @@ const outline = (admin: boolean) => settingsGroups({ admin }).map((g) => [g.titl
 describe('settings overview', () => {
   it('groups account, appearance and tasks for everyone', () => {
     expect(outline(false)).toEqual([
-      ['Konto', ['profile', 'devices', 'storage']],
+      ['Konto', ['profile', 'security', 'devices', 'keys', 'storage']],
       ['Darstellung', ['appearance']],
       ['Aufgaben', ['notifications', 'reminders', 'labels']],
     ]);
   });
 
-  it('adds the admin group with users, invitations and wiping only for admins', () => {
-    expect(outline(true).at(-1)).toEqual(['Admin', ['users', 'invites', 'wipe']]);
+  it('adds the admin group with users, invitations, backup and wiping only for admins', () => {
+    expect(outline(true).at(-1)).toEqual(['Admin', ['users', 'invites', 'backup', 'wipe']]);
   });
 
   it('opens only sub pages that exist for this user', () => {

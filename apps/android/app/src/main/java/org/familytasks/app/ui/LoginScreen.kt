@@ -83,6 +83,9 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
     var invite by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
     val parsed = InviteLink.parse(invite)
+    // Second factor (D-193): asked for once the server says the account has one.
+    var askCode by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     // Sign-in link from the web app (D-153): server and user name are filled in, the password is not.
@@ -109,10 +112,14 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
             scope.launch {
                 try {
                     if (inviting) app.register(server, parsed!!.code, username, displayName, password)
-                    else app.login(server, username, password)
+                    else app.login(server, username, password, code.trim().takeIf { askCode && it.isNotEmpty() })
                     onDone()
                 } catch (e: ApiException) {
+                    if (e.code == "code_required") askCode = true
+                    if (e.code == "code_invalid") code = ""
                     error = when {
+                        e.code == "code_required" -> null
+                        e.code == "code_invalid" -> tr("Der Code stimmt nicht oder ist abgelaufen. Nimm den nächsten, den die App anzeigt.")
                         e.status == 401 -> tr("Benutzername oder Passwort stimmt nicht.")
                         e.status == 429 -> tr("Zu viele Versuche. Bitte kurz warten.")
                         e.status == 0 -> tr("Bitte eine Server-Adresse eingeben.")
@@ -173,7 +180,7 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         )
-        OutlinedTextField(username, { username = it }, Modifier.fillMaxWidth(), label = { Text(tr("Benutzername")) }, singleLine = true,
+        OutlinedTextField(username, { username = it; askCode = false; code = "" }, Modifier.fillMaxWidth(), label = { Text(tr("Benutzername")) }, singleLine = true,
             isError = inviting && username.isNotEmpty() && !USERNAME.matches(username.trim()),
             supportingText = if (inviting) { { Text(tr("2 bis 32 Zeichen: Buchstaben, Ziffern, . _ -")) } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
@@ -184,13 +191,16 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
             visualTransformation = PasswordVisualTransformation(),
             supportingText = if (inviting) { { Text(tr("Mindestens {n} Zeichen", "n" to MIN_PASSWORD)) } } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done))
+        if (!inviting && askCode) OutlinedTextField(code, { code = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(tr("Code aus der Authenticator-App")) }, singleLine = true,
+            supportingText = { Text(tr("Ohne Handy geht auch einer deiner Wiederherstellungscodes.")) },
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = { submit(true) },
             enabled = !busy && server.length > 8 && if (inviting) {
                 parsed != null && USERNAME.matches(username.trim()) && displayName.isNotBlank() && password.length >= MIN_PASSWORD
             } else {
-                username.isNotBlank() && password.isNotEmpty()
+                username.isNotBlank() && password.isNotEmpty() && (!askCode || code.trim().length >= 6)
             },
             modifier = Modifier.fillMaxWidth(),
         ) {

@@ -3,6 +3,8 @@ import { uuid, type Role } from '@family-tasks/shared';
 import type { AppContext } from '../context.ts';
 import { generateToken, hashPassword, sha256, verifyPassword } from '../auth/crypto.ts';
 import { createUser, findUser, revokeAllDevices, touchUser } from '../auth/service.ts';
+import { clearTwoFactor } from '../auth/totp.ts';
+import { readBackupStatus } from '../backup.ts';
 import { transaction, type Row } from '../db/database.ts';
 import { loadAllUsers, userToMe, userToPublic } from '../domain/records.ts';
 import { wipeContent } from '../domain/wipe.ts';
@@ -72,6 +74,7 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
         db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
         if (revoke_other_devices) revokeAllDevices(db, user.id, now, device.id);
       });
+      ctx.factorLimiter.passed(user.id);
       return reply.status(204).send();
     },
   );
@@ -128,8 +131,12 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
       const hash = await hashPassword(request.body.new_password);
       transaction(db, () => {
         db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, target.id);
+        // The way back for someone who lost phone and recovery codes (D-193). Not for the admin's
+        // own account: a borrowed session must not be able to switch off the second factor.
+        if (target.id !== request.auth!.user.id) clearTwoFactor(db, target.id);
         revokeAllDevices(db, target.id, now, target.id === request.auth!.user.id ? request.auth!.device.id : undefined);
       });
+      ctx.factorLimiter.passed(target.id);
       return reply.status(204).send();
     },
   );
@@ -145,6 +152,11 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
     request.log.warn({ user: me.id, ...stats }, 'all content wiped');
     notifyAll();
     return stats;
+  });
+
+  app.get('/backup', async (request) => {
+    requireAdmin(request);
+    return readBackupStatus(ctx.config.dataDir, ctx.config.backupWarnDays, now());
   });
 
   app.get('/invites', async (request) => {

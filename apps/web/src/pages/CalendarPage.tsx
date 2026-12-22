@@ -1,14 +1,16 @@
 // Calendar as an overview, not a diary (D-093): the day is a list, week and three weeks are
 // grids of whole weeks listing every task of a day, "7 Tage" one row from today (D-101). A time is a hint ("gegen 17:00"), so there is
-// no hour grid. Tapping the free space of a day creates a task there.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+// no hour grid. Tapping the free space of a day creates a task there; dragging a task to another
+// day moves it (D-195). Without a mouse the date is changed in the task or with "Verschieben".
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { useLocation } from 'wouter';
 import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react';
-import { addDays, calendarWeeks, daysFrom, parseLocalDate, periodRange, shiftPeriod, tasksByDate, weekRows, type CalendarMode, type CalendarScope, type LocalDate, type Task, t, intlLocale, language } from '@family-tasks/shared';
+import { addDays, calendarWeeks, daysFrom, parseLocalDate, periodRange, shiftPeriod, tasksByDate, weekRows, type CalendarMode, type CalendarScope, type LocalDate, textOn, type Task, t, intlLocale, language } from '@family-tasks/shared';
 import { Avatar, Dialog, Segmented } from '../components/common.tsx';
 import { TaskRow, type RowContext } from '../components/TaskRow.tsx';
 import { MotionList, useRowContext } from '../components/TaskList.tsx';
 import { createTask } from '../lib/actions.ts';
+import { bulkUpdate, mayChange } from '../lib/bulk.ts';
 import { formatRelativeDate, userName, shownColor } from '../lib/format.ts';
 import { useTasks } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
@@ -42,6 +44,7 @@ const dayTitle = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: '
 const shortDay = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' });
 const monthShort = new Intl.DateTimeFormat(intlLocale(), { month: 'short' });
 const weekdayShort = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short' });
+const dropDay = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 const weekdayLong = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' });
 
 /** "Heute" / "Morgen" / "Gestern", otherwise the weekday. */
@@ -225,7 +228,14 @@ export function CalendarPage({ mode: rawMode, date: rawDate }: { mode: string; d
 
 function blockStyle(task: Task, ctx: RowContext): CSSProperties {
   const topic = task.topic_id ? ctx.topics.get(task.topic_id) : undefined;
-  return { '--event-color': shownColor(topic?.color, 'var(--primary)'), '--event-solid': topic?.color ?? 'var(--primary)', '--on-event': topic ? '#fff' : 'var(--on-primary)' } as CSSProperties;
+  const text = topic?.color ? textOn(topic.color) : null;
+  return {
+    '--event-color': shownColor(topic?.color, 'var(--primary)'),
+    '--event-solid': topic?.color ?? 'var(--primary)',
+    '--on-event': text ?? 'var(--on-primary)',
+    // Hovering moves away from the text colour, so it stays readable.
+    '--event-shade': text === '#000000' ? 'white' : 'black',
+  } as CSSProperties;
 }
 
 function EventLabel({ task, ctx, time }: { task: Task; ctx: RowContext; time?: string }) {
@@ -299,6 +309,21 @@ function WeeksView({
   onDay: (d: LocalDate) => void;
   onCreate: (d: LocalDate) => void;
 }) {
+  const [dragging, setDragging] = useState<Task | null>(null);
+  const [over, setOver] = useState<LocalDate | null>(null);
+  const end = () => {
+    setDragging(null);
+    setOver(null);
+  };
+  const accepts = (d: LocalDate) => dragging !== null && dragging.due_date !== d;
+  const onDrop = (d: LocalDate) => (e: DragEvent) => {
+    e.preventDefault();
+    if (dragging && accepts(d)) {
+      const message = t('Verschoben auf {date}', { date: dropDay.format(parseLocalDate(d)) });
+      void bulkUpdate([dragging], () => ({ due_date: d }), () => message);
+    }
+    end();
+  };
   return (
     <div className="cal-weeks" role="grid" aria-label={weeks.length === 1 ? t('{n} Tage', { n: weeks[0]!.length }) : t('{n} Wochen', { n: weeks.length })} style={{ '--weeks': weeks.length } as CSSProperties}>
       <div className="cal-weeks__head" role="row">
@@ -316,7 +341,18 @@ function WeeksView({
               <div
                 key={d}
                 role="gridcell"
-                className={`cal-cell${d < ctx.today ? ' is-past' : ''}${d === ctx.today ? ' is-today' : ''}`}
+                className={`cal-cell${d < ctx.today ? ' is-past' : ''}${d === ctx.today ? ' is-today' : ''}${over === d && accepts(d) ? ' is-over' : ''}`}
+                data-date={d}
+                onDragOver={(e) => {
+                  if (!accepts(d)) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (over !== d) setOver(d);
+                }}
+                onDragLeave={(e) => {
+                  if (over === d && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null);
+                }}
+                onDrop={onDrop(d)}
                 onClick={(e) => e.target === e.currentTarget && onCreate(d)}
                 title={t('Aufgabe anlegen')}
               >
@@ -325,15 +361,30 @@ function WeeksView({
                   {(Number(d.slice(8)) === 1 || d === week[0]) && <span className="cal-cell__month">{language() === 'de' ? '. ' : ' '}{monthShort.format(parseLocalDate(d))}</span>}
                 </button>
                 {list.map((task) => (
-                  <button
+                  // Not a <button>: Firefox does not start a drag from one.
+                  <div
                     key={task.id}
-                    className={`event event--cell${task.due_time ? '' : ' event--allday'}${task.status === 'done' ? ' is-done' : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    className={`event event--cell${task.due_time ? '' : ' event--allday'}${task.status === 'done' ? ' is-done' : ''}${dragging?.id === task.id ? ' is-dragging' : ''}`}
+                    draggable={task.status !== 'done' && mayChange(task, 'date')}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', task.title);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setDragging(task);
+                    }}
+                    onDragEnd={end}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' && e.key !== ' ') return;
+                      e.preventDefault();
+                      openTask(task.id);
+                    }}
                     style={blockStyle(task, ctx)}
                     onClick={() => openTask(task.id)}
                     title={task.due_time ? t('gegen {time}: {title}', { time: task.due_time, title: task.title }) : task.title}
                   >
                     <EventLabel task={task} ctx={ctx} time={task.due_time ?? undefined} />
-                  </button>
+                  </div>
                 ))}
               </div>
             );

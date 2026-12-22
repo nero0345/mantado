@@ -282,6 +282,128 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /me/2fa:
+    get:
+      tags: [users]
+      operationId: getTwoFactor
+      summary: Whether the second factor is on (D-193)
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TwoFactorStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/2fa/setup:
+    post:
+      tags: [users]
+      operationId: setupTwoFactor
+      summary: Start the setup with a new secret; counts only after /me/2fa/enable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordConfirmation' }
+      responses:
+        '200':
+          description: Secret for the authenticator app
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TwoFactorSetup' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/2fa/enable:
+    post:
+      tags: [users]
+      operationId: enableTwoFactor
+      summary: Confirm the setup with a first code; returns the recovery codes once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TwoFactorCode' }
+      responses:
+        '200':
+          description: On
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TwoFactorEnabled' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/2fa/disable:
+    post:
+      tags: [users]
+      operationId: disableTwoFactor
+      summary: Turn the second factor off
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TwoFactorDisable' }
+      responses:
+        '204': { description: 'Off' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/keys:
+    get:
+      tags: [users]
+      operationId: listAccessKeys
+      summary: Own access keys for other programs (D-192); revoke one with /devices/{id}/revoke
+      responses:
+        '200':
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AccessKey' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [users]
+      operationId: createAccessKey
+      summary: New access key; it may use /me (reading), /tasks, /topics and /labels, with read_only only for reading. The token is returned only here
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAccessKeyRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedAccessKey' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /backup:
+    get:
+      tags: [system]
+      operationId: getBackupStatus
+      summary: When the last backup ran (D-191, admin only)
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BackupStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /users:
     get:
       tags: [users]
@@ -1110,6 +1232,87 @@ components:
         password: { type: string, minLength: 1, maxLength: 200 }
         device_name: { type: string, minLength: 1, maxLength: 80 }
         platform: { $ref: '#/components/schemas/Platform' }
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: >
+            Code of the authenticator app or a recovery code (D-193). Without it an account with a second
+            factor answers 401 with code_required, with a wrong one code_invalid.
+
+    TwoFactorStatus:
+      type: object
+      required: [enabled, recovery_codes_left]
+      properties:
+        enabled: { type: boolean }
+        recovery_codes_left: { type: integer, minimum: 0 }
+    PasswordConfirmation:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password: { type: string, minLength: 1, maxLength: 200 }
+    TwoFactorSetup:
+      type: object
+      required: [secret, otpauth_url]
+      properties:
+        secret: { type: string, description: Base32 }
+        otpauth_url: { type: string }
+    TwoFactorCode:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, minLength: 6, maxLength: 40 }
+    TwoFactorEnabled:
+      type: object
+      required: [recovery_codes]
+      properties:
+        recovery_codes: { type: array, items: { type: string } }
+    TwoFactorDisable:
+      type: object
+      additionalProperties: false
+      required: [password, code]
+      properties:
+        password: { type: string, minLength: 1, maxLength: 200 }
+        code: { type: string, minLength: 6, maxLength: 40 }
+
+    AccessKey:
+      type: object
+      required: [id, name, read_only, created_at, last_used_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        read_only: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        last_used_at: { type: [string, 'null'], format: date-time }
+    CreateAccessKeyRequest:
+      type: object
+      additionalProperties: false
+      required: [name, password]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        password: { type: string, minLength: 1, maxLength: 200, description: 'The own password, as a confirmation' }
+        read_only: { type: boolean, default: false, description: 'The key may only read' }
+    CreatedAccessKey:
+      type: object
+      required: [id, name, read_only, created_at, last_used_at, token]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        read_only: { type: boolean }
+        created_at: { $ref: '#/components/schemas/Timestamp' }
+        last_used_at: { type: [string, 'null'], format: date-time }
+        token: { type: string }
+
+    BackupStatus:
+      type: object
+      required: [last_at, size_bytes, warn_after_days, overdue]
+      properties:
+        last_at: { type: [string, 'null'], format: date-time, description: 'null = no backup known' }
+        size_bytes: { type: [integer, 'null'] }
+        warn_after_days: { type: integer, minimum: 0, description: 'BACKUP_WARN_DAYS, 0 = no warning' }
+        overdue: { type: boolean }
 
     AcceptInviteRequest:
       type: object
@@ -1396,7 +1599,7 @@ components:
       description: 'Payload of a push message; for Web Push the same JSON is the encrypted body'
       required: [type, tag, title, body, url, actions, timestamp]
       properties:
-        type: { type: string, enum: [reminder, task, test, dismiss] }
+        type: { type: string, enum: [reminder, task, test, dismiss, summary, system] }
         tag: { type: string, description: 'Same on all devices; a newer message with the same tag replaces the older one' }
         title: { type: string }
         body: { type: string }

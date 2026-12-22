@@ -12,42 +12,19 @@ import { formatBytes } from '../lib/attachments.ts';
 import { TOPIC_COLORS, formatTimestamp, shownColor } from '../lib/format.ts';
 import { useLabels, useSession } from '../lib/hooks.ts';
 import { getSession, setSession } from '../lib/session.ts';
-import { forgetPushSubscription } from '../lib/notifications.ts';
 import { apiUrl, isDesktop, webOrigin } from '../lib/platform.ts';
 import { desktopVersion } from '../lib/desktop.ts';
 import { sync } from '../lib/sync.ts';
 import { langChoice, setLangChoice, type LangChoice } from '../lib/language.ts';
 import { MantaPicker } from '../components/Manta.tsx';
+import { AccessKeys, BackupInfo, TwoFactorSettings } from '../components/SecuritySettings.tsx';
 import { ThemePicker } from '../components/ThemePicker.tsx';
+import { errorText } from '../lib/error-text.ts';
+import { logout } from '../lib/logout.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { FlatWaveBand, WaveHeader } from '../components/PageHeader.tsx';
 
-function errorText(err: unknown): string {
-  if (err instanceof ApiRequestError) {
-    if (err.status === 409) return t('Konflikt: {message}', { message: err.message });
-    if (err.status === 403) return t('Nicht erlaubt.');
-    if (err.code === 'validation') return t('Ungültige Eingabe.');
-    return err.message;
-  }
-  return t('Server nicht erreichbar (diese Einstellung braucht eine Verbindung).');
-}
-
-export async function logout(): Promise<void> {
-  const pending = await sync.client.pendingCount();
-  if (pending > 0 && !confirm(t('{n} Änderungen sind noch nicht übertragen und gehen beim Abmelden verloren. Trotzdem abmelden?', { n: pending }))) {
-    return;
-  }
-  try {
-    await api('POST', '/auth/logout');
-  } catch {
-    // offline: the token stays valid on the server; it can be blocked from another device
-  }
-  await forgetPushSubscription();
-  await sync.reset();
-  setSession(null);
-}
-
-export type SettingsSectionId = 'profile' | 'devices' | 'storage' | 'appearance' | 'notifications' | 'reminders' | 'labels' | 'users' | 'invites' | 'wipe' | 'apps';
+export type SettingsSectionId = 'profile' | 'security' | 'devices' | 'keys' | 'storage' | 'appearance' | 'notifications' | 'reminders' | 'labels' | 'users' | 'invites' | 'backup' | 'wipe' | 'apps';
 
 /** A row of the overview (D-182); it opens the sub page /settings/<section>. */
 export interface SettingsRow {
@@ -63,7 +40,9 @@ export function settingsGroups({ admin }: { admin: boolean }): { title: string; 
       title: t('Konto'),
       rows: [
         { section: 'profile', title: t('Profil und Passwort'), subtitle: t('Foto, Name, neue Aufgaben, Passwort') },
+        { section: 'security', title: t('Zweiter Faktor'), subtitle: t('Beim Anmelden zusätzlich ein Code vom Handy') },
         { section: 'devices', title: t('Geräte'), subtitle: t('Anmeldungen ansehen und sperren') },
+        { section: 'keys', title: t('Zugangsschlüssel'), subtitle: t('Für Home Assistant und andere Programme') },
         { section: 'storage', title: t('Speicher für Anhänge'), subtitle: t('Speicherbelegung auf dem Server') },
       ],
     },
@@ -86,6 +65,7 @@ export function settingsGroups({ admin }: { admin: boolean }): { title: string; 
       rows: [
         { section: 'users', title: t('Nutzer verwalten'), subtitle: t('Konten anlegen, Rollen, deaktivieren') },
         { section: 'invites', title: t('Einladungen'), subtitle: t('Links für neue Konten') },
+        { section: 'backup', title: t('Backup'), subtitle: t('Wann der Server zuletzt gesichert wurde') },
         { section: 'wipe', title: t('Alles löschen'), subtitle: t('Aufgaben, Projekte und Listen aller Nutzer') },
       ],
     });
@@ -211,6 +191,12 @@ function SettingsSection({ section, me }: { section: SettingsSectionId; me: Me }
   switch (section) {
     case 'profile':
       return <Profile me={me} />;
+    case 'security':
+      return <TwoFactorSettings />;
+    case 'keys':
+      return <AccessKeys />;
+    case 'backup':
+      return <BackupInfo />;
     case 'devices':
       return <Devices />;
     case 'storage':

@@ -141,12 +141,14 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
         }
     }
 
-    suspend fun login(username: String, password: String, deviceName: String): LoginResponse {
+    /** [code]: second factor (D-193), only for accounts that have one. */
+    suspend fun login(username: String, password: String, deviceName: String, code: String? = null): LoginResponse {
         val body = buildJsonObject {
             put("username", username)
             put("password", password)
             put("device_name", deviceName)
             put("platform", "android")
+            code?.let { put("code", it) }
         }
         return WireJson.decodeFromString(request("POST", "/auth/login", body.toString(), auth = false))
     }
@@ -206,6 +208,31 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
         request("POST", "/me/password", body.toString())
     }
 
+    // Second factor (D-193)
+
+    suspend fun twoFactor(): TwoFactorStatus = WireJson.decodeFromString(request("GET", "/me/2fa"))
+
+    suspend fun setupTwoFactor(password: String): TwoFactorSetup =
+        WireJson.decodeFromString(request("POST", "/me/2fa/setup", buildJsonObject { put("password", password) }.toString()))
+
+    suspend fun enableTwoFactor(code: String): TwoFactorEnabled =
+        WireJson.decodeFromString(request("POST", "/me/2fa/enable", buildJsonObject { put("code", code) }.toString()))
+
+    suspend fun disableTwoFactor(password: String, code: String) {
+        request("POST", "/me/2fa/disable", buildJsonObject { put("password", password); put("code", code) }.toString())
+    }
+
+    // Access keys for other programs (D-192); [revokeDevice] withdraws one
+
+    suspend fun accessKeys(): List<AccessKey> = WireJson.decodeFromString(request("GET", "/me/keys"))
+
+    /** The answer is the only place with the key itself ([AccessKey.token]). */
+    suspend fun createAccessKey(name: String, password: String, readOnly: Boolean): AccessKey =
+        WireJson.decodeFromString(request("POST", "/me/keys", buildJsonObject { put("name", name); put("password", password); put("read_only", readOnly) }.toString()))
+
+    /** When the server was last backed up (D-191, admins). */
+    suspend fun backupStatus(): BackupStatus = WireJson.decodeFromString(request("GET", "/backup"))
+
     /** "Alles löschen" (D-178, admins): tasks, projects and shopping lists of everyone. */
     suspend fun wipe(password: String): org.familytasks.app.core.WipeResult =
         WireJson.decodeFromString(request("POST", "/wipe", buildJsonObject { put("password", password) }.toString()))
@@ -248,3 +275,18 @@ data class HistoryEntry(val id: Long, val actorId: String, val at: String, val k
 
 @kotlinx.serialization.Serializable
 data class TaskHistory(val entries: List<HistoryEntry>)
+
+@kotlinx.serialization.Serializable
+data class TwoFactorStatus(val enabled: Boolean, val recoveryCodesLeft: Int)
+
+@kotlinx.serialization.Serializable
+data class TwoFactorSetup(val secret: String, val otpauthUrl: String)
+
+@kotlinx.serialization.Serializable
+data class TwoFactorEnabled(val recoveryCodes: List<String>)
+
+@kotlinx.serialization.Serializable
+data class AccessKey(val id: String, val name: String, val readOnly: Boolean, val lastUsedAt: String?, val token: String? = null)
+
+@kotlinx.serialization.Serializable
+data class BackupStatus(val lastAt: String?, val sizeBytes: Long?, val warnAfterDays: Int, val overdue: Boolean)

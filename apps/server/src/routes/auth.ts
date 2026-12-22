@@ -10,6 +10,7 @@ import {
   revokeDevice,
   rotateDeviceToken,
 } from '../auth/service.ts';
+import { twoFactorStatus, useSecondFactor } from '../auth/totp.ts';
 import { transaction } from '../db/database.ts';
 import { userToMe } from '../domain/records.ts';
 import { HttpError, notFound, unauthorized } from '../errors.ts';
@@ -20,9 +21,11 @@ interface LoginBody {
   password: string;
   device_name: string;
   platform: Platform;
+  /** Second factor, when the account has one (D-193). */
+  code?: string;
 }
 
-interface AcceptInviteBody extends LoginBody {
+interface AcceptInviteBody extends Omit<LoginBody, 'code'> {
   code: string;
   display_name: string;
 }
@@ -35,11 +38,21 @@ export async function authRoutes(app: FastifyInstance, ctx: AppContext) {
     '/auth/login',
     { schema: { body: ref('LoginRequest') }, config: { public: true, rateLimit } },
     async (request) => {
-      const { username, password, device_name, platform } = request.body;
+      const { username, password, device_name, platform, code } = request.body;
       const user = findUserByUsername(db, username);
       // Always run a password check so the response time does not reveal whether the user exists.
       const ok = await verifyPassword(password, user?.password_hash ?? (await getDummyHash()));
       if (!user || !ok || user.disabled_at) throw unauthorized('wrong username or password');
+      // Only after the password was right, so nobody learns from outside which accounts have a second factor.
+      if (twoFactorStatus(db, user.id).enabled) {
+        if (!code) throw new HttpError(401, 'code_required', 'code of the authenticator app required');
+        ctx.factorLimiter.check(user.id, now());
+        if (!useSecondFactor(db, user.id, code, now())) {
+          ctx.factorLimiter.failed(user.id, now());
+          throw new HttpError(401, 'code_invalid', 'wrong code');
+        }
+        ctx.factorLimiter.passed(user.id);
+      }
       const { device, token } = createDevice(db, user.id, device_name, platform, now);
       request.log.info({ userId: user.id, deviceId: device.id }, 'login');
       return { token, user: userToMe(user, ctx.config.timezone), device: deviceToWire(device, device.id) };

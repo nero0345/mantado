@@ -27,6 +27,7 @@ import {
   zonedToday,
 } from '@family-tasks/shared';
 import type { DeviceRow } from '../auth/service.ts';
+import { readBackupStatus } from '../backup.ts';
 import type { Config } from '../config.ts';
 import { getMeta, setMeta, type Db, type Row } from '../db/database.ts';
 import { AccessContext } from '../domain/access.ts';
@@ -101,6 +102,7 @@ export class Notifier {
       for (const job of jobs) await this.deliverSafely(job, now, stats);
       for (const job of this.stage('snoozes', () => this.snoozeJobs(access, now))) await this.deliverSafely(job, now, stats);
       for (const job of this.stage('summaries', () => this.summaryJobs(access, now))) await this.deliverSafely(job, now, stats);
+      for (const job of this.stage('backup', () => this.backupJobs(access, now))) await this.deliverSafely(job, now, stats);
       return stats;
     } finally {
       this.running = false;
@@ -329,6 +331,42 @@ export class Notifier {
       }
     }
     return jobs;
+  }
+
+  // ------------------------------------------------------------------ missing backup
+
+  /**
+   * Tells the admins when the nightly backup stopped (D-191), once a week until it runs again.
+   * Looked at once an hour. The log key stays the same for the whole week, so a device in its
+   * quiet hours gets the message at a later check, and every device gets it once.
+   */
+  private backupJobs(access: AccessContext, now: number): Job[] {
+    const { db, config } = this.deps;
+    if (config.backupWarnDays === 0 || now - Number(getMeta(db, 'backup_checked_at') ?? 0) < 3_600_000) return [];
+    setMeta(db, 'backup_checked_at', String(now));
+    const status = readBackupStatus(config.dataDir, config.backupWarnDays, now);
+    if (!status.overdue) return [];
+    const days = Math.floor((now - Date.parse(status.last_at!)) / 86_400_000);
+    const week = Math.floor(days / 7);
+    return [...access.users.values()]
+      .filter((u) => u.role === 'admin' && !u.disabled_at)
+      .map((u) => ({
+        userId: u.id,
+        taskId: '',
+        key: `backup:${status.last_at}:${week}`,
+        message: (lang: Lang): NotificationMessage => ({
+          type: 'system',
+          tag: 'backup',
+          title: translate(lang, 'Kein aktuelles Backup'),
+          body: translate(lang, 'Das letzte Backup von Mantado ist {n} Tage alt.', { n: days }),
+          url: '/settings/backup',
+          actions: false,
+          timestamp: now,
+          lang,
+        }),
+        ttlSeconds: 86_400,
+        urgency: 'normal' as const,
+      }));
   }
 
   // ------------------------------------------------------------------ snoozed reminders

@@ -24,6 +24,7 @@ docker compose up -d
 | `ATTACHMENT_STORAGE_GB` | `10` | Storage for all attachments together, `0` = no limit. When full, uploads are refused. Current usage is shown under Settings → Attachment storage. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Login attempts per address and minute. |
 | `TOMBSTONE_RETENTION_DAYS` | `30` | Deleted records are removed for good after this many days. |
+| `BACKUP_WARN_DAYS` | `3` | When the last backup is older than this many days, all admins get a notification, see [below](#a-warning-when-backups-stop). `0` = off. |
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Changes stamped further in the future (wrong device clock) get the server time instead. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | empty | Keys for browser notifications. Empty = the server creates them on first start and keeps them in the database. Changing them invalidates all browser subscriptions. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Contact for the push services (`https://` or `mailto:`). |
@@ -120,6 +121,12 @@ The archives are on the same machine as the server. Put `BACKUP_DIR` on another 
 
 The scripts are not part of the image. When they change, fetch them again; updating the container does not replace them.
 
+### A warning when backups stop
+
+After each finished archive `backup.sh` leaves the time in the data volume. Admins see it under Settings → Backup. When the last backup is more than three days old (`BACKUP_WARN_DAYS`), all admins get a notification, then at most one a week until a backup has run again.
+
+If you have been using `backup.sh` for a while, fetch it again once (the `curl` command above). Until then the settings say “No backup known” and no warning is sent. Fetch `restore.sh` again as well: the older version sets the time back to an earlier run when it restores. The server does not see backups made in other ways, for example of the whole VM.
+
 ### Restoring
 
 ```bash
@@ -151,6 +158,10 @@ With “Delete everything” (Settings, admins only, confirmed with their own pa
 
 Every device has its own sign-in. Under Settings → Devices each person sees their devices and can block a lost one. Changing the password signs out all other devices.
 
+Under Settings → Second factor each person can require a code from an authenticator app at sign-in. Someone who loses both phone and recovery codes needs an admin: when the admin resets the password, the second factor is off. This does not apply to an admin's own password; use the command in the next section then.
+
+Other programs sign in with an access key instead of a password, see [Home Assistant and other programs](home-assistant.md).
+
 ### Forgotten admin password
 
 If no admin can sign in any more, set a new password from the server. List the accounts:
@@ -165,7 +176,7 @@ Then reset the password of one of them:
 docker exec mantado mantado-admin reset-password alex
 ```
 
-The command prints a new random password and signs out all devices of that account. Sign in with it and set your own password under Settings. The server can keep running meanwhile.
+The command prints a new random password and signs out all devices of that account. It also switches off a second factor. Sign in with it and set your own password under Settings. The server can keep running meanwhile.
 
 ## Offering the Android app for download
 
@@ -187,6 +198,7 @@ An APK published by hand stays until a release on GitHub has a higher version. I
 
 - There is no open registration. New accounts come from an admin or an invitation link.
 - Passwords are stored as hashes; logins are rate-limited per address.
+- Each account can switch on a second factor, recommended for admins of a server reachable from the internet.
 - Permissions are checked only on the server. A device receives only what its user may see.
 - Keep the host and Docker up to date, and install the monthly image rebuilds.
 - Backups contain sign-in tokens: store them as carefully as the server itself.

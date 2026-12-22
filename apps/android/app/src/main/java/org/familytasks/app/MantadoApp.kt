@@ -190,9 +190,9 @@ class MantadoApp : Application() {
     }
 
     /** Logs in, registers this device for fetched messages (D-059) and starts syncing. */
-    suspend fun login(serverUrl: String, username: String, password: String) {
+    suspend fun login(serverUrl: String, username: String, password: String, code: String? = null) {
         val url = serverUrl.trim().trimEnd('/')
-        start(url, Api({ url }, { null }, api.http).login(username.trim(), password, deviceName()))
+        start(url, Api({ url }, { null }, api.http).login(username.trim(), password, deviceName(), code))
     }
 
     /** Creates the account from an invitation (D-110) and continues like [login]. */

@@ -40,8 +40,11 @@ trap 'docker start "$CONTAINER" >/dev/null' EXIT
 docker run --rm -v "$VOLUME":/data -v "$BACKUP_DIR":/backup -v "$(dirname "$ARCHIVE")":/restore:ro alpine sh -c "
   set -e
   (umask 077 && tar czf /backup/$SAFETY -C /data .)
+  # When backup.sh last ran stays true: the archive only knows the run before itself (D-191).
+  [ ! -f /data/last-backup.json ] || cp /data/last-backup.json /tmp/
   find /data -mindepth 1 -delete
   tar xzf /restore/$(basename "$ARCHIVE") -C /data
+  [ ! -f /tmp/last-backup.json ] || cp /tmp/last-backup.json /data/
   touch /data/restored
   chown -R 1000:1000 /data
 "

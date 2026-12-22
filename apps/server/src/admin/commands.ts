@@ -3,6 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import { hashPassword } from '../auth/crypto.ts';
 import { findUserByUsername, revokeAllDevices } from '../auth/service.ts';
+import { clearTwoFactor } from '../auth/totp.ts';
 import { transaction, type Db, type Row } from '../db/database.ts';
 
 export interface AdminIo {
@@ -14,7 +15,7 @@ export const USAGE = [
   'Aufruf: mantado-admin <Befehl>',
   '',
   '  users                      alle Konten mit Rolle und Status',
-  '  reset-password <name>      neues Zufallspasswort setzen und alle Geräte abmelden',
+  '  reset-password <name>      neues Zufallspasswort setzen, zweiten Faktor ausschalten, alle Geräte abmelden',
 ].join('\n');
 
 /** A random password that is easy to type off a terminal: 16 characters, letters and digits. */
@@ -47,6 +48,7 @@ export async function runAdmin(args: string[], db: Db, now: () => number, io: Ad
     const hash = await hashPassword(password);
     transaction(db, () => {
       db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
+      clearTwoFactor(db, user.id);
       revokeAllDevices(db, user.id, now);
     });
     io.out(`Neues Passwort für ${user.username}: ${password}`);

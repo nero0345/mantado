@@ -388,4 +388,19 @@ export const migrations: Migration[] = [
       ALTER TABLE users ADD COLUMN avatar TEXT;
     `,
   },
+  {
+    id: 15,
+    name: 'second factor and access keys',
+    sql: /* sql */ `
+      -- Codes of an authenticator app (D-193). totp_pending: setup not confirmed yet.
+      -- totp_last_step: the last time step used, so a code works only once.
+      ALTER TABLE users ADD COLUMN totp_secret TEXT;
+      ALTER TABLE users ADD COLUMN totp_pending TEXT;
+      ALTER TABLE users ADD COLUMN totp_last_step INTEGER NOT NULL DEFAULT -1;
+      ALTER TABLE users ADD COLUMN totp_recovery TEXT NOT NULL DEFAULT '[]';   -- JSON, sha256 of unused codes
+      -- An access key for another program (D-192) is a device that may only use tasks, projects and labels.
+      ALTER TABLE devices ADD COLUMN api_key INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE devices ADD COLUMN key_read_only INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];

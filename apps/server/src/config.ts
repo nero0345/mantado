@@ -33,6 +33,8 @@ export interface Config {
   /** Total size of all attachments in bytes. 0 = unlimited. */
   attachmentStorageBytes: number;
   tombstoneRetentionDays: number;
+  /** Admins are warned when the last backup is older (D-191). 0 = never. */
+  backupWarnDays: number;
   /** Changes stamped further in the future are re-stamped with server time. */
   maxClockDriftMs: number;
   loginRateLimitPerMinute: number;
@@ -116,6 +118,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     maxAttachmentMb: int(env.MAX_ATTACHMENT_MB, 25),
     attachmentStorageBytes: Math.round(decimal(env.ATTACHMENT_STORAGE_GB, 10) * 1024 ** 3),
     tombstoneRetentionDays: int(env.TOMBSTONE_RETENTION_DAYS, 30),
+    backupWarnDays: int(env.BACKUP_WARN_DAYS, 3),
     maxClockDriftMs: int(env.MAX_CLOCK_DRIFT_SECONDS, 600) * 1000,
     loginRateLimitPerMinute: int(env.LOGIN_RATE_LIMIT_PER_MINUTE, 10),
     timezone: timezone(env.TZ),
@@ -162,6 +165,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     maxAttachmentMb: 25,
     attachmentStorageBytes: 0,
     tombstoneRetentionDays: 30,
+    backupWarnDays: 3,
     maxClockDriftMs: 600_000,
     loginRateLimitPerMinute: 1000,
     timezone: 'Europe/Berlin',

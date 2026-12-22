@@ -71,7 +71,9 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         SectionHeader(if (local) tr("Profil") else tr("Konto"))
         CardGroup {
             NavRow(if (local) tr("Profil") else tr("Profil und Passwort"), if (local) me.displayName else tr("Foto, Name, neue Aufgaben, Passwort")) { open("settings/profile") }
+            if (!local) NavRow(tr("Zweiter Faktor"), tr("Beim Anmelden zusätzlich ein Code vom Handy")) { open("settings/security") }
             if (!local) NavRow(tr("Geräte"), tr("Anmeldungen ansehen und sperren")) { open("settings/devices") }
+            if (!local) NavRow(tr("Zugangsschlüssel"), tr("Für Home Assistant und andere Programme")) { open("settings/keys") }
             if (!local) NavRow(tr("Speicher für Anhänge"), tr("Speicherbelegung auf dem Server")) { open("settings/storage") }
         }
         SectionHeader(tr("Darstellung"))
@@ -88,6 +90,7 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
             SectionHeader(tr("Admin"))
             CardGroup {
                 NavRow(tr("Nutzer verwalten"), tr("Konten anlegen, einladen, Rollen")) { open("settings/users") }
+                NavRow(tr("Backup"), tr("Wann der Server zuletzt gesichert wurde")) { open("settings/backup") }
                 NavRow(tr("Alles löschen"), tr("Aufgaben, Projekte und Listen aller Nutzer")) { wipeServer = true }
             }
         }

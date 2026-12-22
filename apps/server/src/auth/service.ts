@@ -18,6 +18,10 @@ export interface DeviceRow {
   quiet_end: string | null;
   notify_days: string;
   language: string;
+  /** 1 = access key for another program (D-192). */
+  api_key: number;
+  /** 1 = this access key may only read. */
+  key_read_only: number;
   created_at: string;
   last_seen_at: string | null;
   revoked_at: string | null;

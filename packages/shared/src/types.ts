@@ -156,6 +156,40 @@ export interface Me extends User {
 /** poll: no push service, the device fetches its messages (Android app, D-059). */
 export type PushKind = 'ntfy' | 'unifiedpush' | 'webpush' | 'poll';
 
+/** Second factor at sign-in (D-193). */
+export interface TwoFactorStatus {
+  enabled: boolean;
+  recovery_codes_left: number;
+}
+
+export interface TwoFactorSetup {
+  secret: string;
+  otpauth_url: string;
+}
+
+/** Access of another program to tasks, projects and labels (D-192). */
+export interface AccessKey {
+  id: Uuid;
+  name: string;
+  /** May only read, not create, change or delete. */
+  read_only: boolean;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface CreatedAccessKey extends AccessKey {
+  /** Only in the answer to its creation. */
+  token: string;
+}
+
+/** When deploy/backup.sh last ran (D-191); last_at null = not known. */
+export interface BackupStatus {
+  last_at: string | null;
+  size_bytes: number | null;
+  warn_after_days: number;
+  overdue: boolean;
+}
+
 export interface Device {
   id: Uuid;
   user_id: Uuid;

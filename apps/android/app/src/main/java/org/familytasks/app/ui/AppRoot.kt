@@ -213,7 +213,10 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         route == "settings" -> tr("Einstellungen")
         route == "settings/profile" -> tr("Profil")
         route == "settings/labels" -> tr("Labels")
+        route == "settings/security" -> tr("Zweiter Faktor")
         route == "settings/devices" -> tr("Geräte")
+        route == "settings/keys" -> tr("Zugangsschlüssel")
+        route == "settings/backup" -> tr("Backup")
         route == "settings/users" -> tr("Nutzer verwalten")
         route == "settings/connect" -> tr("Mit Server verbinden")
         route == "settings/storage" -> tr("Speicher für Anhänge")
@@ -359,6 +362,9 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             composable("settings/profile") { ProfileScreen(session) }
             composable("settings/labels") { LabelsScreen(vm, data) }
             composable("settings/devices") { DevicesScreen() }
+            composable("settings/security") { TwoFactorScreen() }
+            composable("settings/keys") { AccessKeysScreen(session) }
+            composable("settings/backup") { BackupStatusScreen() }
             composable("settings/users") { UsersScreen(session) }
             composable("settings/connect") { ConnectScreen { nav.popBackStack() } }
             composable("settings/storage") { StorageScreen() }

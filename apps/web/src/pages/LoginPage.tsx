@@ -20,6 +20,9 @@ export function LoginPage() {
   const [displayName, setDisplayName] = useState('');
   const [code, setCode] = useState(() => inviteCode(location.hash) ?? '');
   const [deviceName, setDeviceName] = useState(() => (desktop ? 'Linux-App' : defaultDeviceName()));
+  // Second factor (D-193): asked for once the server says the account has one.
+  const [askFactor, setAskFactor] = useState(false);
+  const [factor, setFactor] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -40,7 +43,7 @@ export function LoginPage() {
     try {
       const res =
         mode === 'login'
-          ? await api<LoginResponse>('POST', '/auth/login', { username, password, device_name: deviceName, platform }, null)
+          ? await api<LoginResponse>('POST', '/auth/login', { username, password, device_name: deviceName, platform, ...(askFactor ? { code: factor.trim() } : {}) }, null)
           : await api<LoginResponse>(
               'POST',
               '/auth/invite/accept',
@@ -53,7 +56,12 @@ export function LoginPage() {
       history.replaceState(null, '', '/');
       setSession({ token: res.token, deviceId: res.device.id, user: res.user });
     } catch (err) {
-      if (err instanceof ApiRequestError) {
+      if (err instanceof ApiRequestError && err.code === 'code_required') {
+        setAskFactor(true);
+      } else if (err instanceof ApiRequestError && err.code === 'code_invalid') {
+        setFactor('');
+        setError(t('Der Code stimmt nicht oder ist abgelaufen. Nimm den nächsten, den die App anzeigt.'));
+      } else if (err instanceof ApiRequestError) {
         setError(
           err.status === 401
             ? t('Benutzername oder Passwort stimmt nicht.')
@@ -122,7 +130,11 @@ export function LoginPage() {
           <input
             className="input"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              setAskFactor(false);
+              setFactor('');
+            }}
             required
             autoComplete="username"
             autoCapitalize="none"
@@ -147,6 +159,24 @@ export function LoginPage() {
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           />
         </label>
+        {mode === 'login' && askFactor && (
+          <label className="field">
+            <span className="field__label">{t('Code aus der Authenticator-App')}</span>
+            <input
+              className="input"
+              value={factor}
+              onChange={(e) => setFactor(e.target.value)}
+              required
+              minLength={6}
+              maxLength={40}
+              autoComplete="one-time-code"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoFocus
+            />
+            <span className="hint">{t('Ohne Handy geht auch einer deiner Wiederherstellungscodes.')}</span>
+          </label>
+        )}
         <label className="field">
           <span className="field__label">{t('Name dieses Geräts')}</span>
           <input className="input" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} required maxLength={80} />

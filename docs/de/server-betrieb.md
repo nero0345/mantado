@@ -24,6 +24,7 @@ docker compose up -d
 | `ATTACHMENT_STORAGE_GB` | `10` | Platz für alle Anhänge zusammen, `0` = unbegrenzt. Ist er voll, lehnt der Server Uploads ab. Die Belegung steht unter Einstellungen → Speicher für Anhänge. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Anmeldeversuche pro Adresse und Minute. |
 | `TOMBSTONE_RETENTION_DAYS` | `30` | Nach so vielen Tagen werden gelöschte Datensätze endgültig entfernt. |
+| `BACKUP_WARN_DAYS` | `3` | Ist das letzte Backup älter als so viele Tage, bekommen alle Admins eine Benachrichtigung, siehe [unten](#warnung-wenn-backups-ausbleiben). `0` = aus. |
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Änderungen, die weiter in der Zukunft liegen (falsche Uhr am Gerät), bekommen stattdessen die Serverzeit. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leer | Schlüssel für Benachrichtigungen im Browser. Leer heißt: Der Server erzeugt sie beim ersten Start und speichert sie in der Datenbank. Neue Schlüssel machen alle Browser-Anmeldungen für Benachrichtigungen ungültig. |
 | `VAPID_SUBJECT` | `PUBLIC_URL` | Kontakt für die Push-Dienste (`https://` oder `mailto:`). |
@@ -120,6 +121,12 @@ Die Archive liegen auf demselben Rechner wie der Server. `BACKUP_DIR` deshalb au
 
 Die Skripte sind nicht Teil des Images. Ändern sie sich, holt man sie neu; ein Update des Containers ersetzt sie nicht.
 
+### Warnung, wenn Backups ausbleiben
+
+Nach jedem fertigen Archiv hinterlässt `backup.sh` die Uhrzeit im Daten-Volume. Admins sehen sie unter Einstellungen → Backup. Liegt das letzte Backup länger als drei Tage zurück (`BACKUP_WARN_DAYS`), bekommen alle Admins eine Benachrichtigung, danach höchstens eine pro Woche, bis wieder ein Backup gelaufen ist.
+
+Wer `backup.sh` schon länger benutzt, muss es dafür einmal neu holen (der `curl`-Befehl oben). Bis dahin steht in den Einstellungen „Kein Backup bekannt“, und es kommt keine Warnung. Auch `restore.sh` neu holen: Die ältere Fassung setzt beim Zurückspielen den Zeitpunkt auf einen früheren Lauf zurück. Backups auf anderem Weg, etwa von der ganzen VM, sieht der Server nicht.
+
 ### Wiederherstellen
 
 ```bash
@@ -151,6 +158,10 @@ Mit „Alles löschen“ (Einstellungen, nur für Admins, mit dem eigenen Passwo
 
 Jedes Gerät hat eine eigene Anmeldung. Unter Einstellungen → Geräte sieht jede Person ihre Geräte und kann ein verlorenes sperren. Wer sein Passwort ändert, meldet damit alle anderen Geräte ab.
 
+Unter Einstellungen → Zweiter Faktor kann jede Person einschalten, dass zum Anmelden zusätzlich ein Code aus einer Authenticator-App nötig ist. Wer Handy und Wiederherstellungscodes verliert, braucht einen Admin: Setzt der das Passwort neu, ist der zweite Faktor aus. Beim eigenen Passwort eines Admins gilt das nicht, dann hilft der Befehl im nächsten Abschnitt.
+
+Andere Programme melden sich mit einem Zugangsschlüssel an statt mit einem Passwort, siehe [Home Assistant und andere Programme](home-assistant.md).
+
 ### Admin-Passwort vergessen
 
 Kommt kein Admin mehr hinein, setzt man das Passwort auf dem Server neu. Erst die Konten anzeigen:
@@ -165,7 +176,7 @@ Dann das Passwort eines Kontos zurücksetzen:
 docker exec mantado mantado-admin reset-password alex
 ```
 
-Der Befehl gibt ein neues Zufallspasswort aus und meldet alle Geräte dieses Kontos ab. Damit anmelden und unter Einstellungen ein eigenes Passwort setzen. Der Server kann dabei weiterlaufen.
+Der Befehl gibt ein neues Zufallspasswort aus und meldet alle Geräte dieses Kontos ab. Einen zweiten Faktor schaltet er aus. Damit anmelden und unter Einstellungen ein eigenes Passwort setzen. Der Server kann dabei weiterlaufen.
 
 ## Android-App zum Herunterladen anbieten
 
@@ -187,6 +198,7 @@ Eine von Hand bereitgestellte APK bleibt, bis ein Release auf GitHub eine höher
 
 - Es gibt keine offene Registrierung. Neue Konten kommen von einem Admin oder über einen Einladungslink.
 - Passwörter liegen nur als Hash vor, Anmeldeversuche sind pro Adresse begrenzt.
+- Ein zweiter Faktor ist pro Konto einschaltbar, für Admins eines öffentlich erreichbaren Servers empfehlenswert.
 - Rechte prüft nur der Server. Ein Gerät bekommt nur, was sein Nutzer sehen darf.
 - Host und Docker aktuell halten und die monatlichen Neubauten des Images einspielen.
 - Backups enthalten Anmeldungen: so sorgfältig aufbewahren wie den Server selbst.

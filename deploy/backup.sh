@@ -33,6 +33,12 @@ docker run --rm -v "$VOLUME":/data:ro -v "$BACKUP_DIR":/backup alpine \
   sh -c "umask 077 && tar czf /backup/$(basename "$FILE") -C /data ."
 # Archives from before D-131 were readable for everyone on the host.
 chmod 600 "$BACKUP_DIR"/mantado-*.tgz
+# Tells the server when the last backup ran; admins see it in the settings and are warned when it
+# stops (D-191). Written only now, so it always stands for a finished archive.
+docker run --rm -v "$VOLUME":/data -v "$BACKUP_DIR":/backup:ro alpine sh -c "
+  printf '{\"at\":\"%s\",\"size_bytes\":%s}\n' \"\$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"\$(stat -c %s /backup/$(basename "$FILE"))\" > /data/last-backup.json &&
+  chown 1000:1000 /data/last-backup.json && chmod 644 /data/last-backup.json" ||
+  echo "backup is fine, but its time could not be noted for the server" >&2
 docker start "$CONTAINER" >/dev/null
 trap - EXIT
 

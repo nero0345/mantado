@@ -8,6 +8,13 @@ All notable changes to Mantado. A release tag `v1.2.3` is the version of every p
 - Linux app: drop-down fields take the colours of the scheme instead of the desktop theme's (D-190).
 - Android: in dark mode the active tab, chosen chips and the plus button stand out. Switches look like those in the web client, labels are coloured chips, attachments and comments have symbols instead of emojis, Kanban cards are aligned, and the sign-in page has the blue header with the logo (D-190).
 - Watch: the list has the blue-grey of the tile instead of purple, and round circles like the phone, red for high priority (D-190).
+- Calendar text is black on light project colours and white on dark ones, so it is readable on all of them (D-189).
+- Web and Linux app: drag a task to another day in the week views of the calendar. “Undo” brings it back (D-195).
+- Second factor: under Settings › Second factor (web, Linux app and Android) an account can require a code from an authenticator app at sign-in, with ten recovery codes. Older Android versions cannot sign in to such an account; devices already signed in stay signed in (D-193).
+- Access keys for Home Assistant and other programs, limited to tasks, projects and labels, read-only if you like, and revocable at any time (web, Linux app and Android). A new guide shows the setup in Home Assistant (D-192).
+- Admins see when the last backup ran (web, Linux app and Android) and get a notification when it is more than three days old (`BACKUP_WARN_DAYS`). **This needs the new `backup.sh` and `restore.sh`: fetch them again on the server** (D-191).
+- Web: the app is split into several files, so the first visit loads a little less and after an update the libraries stay cached (D-196).
+- Updated dependencies of server, web client, Android and Linux app.
 
 ## 0.10.13
 

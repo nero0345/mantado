@@ -211,6 +211,15 @@
           "platforms": ["android"]
         },
         {
+          "id": "calendar-drag",
+          "title": { "de": "Aufgaben im Kalender verschieben", "en": "Move tasks in the calendar" },
+          "body": {
+            "de": "Zieh eine Aufgabe mit der Maus auf einen anderen Tag. „Rückgängig“ in der Meldung danach holt sie zurück. Die Uhrzeit bleibt, wie sie war.\n\nOhne Maus änderst du das Datum in der Aufgabe.",
+            "en": "Drag a task to another day with the mouse. “Undo” in the message that follows brings it back. The time of day stays as it was.\n\nWithout a mouse, change the date in the task."
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
           "id": "shortcuts",
           "title": { "de": "Tastenkürzel und Suche", "en": "Keyboard shortcuts and search" },
           "body": {
@@ -376,6 +385,23 @@
             "de": "Ein Admin kann unter Einstellungen → Nutzer verwalten ein neues setzen. Hat der einzige Admin sein Passwort vergessen, setzt die Person, die den Server betreibt, es dort zurück.\n\nNach zu vielen Fehlversuchen lehnt der Server Anmeldungen kurz ab. Eine Minute warten und noch einmal versuchen.",
             "en": "An admin can set a new one under Settings → Manage users. If the only admin has forgotten theirs, whoever runs the server resets it there.\n\nAfter too many failed attempts the server refuses sign-ins for a short while. Wait a minute and try again."
           }
+        },
+        {
+          "id": "second-factor",
+          "title": { "de": "Anmeldung mit Code absichern", "en": "Protect sign-in with a code" },
+          "body": {
+            "de": "Unter Einstellungen → Zweiter Faktor einschalten. Bei jeder neuen Anmeldung fragt Mantado dann zusätzlich nach einem Code aus deiner Authenticator-App. Angemeldete Geräte bleiben angemeldet.\n\nBewahre die Wiederherstellungscodes gut auf: Mit jedem kommst du einmal ohne dein Handy hinein. Ist beides weg, setzt ein Admin dein Passwort neu und schaltet damit den zweiten Faktor aus.",
+            "en": "Switch it on under Settings → Second factor. At every new sign-in Mantado then also asks for a code from your authenticator app. Devices that are signed in stay signed in.\n\nKeep the recovery codes safe: each one lets you in once without your phone. If you lose both, an admin resets your password, which also switches the second factor off."
+          }
+        },
+        {
+          "id": "access-keys",
+          "title": { "de": "Home Assistant und andere Programme", "en": "Home Assistant and other programs" },
+          "body": {
+            "de": "Unter Einstellungen → Zugangsschlüssel legst du einen Schlüssel an, mit dem ein anderes Programm in deinem Namen Aufgaben, Projekte und Labels lesen, anlegen, ändern und löschen kann, oder nur lesen. Dort widerrufst du ihn auch.\n\nEin Beispiel für Home Assistant steht in den Anleitungen auf GitHub.",
+            "en": "Under Settings → Access keys you create a key that lets another program read, create, change and delete tasks, projects and labels in your name, or only read them. You also revoke it there.\n\nAn example for Home Assistant is in the guides on GitHub."
+          },
+          "platforms": ["web", "desktop"]
         },
         {
           "id": "lost-device",

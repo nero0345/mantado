@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { t } from '@family-tasks/shared';
 import { useSession } from '../lib/hooks.ts';
 import { inviteCode } from '../lib/invite.ts';
-import { logout } from '../pages/SettingsPage.tsx';
+import { logout } from '../lib/logout.ts';
 import { Dialog } from './common.tsx';
 
 export function InviteWhileSignedIn() {

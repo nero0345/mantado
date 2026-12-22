@@ -26,6 +26,13 @@ export function relativeLuminance(hex: string): number {
 
 const toHex = (rgb: number[]) => '#' + rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('').toUpperCase();
 
+/** Black or white text on a filled area of this colour, whichever is easier to read (always at least 4.5:1). */
+export function textOn(hex: string): '#FFFFFF' | '#000000' {
+  const l = relativeLuminance(hex);
+  // White stays the first choice while it is readable (WCAG AA), as D-171 has it.
+  return 1.05 / (l + 0.05) >= 4.5 ? '#FFFFFF' : '#000000';
+}
+
 /** The colour as shown on a dark scheme: lightened towards white in 5 % steps until it is readable. */
 export function darkVariant(hex: string): string {
   const rgb = parse(hex);

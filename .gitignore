@@ -8,6 +8,8 @@ dist/
 *.db-wal
 .env
 coverage/
+/apps/web/test-results/
+/apps/web/playwright-report/
 dev-dist/
 
 # local tool config (machine paths, local test values)

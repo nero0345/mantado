@@ -104,6 +104,7 @@ Mantado now runs on port 3000. Open it in the browser and sign in with the admin
 - [Wear OS watch](docs/en/watch.md)
 - [Linux](docs/en/linux.md)
 - [Android without a server](docs/en/local-mode.md)
+- [Home Assistant and other programs](docs/en/home-assistant.md)
 
 **Help**
 - [FAQ and troubleshooting](docs/en/faq.md)

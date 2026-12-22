@@ -38,7 +38,7 @@ export async function deviceRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get('/devices', async (request) => {
     const { user, device } = request.auth!;
     const rows = db
-      .prepare('SELECT * FROM devices WHERE user_id = ? ORDER BY revoked_at IS NOT NULL, last_seen_at DESC')
+      .prepare('SELECT * FROM devices WHERE user_id = ? AND api_key = 0 ORDER BY revoked_at IS NOT NULL, last_seen_at DESC')
       .all(user.id) as unknown as DeviceRow[];
     return rows.map((d) => deviceToWire(d, device.id));
   });

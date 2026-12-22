@@ -1,12 +1,14 @@
 # Offene Punkte nach der Veröffentlichung
 
-Mantado ist seit dem 08.12.2026 öffentlich (Repository, Image, apt-Paketquelle, Releases ab 0.9.6). Hier steht nur noch, was offen ist. Erledigtes steht in der Git-Historie dieser Datei und in den Entscheidungen (D-133, D-141, D-142, D-151). Den Test auf echten Geräten führt [GERAETETEST.md](GERAETETEST.md). Stand 09.12.2026.
+Mantado ist seit dem 08.12.2026 öffentlich (Repository, Image, apt-Paketquelle, Releases ab 0.9.6). Hier steht nur noch, was offen ist. Erledigtes steht in der Git-Historie dieser Datei und in den Entscheidungen (D-133, D-141, D-142, D-151). Den Test auf echten Geräten führt [GERAETETEST.md](GERAETETEST.md). Stand 22.12.2026.
 
 ## Bald
 
 - [ ] **Anleitungen von außen prüfen:** in einem privaten Browserfenster den Schnellstart aus der README ausführen und den Stack in Portainer ohne Token aus dem Repository anlegen.
 - [ ] **Werbeclip in die READMEs:** Die Clips aus `docs/promo/` (D-138) im Editor auf github.com in die README ziehen; GitHub lädt sie hoch und zeigt sie als Video. Von der Kommandozeile geht das nicht.
-- [ ] **Android-Entwicklerverifizierung:** Google verlangt ab 2027 weltweit, dass Apps auch außerhalb von Play von einem verifizierten Entwickler stammen; ohne Verifizierung bleibt nur adb oder ein eigener Ablauf mit Wartezeit. Ein kostenloses Konto für Hobbyentwickler reicht für bis zu 20 Geräte, für die freie Verteilung braucht es ein verifiziertes Konto (25 US-Dollar). Vor dem Jahreswechsel den Stand prüfen und das Konto anlegen. Stand 08.12.2026: gilt seit dem 30.09.2026 in Brasilien, Indonesien, Singapur und Thailand.
+- [ ] **Android-Entwicklerverifizierung:** Das Konto bald anlegen (Stand 22.12.2026). Seit dem 30.09.2026 prüfen zertifizierte Geräte in Brasilien, Indonesien, Singapur und Thailand Apps aus teilnehmenden Stores. 2027 kommen weltweit alle Apps dazu, auch direkt geladene APKs. Google nennt dafür [keinen Monat](https://developer.android.com/developer-verification), [heise](https://www.heise.de/en/news/Starting-January-2027-Google-expands-Android-developer-verification-worldwide-11534186.html) berichtet von Januar 2027. Danach lässt sich eine nicht registrierte App nur noch mit adb oder über einen eigenen Ablauf mit einem Tag Wartezeit installieren, und auch Updates schlagen sonst fehl.
+  - Kontoart: Das kostenlose Konto verlangt keinen Ausweis, reicht aber nur für 50 Geräte, die jeweils zustimmen müssen. Für den offenen Download über GitHub braucht es das volle Konto (25 US-Dollar, Ausweis und Adressnachweis). Vom kostenlosen kann man später wechseln.
+  - Danach in der [Android Developer Console](https://developer.android.com/developer-verification/guides/android-developer-console) den Paketnamen `org.mantado.app` und den SHA-256-Fingerabdruck des Signierschlüssels eintragen. Die Konsole kann verlangen, eine mit dem Schlüssel signierte APK hochzuladen. Für Uhren gilt die Pflicht außerhalb von Play bisher nicht.
 
 ## Später
 

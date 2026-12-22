@@ -45,5 +45,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app: in their own file, an update leaves them cached (D-196).
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!qrcode-generator)/ }] },
+      },
+    },
   },
 });

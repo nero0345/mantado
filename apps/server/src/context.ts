@@ -3,6 +3,7 @@ import type { Config } from './config.ts';
 import { getMeta, type Db } from './db/database.ts';
 import type { EngineDeps } from './domain/engine.ts';
 import type { DeviceRow } from './auth/service.ts';
+import { FactorLimiter } from './auth/totp.ts';
 import type { UserRow } from './domain/records.ts';
 import { EventBus } from './events.ts';
 import type { Notifier } from './notify/dispatcher.ts';
@@ -15,6 +16,7 @@ export interface AppContext {
   engine: EngineDeps;
   bus: EventBus;
   notifier: Notifier;
+  factorLimiter: FactorLimiter;
   /** Public VAPID key for Web Push subscriptions. */
   vapidPublicKey: string;
 }
@@ -47,6 +49,7 @@ export function createContext(
     now,
     engine: { db, clock, now, maxClockDriftMs: config.maxClockDriftMs, validators: createFieldValidators(), timezone: config.timezone },
     bus: new EventBus(),
+    factorLimiter: new FactorLimiter(),
     ...push,
   };
 }

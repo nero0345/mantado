@@ -65,6 +65,11 @@ Neu in 0.10:
 - [x] Details (D-169): Oben ein Streifen in der Projektfarbe, darunter Symbol und Projektname.
 - [x] Widget „Offene Aufgaben“ (D-168): Eine überfällige Aufgabe abhaken: Der Ring zählt sie als geschafft, wie der Ring auf der Startseite im Web.
 
+Neu nach 0.10.13:
+
+- [ ] Zweiter Faktor (D-193): In den Einstellungen am Handy einschalten, der Knopf öffnet die Authenticator-App. Abmelden und neu anmelden: Die App fragt nach dem Code. Danach auch mit einem Wiederherstellungscode.
+- [ ] Zugangsschlüssel (D-192) am Handy anlegen und widerrufen; als Admin zeigt „Backup“ den letzten Lauf.
+
 ## Uhr (OnePlus Watch 3)
 
 Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
@@ -90,7 +95,11 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [ ] Strg K öffnet die Suche, die Tasten n, /, j, k, x, g und ? funktionieren (D-161).
 - [ ] Mehrfachauswahl mit Strg-Klick und Umschalt-Klick wie im Web (D-163).
 
+- [ ] Aufgabe im Kalender auf einen anderen Tag ziehen (D-195).
+
 ## Sicherung
 
+- [ ] `backup.sh` neu holen und laufen lassen: Einstellungen › Backup zeigt den Zeitpunkt (D-191).
+- [ ] Home Assistant nach [Anleitung](de/home-assistant.md) anbinden (D-192): Der Sensor zeigt die Zahl, die Aktion legt eine Aufgabe an.
 - [ ] Auf dem Server `backup.sh` von Hand laufen lassen: Archiv entsteht, das Log nennt das richtige Volume.
 - [ ] Optional auf einem Testsystem: `restore.sh` mit diesem Archiv, danach melden sich alle Geräte ohne Fehler und zeigen den Stand des Backups.

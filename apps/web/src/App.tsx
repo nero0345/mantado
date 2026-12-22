@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Redirect, Route, Switch } from 'wouter';
 import { AppShell } from './components/AppShell.tsx';
 import { AndroidAppOffer } from './components/AndroidAppOffer.tsx';
@@ -9,13 +9,10 @@ import { useSession } from './lib/hooks.ts';
 import { startNotifications } from './lib/notifications.ts';
 import { sync } from './lib/sync.ts';
 import { openTask, showToast } from './lib/ui-state.ts';
-import { HelpPage } from './components/Help.tsx';
-import { CalendarPage, CalendarRedirect } from './pages/CalendarPage.tsx';
+import { CalendarPage, CalendarRedirect, HelpPage, loadPages, SettingsPage, SettingsSubPage, TopicPage, TopicsPage } from './lib/pages.ts';
 import { TasksPage } from './pages/TasksPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
-import { SettingsPage, SettingsSubPage } from './pages/SettingsPage.tsx';
 import { StartPage } from './pages/StartPage.tsx';
-import { TopicPage, TopicsPage } from './pages/TopicPages.tsx';
 import { t } from '@family-tasks/shared';
 
 export function App() {
@@ -29,6 +26,7 @@ export function App() {
     void sync.noteOwner(session.user.id);
     sync.start();
     const stopNotifications = startNotifications();
+    const stopLoading = loadPages();
     const off = sync.onProblems((problems) => {
       for (const p of problems.slice(0, 3)) {
         // Superseded fields are normal conflict resolution, not worth a message.
@@ -39,6 +37,7 @@ export function App() {
     return () => {
       off();
       stopNotifications();
+      stopLoading();
       sync.stop();
     };
   }, [session?.token]);
@@ -55,25 +54,27 @@ export function App() {
   return (
     <>
       <AppShell>
-        <Switch>
-          <Route path="/" component={StartPage} />
-          <Route path="/tasks" component={TasksPage} />
-          <Route path="/inbox">
-            <Redirect to="/tasks" replace />
-          </Route>
-          <Route path="/calendar" component={CalendarRedirect} />
-          <Route path="/calendar/:mode/:date">{(params) => <CalendarPage mode={params.mode} date={params.date} />}</Route>
-          <Route path="/topics" component={TopicsPage} />
-          <Route path="/topics/:id">{(params) => <TopicPage id={params.id} />}</Route>
-          <Route path="/settings" component={SettingsPage} />
-          <Route path="/settings/:section">{(params) => <SettingsSubPage section={params.section} />}</Route>
-          <Route path="/help" component={HelpPage} />
-          <Route>
-            <div className="page">
-              <p className="empty">{t('Diese Seite gibt es nicht.')}</p>
-            </div>
-          </Route>
-        </Switch>
+        <Suspense fallback={null}>
+          <Switch>
+            <Route path="/" component={StartPage} />
+            <Route path="/tasks" component={TasksPage} />
+            <Route path="/inbox">
+              <Redirect to="/tasks" replace />
+            </Route>
+            <Route path="/calendar" component={CalendarRedirect} />
+            <Route path="/calendar/:mode/:date">{(params) => <CalendarPage mode={params.mode} date={params.date} />}</Route>
+            <Route path="/topics" component={TopicsPage} />
+            <Route path="/topics/:id">{(params) => <TopicPage id={params.id} />}</Route>
+            <Route path="/settings" component={SettingsPage} />
+            <Route path="/settings/:section">{(params) => <SettingsSubPage section={params.section} />}</Route>
+            <Route path="/help" component={HelpPage} />
+            <Route>
+              <div className="page">
+                <p className="empty">{t('Diese Seite gibt es nicht.')}</p>
+              </div>
+            </Route>
+          </Switch>
+        </Suspense>
       </AppShell>
       <AndroidAppOffer />
       <InviteWhileSignedIn />

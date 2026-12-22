@@ -262,4 +262,41 @@ class ServerIntegrationTest {
         assertEquals(usage.usedBytes, admin.api.attachmentUsage().usedBytes)
         admin.files.clear()
     }
+
+    /** Code of an authenticator app (RFC 6238), as the server expects it. */
+    private fun totp(secret: String): String {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        val key = secret.map { alphabet.indexOf(it).toString(2).padStart(5, '0') }.joinToString("").chunked(8).filter { it.length == 8 }.map { it.toInt(2).toByte() }.toByteArray()
+        val mac = javax.crypto.Mac.getInstance("HmacSHA1").apply { init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA1")) }
+            .doFinal(java.nio.ByteBuffer.allocate(8).putLong(System.currentTimeMillis() / 30_000).array())
+        val value = java.nio.ByteBuffer.wrap(mac, mac.last().toInt() and 15, 4).int and Int.MAX_VALUE
+        return (value % 1_000_000).toString().padStart(6, '0')
+    }
+
+    @Test
+    fun secondFactorAccessKeysAndBackupStatus() = runBlocking {
+        val admin = login("admin", adminPassword!!)
+        assertEquals(null, admin.api.backupStatus().lastAt)
+        val name = "eva${System.nanoTime() % 100000}"
+        val password = "eva-password-123"
+        admin.api.request("POST", "/users", buildJsonObject { put("username", name); put("display_name", "Eva"); put("password", password) }.toString())
+        val eva = login(name, password)
+
+        val key = eva.api.createAccessKey("Anzeige", password, readOnly = true)
+        val asKey = Api({ server }, { key.token })
+        assertEquals("[]", asKey.request("GET", "/tasks"))
+        assertEquals(403, runCatching { asKey.request("POST", "/tasks", """{"title":"X"}""") }.exceptionOrNull().let { (it as ApiException).status })
+        assertTrue(eva.api.accessKeys().single().readOnly)
+        eva.api.revokeDevice(key.id)
+        assertTrue(eva.api.accessKeys().isEmpty())
+
+        val recovery = eva.api.enableTwoFactor(totp(eva.api.setupTwoFactor(password).secret)).recoveryCodes
+        assertEquals(10, eva.api.twoFactor().recoveryCodesLeft)
+        val anonymous = Api({ server }, { null })
+        assertEquals("code_required", (runCatching { anonymous.login(name, password, "neu") }.exceptionOrNull() as ApiException).code)
+        assertEquals("code_invalid", (runCatching { anonymous.login(name, password, "neu", "abcdef") }.exceptionOrNull() as ApiException).code)
+        anonymous.login(name, password, "neu", recovery[0])
+        eva.api.disableTwoFactor(password, recovery[1])
+        assertEquals(false, eva.api.twoFactor().enabled)
+    }
 }
