@@ -4,6 +4,7 @@ package org.familytasks.wear
 // ist", D-082). The phone's notifications reach the watch through the system's bridge; the watch
 // only shows a reminder itself when, at that moment, no phone is nearby.
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -64,6 +65,7 @@ object WatchReminders {
         manager.createNotificationChannel(NotificationChannel(CHANNEL, tr("Erinnerungen"), NotificationManager.IMPORTANCE_HIGH))
     }
 
+    @SuppressLint("MissingPermission") // Without the permission nothing appears; runCatching covers the rest.
     fun show(context: Context, key: String, taskId: String, title: String, time: String?) {
         createChannel(context)
         val open = PendingIntent.getActivity(

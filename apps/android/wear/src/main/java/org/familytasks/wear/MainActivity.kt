@@ -9,15 +9,19 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.speech.RecognizerIntent
+import android.util.Log
 import android.view.inputmethod.EditorInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +85,10 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import org.familytasks.wearlink.Colors
 import org.familytasks.wearlink.Spoken
@@ -92,13 +99,30 @@ class MainActivity : ComponentActivity() {
     /** Counts "start dictation" requests from the tile; each new value opens the speech input. */
     private val captureRequests = mutableIntStateOf(0)
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val audio by lazy { getSystemService(AudioManager::class.java) }
+    private val prefs by lazy { getSharedPreferences("dictation", Context.MODE_PRIVATE) }
+    private val dictation by lazy { Dictation(prefs.getBoolean(KEY_RECORDINGS, false)) }
+    private var recordings: AudioManager.AudioRecordingCallback? = null
+
+    /** What was said; null when speech does not work and the keyboard has to do. */
+    private val dictated = Channel<String?>(Channel.UNLIMITED)
+
+    private val giveUp = Runnable {
+        if (dictation.timeout(SystemClock.elapsedRealtime())) {
+            Log.w(TAG, "speech input does not listen, closing it")
+            // Its result arrives as soon as Mantado is in front, never over the watch face.
+            finishActivity(REQUEST_DICTATION)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CAPTURE, false)) captureRequests.intValue++
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        setContent { WatchTheme { TodayScreen(captureRequests.intValue) } }
+        setContent { WatchTheme { TodayScreen(captureRequests.intValue, ::dictate, dictated.receiveAsFlow()) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -116,12 +140,82 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // The speech input covers Mantado, but Mantado is still in use (D-198): installing now would
+        // end it in the middle of the dictation. The update waits for the next time.
+        if (dictation.open) return
         // A received update waits until Mantado is closed (D-144).
         WatchUpdater.foreground = false
         WatchUpdater.install(this, interactive = false)
     }
 
+    override fun onDestroy() {
+        stopWatching()
+        super.onDestroy()
+    }
+
+    /** Speech first; where it is missing, the system input (voice or keyboard), then our own field. */
+    private fun dictate() {
+        // A second tap before the speech input is in front.
+        if (!dictation.open) startDictation(retry = false)
+    }
+
+    @Suppress("DEPRECATION") // Only a request code of our own lets finishActivity close a stuck speech input.
+    private fun startDictation(retry: Boolean) {
+        for (intent in dictationIntents()) {
+            try {
+                startActivityForResult(intent, REQUEST_DICTATION)
+            } catch (e: ActivityNotFoundException) {
+                continue
+            }
+            dictation.started(retry)
+            // The picker of Wear OS waits for a choice, so silence is normal there.
+            if (intent.action == RecognizerIntent.ACTION_RECOGNIZE_SPEECH) watchDictation()
+            return
+        }
+        dictated.trySend(null)
+    }
+
+    private fun watchDictation() {
+        stopWatching()
+        val before = audio.activeRecordingConfigurations.map { it.clientAudioSessionId }.toSet()
+        val callback = object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
+                if (configs.all { it.clientAudioSessionId in before }) return
+                dictation.recording()
+                prefs.edit().putBoolean(KEY_RECORDINGS, true).apply()
+                stopWatching()
+            }
+        }
+        recordings = callback
+        audio.registerAudioRecordingCallback(callback, handler)
+        handler.postDelayed(giveUp, Dictation.START_MS)
+    }
+
+    private fun stopWatching() {
+        handler.removeCallbacks(giveUp)
+        recordings?.let(audio::unregisterAudioRecordingCallback)
+        recordings = null
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_DICTATION) return
+        stopWatching()
+        val next = dictation.closed(SystemClock.elapsedRealtime())
+        val text = if (resultCode == Activity.RESULT_OK) dictationResult(data) else null
+        when {
+            text != null -> dictated.trySend(text)
+            next == Dictation.Next.RETRY -> startDictation(retry = true)
+            next == Dictation.Next.KEYBOARD -> dictated.trySend(null)
+        }
+    }
+
     companion object {
+        private const val TAG = "Dictation"
+        private const val REQUEST_DICTATION = 2
+        private const val KEY_RECORDINGS = "recordings_seen"
         const val EXTRA_CAPTURE = "capture"
         private const val INPUT_KEY = "title"
 
@@ -201,7 +295,7 @@ private const val MAX_TITLE = 120
 private const val CAPTURED_MS = 10_000L
 
 @Composable
-private fun TodayScreen(captureRequest: Int) {
+private fun TodayScreen(captureRequest: Int, dictate: () -> Unit, dictated: Flow<String?>) {
     val context = LocalContext.current
     val store = WatchStore.get(context)
     val state by store.state.collectAsStateWithLifecycle()
@@ -220,20 +314,8 @@ private fun TodayScreen(captureRequest: Int) {
         }
     }
 
-    val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) MainActivity.dictationResult(result.data)?.let { capture(Spoken.tasks(it, MAX_TITLE), typed = false) }
-    }
-    fun dictate() {
-        // Speech first; where it is missing, the system input (voice or keyboard), then our own field.
-        for (intent in MainActivity.dictationIntents()) {
-            try {
-                input.launch(intent)
-                return
-            } catch (e: ActivityNotFoundException) {
-                continue
-            }
-        }
-        screen = Screen.Typing
+    LaunchedEffect(Unit) {
+        dictated.collect { if (it == null) screen = Screen.Typing else capture(Spoken.tasks(it, MAX_TITLE), typed = false) }
     }
     LaunchedEffect(captureRequest) { if (captureRequest > 0) dictate() }
 
@@ -254,7 +336,7 @@ private fun TodayScreen(captureRequest: Int) {
     AppScaffold {
         when (val s = screen) {
             Screen.Today -> TodayList(
-                state, update, ::toggle, onDictate = ::dictate, onType = { screen = Screen.Typing }, onUpdate = onUpdate,
+                state, update, ::toggle, onDictate = dictate, onType = { screen = Screen.Typing }, onUpdate = onUpdate,
                 onInfo = { screen = Screen.Info },
             )
             Screen.Info -> InfoScreen(state, update, onUpdate)

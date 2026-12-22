@@ -87,6 +87,7 @@ Beide APKs müssen mit demselben Release-Schlüssel signiert sein.
 - [x] Projektsymbol (D-171): Neben dem Projektnamen steht das Symbol in der Projektfarbe (Handy-App ab 0.10).
 - [x] Diktat mit Datum (D-162): „Arzt morgen 9 Uhr“ ergibt am Handy die Aufgabe „Arzt“ für morgen um 9:00.
 - [x] Neues Uhr-Icon (D-173) in der App-Liste der Uhr.
+- [ ] Diktat nach langer Pause (D-198): Nach dem Update zuerst einmal normal diktieren, damit Mantado die Aufnahme auf dieser Uhr kennenlernt. Dann die Uhr mehrere Stunden liegen lassen, Mantado öffnen und sofort aufs Mikrofon tippen. Das Diktat startet, oder nach fünf Sekunden Schwarz kommt ein zweiter Versuch und danach die Tastatur. Auch einmal länger als zehn Sekunden sprechen: Das Diktat wird nicht abgebrochen.
 
 ## Linux-App
 

@@ -148,7 +148,7 @@ private fun MaterialScope.main(content: TileContent, open: Clickable): LayoutEle
             secondaryLabelContent = task.meta?.let { meta ->
                 { text(meta.layoutString, maxLines = 1, color = if (task.overdue) colorScheme.error else colorScheme.onSurfaceVariant) }
             },
-            iconContent = { dot(tileColor(task.color) ?: colorScheme.primary.prop.argb) },
+            iconContent = { dot(tileColor(task.color) ?: colorScheme.primary.staticArgb) },
             width = expand(),
             colors = ButtonColors(
                 containerColor = colorScheme.surfaceContainer,
