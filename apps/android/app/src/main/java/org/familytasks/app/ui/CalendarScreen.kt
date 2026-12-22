@@ -342,7 +342,8 @@ private fun WeeksGrid(
             }
             Text(
                 tr("Tippen öffnet den Tag, langes Drücken legt dort eine Aufgabe an."),
-                Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 96.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // The plus button lies over the right end.
+                Modifier.padding(start = 12.dp, top = 12.dp, end = 88.dp, bottom = 96.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

@@ -308,10 +308,10 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         floatingActionButton = {
             when {
                 selectedTasks.isNotEmpty() -> {}
-                route == "topics" -> FloatingActionButton(onClick = { newTopic = true }) { Icon(Icons.Outlined.Add, tr("Neues Topic")) }
-                route == "calendar" -> FloatingActionButton(onClick = { calendar.newDraft(data.today) }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
+                route == "topics" -> AddButton(onClick = { newTopic = true }) { Icon(Icons.Outlined.Add, tr("Neues Topic")) }
+                route == "calendar" -> AddButton(onClick = { calendar.newDraft(data.today) }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
                 route == "start" && scope == StartScope.MINE || route == "tasks" && taskSearch.value.preset in setOf(TaskPreset.INBOX, TaskPreset.ALL) || topicId != null ->
-                    FloatingActionButton(onClick = { quickAdd = true }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
+                    AddButton(onClick = { quickAdd = true }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
             }
         },
         snackbarHost = {
@@ -423,6 +423,12 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         }
     }
 }
+
+/** The plus button in the accent colour: the main action stands out on every scheme (D-190). */
+@Composable
+private fun AddButton(onClick: () -> Unit, content: @Composable () -> Unit) = FloatingActionButton(
+    onClick, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, content = content,
+)
 
 private fun NavHostController.openTask(id: String) = navigate("task/$id")
 

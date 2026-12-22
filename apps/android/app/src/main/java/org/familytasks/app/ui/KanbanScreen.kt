@@ -33,6 +33,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -183,10 +185,10 @@ fun Kanban(
                 Column(
                     Modifier.width(columnWidth).fillMaxHeight().padding(bottom = 8.dp)
                         .background(
-                            if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            RoundedCornerShape(12.dp),
+                            if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                            RoundedCornerShape(14.dp),
                         )
-                        .border(2.dp, if (highlighted) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(12.dp))
+                        .border(2.dp, if (highlighted) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(14.dp))
                         .onGloballyPositioned { drag.columns[status] = it.boundsInRoot() },
                 ) {
                     Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -257,8 +259,8 @@ fun Kanban(
                 Modifier
                     .offset { (drag.pointer - drag.grab - origin).let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } }
                     .width(width)
-                    .shadow(8.dp, RoundedCornerShape(8.dp)),
-                shape = RoundedCornerShape(8.dp),
+                    .shadow(8.dp, RoundedCornerShape(10.dp)),
+                shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
             ) {
@@ -325,7 +327,7 @@ private fun KanbanCard(
             .semantics {
                 customActions = actions.map { (label, run) -> CustomAccessibilityAction(label) { run(); true } }
             },
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -355,7 +357,8 @@ private fun KanbanCard(
                 if (task.isDone) tr("„{title}“ wieder öffnen", "title" to task.title) else tr("„{title}“ erledigen", "title" to task.title),
                 high = task.priority == 3,
             )
-            Column(Modifier.weight(1f).padding(top = 8.dp)) {
+            // The first title line (21sp) is centred on the 48 dp circle and buttons.
+            Column(Modifier.weight(1f).padding(top = 13.dp, bottom = 10.dp)) {
                 Text(
                     task.title, style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
@@ -371,15 +374,13 @@ private fun KanbanCard(
                         val overdue = it < data.today && !task.isDone
                         Text(describeDay(it, data.today) + (task.dueTime?.let { t -> ", $t" } ?: ""), style = small, color = if (overdue) extra.danger else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    data.fileCounts[task.id]?.let { Text("📎 $it", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    data.commentsByTask[task.id]?.let { Text("💬 ${it.size}", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    task.labelIds.mapNotNull { data.labelsById[it] }.forEach { l ->
-                        Text("#${l.name}", style = small, color = l.color?.let(::parseHexColor) ?: MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    data.fileCounts[task.id]?.let { CountMark(Icons.Outlined.AttachFile, it, tr("{n} Anhänge", "n" to it)) }
+                    data.commentsByTask[task.id]?.let { CountMark(Icons.Outlined.ChatBubbleOutline, it.size, if (it.size == 1) tr("1 Kommentar") else tr("{n} Kommentare", "n" to it.size)) }
+                    task.labelIds.mapNotNull { data.labelsById[it] }.forEach { l -> LabelChip(l.name, l.color) }
                 }
             }
             if (stats != null && stats.total > 0) Box(Modifier.padding(top = 4.dp)) { SubtaskChip(task, stats, unfolded) { unfolded = !unfolded } }
-            task.assigneeId?.let { Box(Modifier.padding(top = 8.dp)) { Initials(data.userName(it), it) } }
+            task.assigneeId?.let { UserAvatar(it, data.userName(it), data.usersById[it]?.avatar, 24.dp, Modifier.padding(top = 12.dp)) }
             if (task.status == TaskStatus.OPEN) {
                 IconButton(onClick = { onMove(TaskStatus.IN_PROGRESS, Int.MAX_VALUE) }) {
                     Icon(Icons.Outlined.PlayArrow, tr("„{title}“ starten (In Arbeit)", "title" to task.title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -399,13 +400,11 @@ private fun KanbanCard(
     }
 }
 
+/** A symbol with a number: attachments or comments of a card. */
 @Composable
-fun Initials(name: String, id: String) {
-    val letters = name.split(' ', '-').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
-    Box(
-        Modifier.padding(top = 10.dp).size(24.dp).background(parseHexColor(colorForId(id)), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(letters, color = androidx.compose.ui.graphics.Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
+private fun CountMark(icon: androidx.compose.ui.graphics.vector.ImageVector, count: Int, says: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, says, Modifier.padding(end = 2.dp).size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$count", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

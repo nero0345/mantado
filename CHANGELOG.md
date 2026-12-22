@@ -2,6 +2,13 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- Web and Linux app, a round of polish: in dark mode, all-day tasks of a project are readable in the calendar and the active menu item stands out. The calendar fits the width of a phone, and the assignee's face sits beside the title. Icons in lists line up at the right edge, Kanban cards are aligned, and quick add floats above the bottom edge (D-189).
+- Linux app: drop-down fields take the colours of the scheme instead of the desktop theme's (D-190).
+- Android: in dark mode the active tab, chosen chips and the plus button stand out. Switches look like those in the web client, labels are coloured chips, attachments and comments have symbols instead of emojis, Kanban cards are aligned, and the sign-in page has the blue header with the logo (D-190).
+- Watch: the list has the blue-grey of the tile instead of purple, and round circles like the phone, red for high priority (D-190).
+
 ## 0.10.13
 
 - Under Account › Devices (web, Linux app and Android) every other device now has a switch for its notifications, for example to turn off the browser's once the app delivers them. The Android app takes over its own settings from the server at each sync. Turning notifications on from another device only works if that device has allowed them itself (D-188).

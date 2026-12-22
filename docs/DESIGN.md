@@ -62,7 +62,7 @@ Dunkelmodus folgt der Systemeinstellung (`prefers-color-scheme`), lässt sich ab
 ## Abstände, Raster, Formen
 
 - Basis **4 px**. Skala: `--space-1` 4, `--space-2` 8, `--space-3` 12, `--space-4` 16, `--space-5` 24, `--space-6` 32, `--space-7` 48.
-- Radien: `--radius-sm` 6 px (Eingaben, Buttons), `--radius-md` 10 px (Karten, Dialoge), `--radius-full` für Chips und Avatare.
+- Radien: `--radius-sm` 8 px (Eingaben, Buttons), `--radius-md` 10 px (Dialoge, Kanban-Karten), `--radius-card` 14 px (Karten, Kalender, Kanban-Spalten), `--radius-full` für Chips und Avatare.
 - Schatten nur für schwebende Elemente (Dialog, Schnell-Erfassung): `--shadow-float`.
 - Touch-Ziele mindestens **44 × 44 px**, die Checkbox hat eine sichtbare Größe von 22 px bei 44 px Trefferfläche.
 - Breakpoints: Handy < 720 px (Bottom-Navigation, Heute/Morgen untereinander), Tablet 720–1099 px (Seitenleiste eingeklappt), Desktop ≥ 1100 px (Seitenleiste 260 px, Heute/Morgen nebeneinander, Detail als Seitenpanel 420 px).
@@ -79,7 +79,7 @@ Dunkelmodus folgt der Systemeinstellung (`prefers-color-scheme`), lässt sich ab
 | **AppShell** | Seitenleiste (Desktop) bzw. Bottom-Navigation (Handy) mit Start, Aufgaben (Zähler der Inbox, D-100), Kalender, Projekte (im Code `topics`, D-099), Einstellungen, dazu der Sync-Status. |
 | **TaskRow** | Runde Checkbox, Titel (umbrochen, D-096) und eine Metazeile mit Chips: Uhrzeit, Datum (rot wenn überfällig), Topic-Punkt mit Name, Labels, Unteraufgaben `2/5`, Priorität (Flagge, Farbe nach Stufe), Zahl der Kommentare (Sprechblase, D-123), Avatar des Zuständigen bzw. Badge „delegiert an X“ / „von X“. Antippen öffnet das Detail, die Checkbox hakt ab. |
 | **DaySection** | Überschrift („Heute“, „Morgen“, „Überfällig“), Datum klein daneben, Anzahl offener Aufgaben. Leerer Zustand mit kurzem Satz. |
-| **QuickAdd** | Am unteren Rand angeheftet: Eingabefeld „Neue Aufgabe …“, Ziel-Chips (Heute / Morgen / Nächste Woche / Ohne Datum) und auf Start und unter „Aufgaben“ (Inbox, Alle) ein Chip für das Projekt (D-098). Am Handy eingeklappt, bis man tippt (D-096); beim Tippen schließt ein „×“ die Erfassung. Mit gewähltem Projekt in dessen Farbe getönt (D-102). Enter legt an, das Feld bleibt fokussiert für die nächste Aufgabe. |
+| **QuickAdd** | Schwebt als Karte am unteren Rand (D-189): Eingabefeld „Neue Aufgabe …“, Ziel-Chips (Heute / Morgen / Nächste Woche / Ohne Datum) und auf Start und unter „Aufgaben“ (Inbox, Alle) ein Chip für das Projekt (D-098). Am Handy eingeklappt, bis man tippt (D-096); beim Tippen schließt ein „×“ die Erfassung. Mit gewähltem Projekt in dessen Farbe getönt (D-102). Enter legt an, das Feld bleibt fokussiert für die nächste Aufgabe. |
 | **TaskDetail** | Seitenpanel (Desktop) bzw. Vollbild-Sheet (Handy). Titel, Status (Segmente Offen / In Arbeit / Erledigt), Datum, Uhrzeit, Dauer, Ort, Priorität, Topic, Zuständig, Labels, Beschreibung, Unteraufgaben als Checkliste mit Eingabezeile, Anhänge, Kommentare (Avatar, Name, Zeit, darunter der Text; eigene mit Bearbeiten und Löschen, Eingabefeld unten), Meta (Ersteller, erledigt am, Verschiebe-Zähler). Felder ohne Recht sind sichtbar, aber gesperrt, mit Hinweis „Nur {Ersteller} kann das ändern“. |
 | **ShoppingList** | Projekt im Einkaufsmodus (D-124): Eingabezeile „Was fehlt?“, große Zeilen mit großem Kreis, ein Tipp auf die ganze Zeile hakt ab. Erledigte stehen durchgestrichen und gedämpft unter „Erledigt n“ mit „Erledigte entfernen“. Rechts ein Pfeil zu den Details. Im Web steht vor dem Namen ein Einkaufswagen statt des Farbpunkts, die Werkzeugleiste entfällt. |
 | **Button** | `primary` (Mantado-Blau gefüllt), `secondary` (Rahmen), `ghost` (nur Text/Icon), `danger`. Höhe 40 px, Icon-Buttons 44 × 44 px. |
@@ -109,7 +109,7 @@ Neben dem Logo gibt es einen zweiten, versteckten Manta (D-117), bewusst anders 
 
 ## Wear OS (Ausblick)
 
-Schwarzer Hintergrund und Pastellblau `#A9CDE3` als Akzent. Eine Liste „Heute“ mit großen Checkboxen und eine Diktat-Taste als Hauptaktion. Die Kachel zeigt die Anzahl offener Aufgaben und die nächsten drei Titel.
+Schwarzer Hintergrund, Karten in Blaugrau (`#1A2632`) und Pastellblau `#A9CDE3` als Akzent. Eine Liste „Heute“ mit runden Kreisen links wie auf dem Handy (D-190) und eine Diktat-Taste als Hauptaktion. Die Kachel zeigt die Anzahl offener Aufgaben und die nächsten drei Titel.
 
 ## Logo und Icons
 

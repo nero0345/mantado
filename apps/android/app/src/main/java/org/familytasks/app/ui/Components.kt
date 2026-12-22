@@ -2,6 +2,7 @@ package org.familytasks.app.ui
 
 // Building blocks shared by the screens: task row, postpone menu, pickers, segmented control.
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,13 +16,19 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EditCalendar
@@ -45,9 +52,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -64,12 +68,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -207,18 +213,21 @@ fun TaskRow(
             val meta = buildList {
                 val overdue = task.dueDate != null && task.dueDate < data.today && !task.isDone
                 if (showDate && task.dueDate != null) add(MetaItem(describeDay(task.dueDate, data.today), if (overdue) extra.danger else null))
-                task.dueTime?.let { add(MetaItem(it)) }
+                task.dueTime?.let { add(MetaItem(it, icon = Icons.Outlined.Schedule)) }
                 if (task.status == "in_progress") add(MetaItem(tr("in Arbeit"), extra.info))
                 if (showTopic) task.topicId?.let { id -> data.topicsById[id]?.let { add(MetaItem(it.name, icon = topicIconVector(it.icon))) } }
                 if (task.assigneeId != null && task.assigneeId != me) add(MetaItem(tr("an {name}", "name" to data.userName(task.assigneeId)), extra.info, person = task.assigneeId))
                 if (task.assigneeId == me && task.creatorId != me) add(MetaItem(tr("von {name}", "name" to data.userName(task.creatorId))))
-                data.fileCounts[task.id]?.let { add(MetaItem("📎 $it")) }
-                data.commentsByTask[task.id]?.let { add(MetaItem("💬 ${it.size}")) }
+                data.fileCounts[task.id]?.let { add(MetaItem("$it", icon = Icons.Outlined.AttachFile, says = tr("{n} Anhänge", "n" to it))) }
+                data.commentsByTask[task.id]?.let { add(MetaItem("${it.size}", icon = Icons.Outlined.ChatBubbleOutline, says = if (it.size == 1) tr("1 Kommentar") else tr("{n} Kommentare", "n" to it.size))) }
                 if (task.postponeCount > 0) add(MetaItem(tr("{n}× verschoben", "n" to task.postponeCount), if (task.postponeCount >= 3) extra.warning else null))
-                task.labelIds.mapNotNull { data.labelsById[it] }.forEach { add(MetaItem("#${it.name}")) }
             }
-            if (meta.isNotEmpty() || task.priority > 0 || task.recurrence != null) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val labels = task.labelIds.mapNotNull { data.labelsById[it] }
+            if (labels.isNotEmpty() || meta.isNotEmpty() || task.priority > 0 || task.recurrence != null) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (task.priority > 0) {
                         val color = when (task.priority) { 3 -> extra.danger; 2 -> extra.warning; else -> extra.info }
                         Icon(Icons.Outlined.Flag, tr("Priorität {n}", "n" to task.priority), Modifier.size(16.dp), tint = color)
@@ -229,11 +238,12 @@ fun TaskRow(
                     meta.forEach { m ->
                         val tint = m.color ?: MaterialTheme.colorScheme.onSurfaceVariant
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            m.icon?.let { Icon(it, null, Modifier.padding(end = 3.dp).size(14.dp), tint = tint) }
+                            m.icon?.let { Icon(it, m.says, Modifier.padding(end = 3.dp).size(14.dp), tint = tint) }
                             m.person?.let { UserAvatar(it, data.userName(it), data.usersById[it]?.avatar, 16.dp, Modifier.padding(end = 4.dp)) }
                             Text(m.text, style = MaterialTheme.typography.bodyMedium, color = tint)
                         }
                     }
+                    labels.forEach { LabelChip(it.name, it.color) }
                 }
             }
         }
@@ -291,7 +301,17 @@ fun SubtaskList(subtasks: List<Task>, onOpen: () -> Unit, onToggle: (Task) -> Un
     }
 }
 
-private data class MetaItem(val text: String, val color: androidx.compose.ui.graphics.Color? = null, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null, val person: String? = null)
+private data class MetaItem(val text: String, val color: androidx.compose.ui.graphics.Color? = null, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null, val person: String? = null, val says: String? = null)
+
+/** A label as a small chip in its colour, as in the web client. */
+@Composable
+fun LabelChip(name: String, hex: String?) {
+    val color = hex?.let { shownColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        name, Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 1.dp),
+        style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+    )
+}
 
 private const val STRIPE_WIDTH = 4
 private const val SWIPE_TRIGGER = 80
@@ -408,19 +428,35 @@ fun TimePickDialog(initial: String?, onDismiss: () -> Unit, allowClear: Boolean 
     )
 }
 
-/** compact: without the check mark, so four short labels fit on a phone. */
+/**
+ * A switch between a few views or values: a track with the chosen option lifted, as in the web
+ * client (D-190). compact: less room at the sides, so four short labels fit on a phone.
+ */
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                icon = { if (!compact) SegmentedButtonDefaults.Icon(value == selected) },
-                contentPadding = if (compact) androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp) else SegmentedButtonDefaults.ContentPadding,
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            )
+    val colors = MaterialTheme.colorScheme
+    val lifted = if (LocalDarkTheme.current) colors.secondaryContainer else colors.surfaceContainerLowest
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surfaceContainer)
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(12.dp)).padding(3.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        options.forEach { (value, label) ->
+            val active = value == selected
+            val fill by animateColorAsState(if (active) lifted else lifted.copy(alpha = 0f), label = "segment")
+            Box(
+                Modifier.weight(1f).heightIn(min = 42.dp)
+                    .then(if (active) Modifier.shadow(1.dp, RoundedCornerShape(9.dp)) else Modifier)
+                    .clip(RoundedCornerShape(9.dp)).background(fill)
+                    .selectable(active, role = Role.RadioButton) { onSelect(value) }
+                    .padding(horizontal = if (compact) 2.dp else 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
+                    color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                )
+            }
         }
     }
 }

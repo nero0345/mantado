@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,8 +46,16 @@ private enum class Mode { LOGIN, INVITE, LOCAL }
 
 @Composable
 fun LoginScreen() {
-    Scaffold { padding -> LoginForm(Modifier.padding(padding), connect = false) {} }
+    Scaffold(topBar = { WaveHeader("Mantado", tr("Teilen. Erinnern. Abhaken.")) { HeaderLogo() } }) { padding -> LoginForm(Modifier.padding(padding), connect = false) {} }
 }
+
+/** The white manta of the app icon, on the blue of the header. */
+@Composable
+private fun HeaderLogo() = androidx.compose.foundation.Image(
+    androidx.compose.ui.res.painterResource(org.familytasks.app.R.drawable.ic_launcher_foreground), null,
+    // The drawing keeps the margin of an adaptive icon; most of it is cropped.
+    Modifier.size(56.dp).graphicsLayer { scaleX = 1.5f; scaleY = 1.5f },
+)
 
 /**
  * A local account (D-113) connects to a server: same form, but on success its data moves into
@@ -132,7 +142,6 @@ private fun LoginForm(modifier: Modifier, connect: Boolean, onDone: () -> Unit) 
         modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (!connect) Text("Mantado", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
         Text(
             when {
                 mode == Mode.LOCAL -> tr("Mantado läuft dann nur auf diesem Handy und deiner Uhr, ohne Server. Später kannst du ein Server-Konto verbinden und alles übertragen.")

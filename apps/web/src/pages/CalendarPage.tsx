@@ -225,7 +225,7 @@ export function CalendarPage({ mode: rawMode, date: rawDate }: { mode: string; d
 
 function blockStyle(task: Task, ctx: RowContext): CSSProperties {
   const topic = task.topic_id ? ctx.topics.get(task.topic_id) : undefined;
-  return { '--event-color': shownColor(topic?.color, 'var(--primary)'), '--event-solid': topic?.color ?? 'var(--primary)' } as CSSProperties;
+  return { '--event-color': shownColor(topic?.color, 'var(--primary)'), '--event-solid': topic?.color ?? 'var(--primary)', '--on-event': topic ? '#fff' : 'var(--on-primary)' } as CSSProperties;
 }
 
 function EventLabel({ task, ctx, time }: { task: Task; ctx: RowContext; time?: string }) {

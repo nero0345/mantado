@@ -223,7 +223,7 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
                 item {
                     Segmented(
                         listOf(TopicSort.MANUAL to tr("Eigene"), TopicSort.DATE to tr("Datum"), TopicSort.PRIORITY to tr("Priorität")),
-                        sort, { sort = it }, Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        sort, { sort = it }, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
                     )
                 }
                 if (list.open.isEmpty()) item { EmptyHint(if (filter.active) tr("Keine offenen Aufgaben für diesen Filter.") else tr("Keine offenen Aufgaben.")) }

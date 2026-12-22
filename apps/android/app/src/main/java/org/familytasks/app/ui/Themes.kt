@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -58,12 +59,29 @@ object Themes {
 fun ColorTheme.materialColors(): ColorScheme {
     val c = this
     val base = if (dark) darkColorScheme() else lightColorScheme()
+    // In the dark schemes nav-active is nearly the colour of the bars and dialogs; what is chosen
+    // is lifted with the primary colour, by the same share as in the web client (D-190).
+    val chosen = if (dark) lerp(c["nav-active"], c["primary"], 0.22f) else c["nav-active"]
     return base.copy(
         primary = c["primary"],
         onPrimary = c["on-primary"],
         primaryContainer = c["primary-soft"],
         onPrimaryContainer = c["primary-strong"],
-        secondaryContainer = c["nav-active"],
+        // Material's own secondary and tertiary are purple; the label of the active tab uses secondary.
+        secondary = c["primary"],
+        onSecondary = c["on-primary"],
+        tertiary = c["info"],
+        onTertiary = c["on-primary"],
+        tertiaryContainer = c["primary-soft"],
+        onTertiaryContainer = c["primary-strong"],
+        surfaceTint = c["primary"],
+        surfaceBright = c["surface"],
+        surfaceDim = c["bg"],
+        inverseSurface = c["text"],
+        inverseOnSurface = c["bg"],
+        onError = c["on-primary"],
+        onErrorContainer = c["danger"],
+        secondaryContainer = chosen,
         onSecondaryContainer = c["on-nav-active"],
         background = c["bg"],
         onBackground = c["text"],
@@ -72,7 +90,8 @@ fun ColorTheme.materialColors(): ColorScheme {
         surfaceContainerLowest = c["surface"],
         surfaceContainerLow = c["surface"],
         surfaceContainer = c["surface-2"],
-        surfaceContainerHigh = c["surface-2"],
+        // Dialogs and pickers: on surface-2 the frames of chips would not show.
+        surfaceContainerHigh = c["surface"],
         surfaceContainerHighest = c["surface-3"],
         surfaceVariant = c["surface-2"],
         onSurfaceVariant = c["text-muted"],

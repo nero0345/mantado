@@ -275,6 +275,8 @@ export function TaskRow({
             </span>
           </button>
           <span className="task-row__end">
+            {/* First, so its hidden slot leaves no gap at the right edge. */}
+            {!done && <PostponeMenu task={task} className="task-row__postpone" />}
             {stats && stats.total > 0 && (
               <SubtaskToggle task={task} done={stats.done} total={stats.total} open={unfolded} onToggle={() => setUnfolded(!unfolded)} />
             )}
@@ -289,7 +291,6 @@ export function TaskRow({
                 <UserRoundPlus size={15} />
               </button>
             )}
-            {!done && <PostponeMenu task={task} className="task-row__postpone" />}
             {action}
           </span>
         </div>

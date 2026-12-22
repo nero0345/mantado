@@ -19,6 +19,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +48,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.Hyphens
@@ -60,10 +66,12 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.CheckboxButton
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
@@ -155,6 +163,21 @@ fun WatchTheme(content: @Composable () -> Unit) {
             onPrimary = Color(0xFF13202C),
             primaryContainer = Color(0xFF22384D),
             onPrimaryContainer = Color(0xFFC6DEEC),
+            primaryDim = Color(0xFF8FB8D1),
+            // The same blue-grey as the tile (TodayTileService) instead of the library's purple.
+            secondary = Color(0xFFC6DEEC),
+            secondaryDim = Color(0xFFA9CDE3),
+            secondaryContainer = Color(0xFF22384D),
+            onSecondary = Color(0xFF13202C),
+            onSecondaryContainer = Color(0xFFC6DEEC),
+            surfaceContainerLow = Color(0xFF13202C),
+            surfaceContainer = Color(0xFF1A2632),
+            surfaceContainerHigh = Color(0xFF22384D),
+            onSurface = Color(0xFFE6EEF4),
+            onSurfaceVariant = Color(0xFF9DB0BF),
+            outline = Color(0xFF6F879B),
+            outlineVariant = Color(0xFF2E4254),
+            error = Color(0xFFFF8A80),
         ),
         content = content,
     )
@@ -275,7 +298,8 @@ private fun TodayList(
                     Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 ) {
-                    FilledTonalIconButton(onClick = onDictate) {
+                    // Speaking is the main way in, so it carries the accent colour.
+                    FilledIconButton(onClick = onDictate) {
                         Icon(painterResource(R.drawable.ic_mic), contentDescription = tr("Neue Aufgabe diktieren"))
                     }
                     FilledTonalIconButton(onClick = onType) {
@@ -482,10 +506,18 @@ private fun CapturedScreen(s: Screen.Captured, onAnother: () -> Unit, onDone: ()
 private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit) {
     val meta = watchMeta(task, today)
     val overdue = isOverdue(task, today) && !task.done
-    CheckboxButton(
-        checked = task.done,
-        onCheckedChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
+    Button(
+        onClick = { onChange(!task.done) },
+        // Still a check box for TalkBack.
+        modifier = Modifier.fillMaxWidth().semantics {
+            role = Role.Checkbox
+            toggleableState = ToggleableState(task.done)
+        },
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = if (task.done) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        ),
+        icon = { TaskCircle(task) },
         secondaryLabel = meta?.let {
             {
                 // The project symbol in its colour, as on the phone (D-171); a project without a
@@ -512,6 +544,23 @@ private fun TaskItem(task: WatchTask, today: String, onChange: (Boolean) -> Unit
             // Long German words ("Geburtstagsgeschenk") break with a hyphen, not anywhere.
             style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto),
         )
+    }
+}
+
+/** The round tick of the phone and the web: filled when done, red for priority 3. */
+@Composable
+private fun TaskCircle(task: WatchTask) {
+    val colors = MaterialTheme.colorScheme
+    val ring = when {
+        task.done -> colors.primary
+        task.priority == 3 -> colors.error
+        else -> colors.outline
+    }
+    Box(
+        Modifier.size(24.dp).background(if (task.done) colors.primary else Color.Transparent, CircleShape).border(2.dp, ring, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (task.done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.onPrimary)
     }
 }
 

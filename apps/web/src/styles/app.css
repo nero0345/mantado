@@ -204,6 +204,28 @@ button {
   background: transparent;
 }
 
+/* Drawn here, not by the system: WebKitGTK (the Linux app) paints a select in the GTK theme's
+   colours instead of the scheme's. The arrow is two small triangles in the text colour (D-190). */
+select.input {
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.input:focus {
+  background-color: var(--surface);
+}
+
+select.input:disabled {
+  background-image: none;
+}
+
 .input--area {
   resize: vertical;
   min-height: 80px;
@@ -328,7 +350,7 @@ button {
   min-height: 34px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
   color: var(--text-muted);
   font-size: var(--font-sm);
@@ -340,6 +362,11 @@ button {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+/* On dark the chosen option is lifted by light; --surface would look sunk in. */
+:root[data-theme='dark'] .segmented button.is-active {
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface-2));
 }
 
 .segmented button:disabled {
@@ -642,6 +669,11 @@ button {
   background: var(--nav-active);
   color: var(--on-nav-active);
   font-weight: 600;
+}
+
+/* --nav-active is nearly the colour of the sidebar in the dark schemes. */
+:root[data-theme='dark'] .nav-link.is-active {
+  background: color-mix(in srgb, var(--primary) 22%, var(--nav-active));
 }
 
 .nav-link__label {
@@ -1548,16 +1580,17 @@ button {
 /* ---------- quick add ---------- */
 
 .quick-add {
+  /* A floating card; the last shadow hides the list in the gap below it. */
+  --qa-gap: calc(var(--space-3) + env(safe-area-inset-bottom));
+  --qa-shadow: var(--shadow-float), 0 var(--qa-gap) 0 0 var(--bg);
   position: sticky;
-  bottom: 0;
-  margin: auto calc(-1 * var(--space-3)) 0;
+  bottom: var(--qa-gap);
+  margin: auto calc(-1 * var(--space-3)) var(--qa-gap);
   padding: var(--space-3);
-  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
   background: var(--surface);
   border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  box-shadow: var(--shadow-float);
+  border-radius: var(--radius-card);
+  box-shadow: var(--qa-shadow);
   z-index: 5;
 }
 
@@ -1565,7 +1598,7 @@ button {
 .quick-add--topic {
   border-color: var(--qa-color);
   background: color-mix(in srgb, var(--qa-color) 12%, var(--surface));
-  box-shadow: inset 4px 0 0 var(--qa-color), var(--shadow-float);
+  box-shadow: inset 4px 0 0 var(--qa-color), var(--qa-shadow);
 }
 
 .quick-add--topic .quick-add__icon {
@@ -2399,7 +2432,7 @@ button {
   /* White text: the colour as chosen, not the lighter dark-mode variant (D-171). */
   background: var(--event-solid, var(--event-color));
   border-left: none;
-  color: var(--on-primary);
+  color: var(--on-event, var(--on-primary));
 }
 
 .event--allday:hover {
@@ -2415,7 +2448,7 @@ button {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--surface);
   overflow: hidden;
 }
@@ -2470,6 +2503,16 @@ button {
   padding: 3px 6px;
 }
 
+/* Without a time the avatar sits beside the title instead of pushing it down a line. */
+.event--cell.event--allday {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.event--cell.event--allday .avatar {
+  order: 3;
+}
+
 /* The time gets its own line ("gegen 17:00" is a hint, not a slot), the title the full width. */
 .event--cell .event__time {
   order: 0;
@@ -2483,6 +2526,10 @@ button {
 .event--cell .event__title {
   order: 2;
   flex-basis: 100%;
+}
+
+.event--cell.event--allday .event__title {
+  flex-basis: 0;
 }
 
 .event--cell .event__title {
@@ -3236,12 +3283,12 @@ button.popover__item:hover {
 
   /* Sits directly on top of the bottom navigation (61px + safe area). */
   .quick-add {
+    --qa-shadow: var(--shadow-float);
     bottom: calc(61px + env(safe-area-inset-bottom));
     margin-top: auto;
     margin-bottom: calc(61px + env(safe-area-inset-bottom));
     padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     border-radius: var(--radius-md);
-    border-bottom: 1px solid var(--border);
   }
 
   /* Folded: only the text field and the chosen target. Targets and button appear while typing. */
@@ -3415,6 +3462,31 @@ button.popover__item:hover {
     width: 100%;
   }
 
+  /* The whole period fits beside the arrows. */
+  .cal-nav__title {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    margin-left: 0;
+    padding: 0;
+    font-size: var(--font-sm);
+    white-space: normal;
+  }
+
+  .cal-nav__title svg {
+    display: none;
+  }
+
+  .cal-header .segmented {
+    flex: 1 1 auto;
+  }
+
+  .cal-header .segmented button {
+    flex: 1;
+    padding: 0 var(--space-2);
+    white-space: nowrap;
+  }
+
   /* Phones keep the overview of whole weeks, just smaller (D-093). */
   .cal-weeks {
     margin: 0 calc(-1 * var(--space-2));
@@ -3492,7 +3564,7 @@ button.popover__item:hover {
   padding: var(--space-3);
   background: var(--surface-2);
   border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   transition: border-color var(--duration), background var(--duration);
 }
 
@@ -3550,10 +3622,10 @@ button.popover__item:hover {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  padding: var(--space-1);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: grab;
 }
 
@@ -3561,7 +3633,7 @@ button.popover__item:hover {
 .kanban-card__check {
   width: 36px;
   height: 36px;
-  margin: -6px 0 -6px -6px;
+  margin: 0;
 }
 
 .kanban-card__start {
@@ -3594,8 +3666,9 @@ button.popover__item:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: 0;
+  gap: 2px;
+  /* 6 + 24 + 6: the first title line is centred on the 36px check box and icons. */
+  padding: 6px 0;
   text-align: left;
   background: none;
   border: none;
@@ -3612,7 +3685,8 @@ button.popover__item:hover {
 .kanban-card__end {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  min-height: 36px;
+  gap: 0;
 }
 
 /* Phones: one column over the full width, swiped sideways; the tabs show where you are. */
@@ -4307,4 +4381,13 @@ a.btn--primary {
 /* While several tasks are selected, the bar takes the place of quick add. */
 .shell:has(.bulk-bar) .quick-add {
   visibility: hidden;
+}
+
+/* Very narrow phones: all five tabs fit. */
+@media (max-width: 360px) {
+  .nav-link {
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: 10px;
+  }
 }
