@@ -1,6 +1,21 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * vite-plugin-pwa 2.0.0 still builds the service worker with `inlineDynamicImports`, which Vite 8
+ * has replaced by `codeSplitting: false`. Same result, without the deprecated option. Can go once
+ * the plugin does it itself.
+ */
+const serviceWorkerInOneFile: Plugin = {
+  name: 'mantado:service-worker-in-one-file',
+  config(config) {
+    const output = config.build?.rolldownOptions?.output ?? config.build?.rollupOptions?.output;
+    if (!output || Array.isArray(output) || !output.inlineDynamicImports) return;
+    delete output.inlineDynamicImports;
+    output.codeSplitting = false;
+  },
+};
 
 export default defineConfig({
   plugins: [
@@ -16,6 +31,7 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        buildPlugins: { vite: [serviceWorkerInOneFile] },
       },
       manifest: {
         name: 'Mantado',
