@@ -20,6 +20,8 @@ const idParams = { type: 'object', required: ['id'], properties: { id: { type: '
 export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
   const { db, now } = ctx;
   const nowIso = () => new Date(now()).toISOString();
+  // Same limit as the login: these routes check a password.
+  const rateLimit = { max: ctx.config.loginRateLimitPerMinute, timeWindow: '1 minute' };
   const notifyAll = () => ctx.bus.notify(loadAllUsers(db).keys());
 
   app.get('/me', async (request) => userToMe(request.auth!.user, ctx.config.timezone));
@@ -64,7 +66,7 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
 
   app.post<{ Body: { current_password: string; new_password: string; revoke_other_devices?: boolean } }>(
     '/me/password',
-    { schema: { body: ref('ChangePasswordRequest') } },
+    { schema: { body: ref('ChangePasswordRequest') }, config: { rateLimit } },
     async (request, reply) => {
       const { user, device } = request.auth!;
       const { current_password, new_password, revoke_other_devices = true } = request.body;
@@ -144,7 +146,7 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
   // ---------- invites ----------
 
   // "Alles löschen" (D-178): tasks, projects and shopping lists of everyone; accounts stay.
-  app.post<{ Body: { password: string } }>('/wipe', { schema: { body: ref('WipeRequest') } }, async (request) => {
+  app.post<{ Body: { password: string } }>('/wipe', { schema: { body: ref('WipeRequest') }, config: { rateLimit } }, async (request) => {
     requireAdmin(request);
     const me = request.auth!.user;
     if (!(await verifyPassword(request.body.password, me.password_hash))) throw forbidden('password is wrong');

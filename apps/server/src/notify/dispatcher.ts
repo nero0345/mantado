@@ -11,6 +11,7 @@
 // sync; an open event stream is woken up at once. Reminders are not put there: the app plans
 // them itself with exact alarms, from its local data (concept: "lokal am Gerät geplant").
 // A reminder snoozed in the browser (D-112) comes back to that one device.
+// Reminders a push service did not take for the moment are tried again for a while (D-199).
 import {
   dailySummary,
   describeDue,
@@ -38,6 +39,8 @@ import type { PushSender, SendResult } from './push.ts';
 export const TICK_INTERVAL_MS = 15_000;
 const MAX_LATE_MS = 30 * 60_000;
 const FIRST_LOOKBACK_MS = 60_000;
+/** Waiting times before each further attempt of a reminder, about 18 minutes in all. */
+const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 300_000, 600_000];
 
 export interface Logger {
   warn(obj: object, msg: string): void;
@@ -70,6 +73,17 @@ interface Job {
   message: (lang: Lang) => NotificationMessage;
   ttlSeconds: number;
   urgency: 'normal' | 'high';
+  /** Reminders only: the job as of now for another attempt, null if it is no longer wanted (done, moved, ...). */
+  rebuild?: (access: AccessContext, now: number) => Job | null;
+  /** Failed attempts before this one. */
+  failed?: number;
+}
+
+interface Retry {
+  deviceId: string;
+  rebuild: NonNullable<Job['rebuild']>;
+  failed: number;
+  nextAt: number;
 }
 
 const deviceLang = (device: DeviceRow): Lang => (isLang(device.language) ? device.language : 'de');
@@ -80,6 +94,8 @@ const DELIVERABLE = `revoked_at IS NULL AND notifications_enabled = 1
 export class Notifier {
   private readonly deps: NotifierDeps;
   private running = false;
+  /** Reminders to try again, by device and key. In memory only: lost on a restart, like before D-199. */
+  private readonly retries = new Map<string, Retry>();
   /** Set by the app: wakes the event stream of a device that has new messages. */
   wake: (deviceId: string) => void = () => {};
 
@@ -98,6 +114,7 @@ export class Notifier {
       await this.dismiss(now, stats);
       // Each stage and each job on its own (D-129): one bad record of one user must not stop
       // notifications for the whole household.
+      for (const job of this.stage('retries', () => this.retryJobs(access, now))) await this.deliverSafely(job, now, stats);
       const jobs = [...this.stage('changes', () => this.changeJobs(access, now)), ...this.stage('reminders', () => this.reminderJobs(access, now))];
       for (const job of jobs) await this.deliverSafely(job, now, stats);
       for (const job of this.stage('snoozes', () => this.snoozeJobs(access, now))) await this.deliverSafely(job, now, stats);
@@ -242,9 +259,15 @@ export class Notifier {
     setMeta(db, 'reminders_checked_until', String(now));
     if (now <= from) return [];
 
-    const tasks = (
-      db.prepare("SELECT * FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND status != 'done'").all() as Row[]
-    ).map(taskFromRow);
+    return this.planReminders(access, from, now);
+  }
+
+  /** Reminders due in (from, to] of everyone, or only of one user and task. */
+  private planReminders(access: AccessContext, from: number, to: number, only?: { userId: string; taskId: string }): Job[] {
+    const { db, config } = this.deps;
+    const open = "SELECT * FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND status != 'done'";
+    const rows = only ? db.prepare(`${open} AND id = ?`).all(only.taskId) : db.prepare(open).all();
+    const tasks = (rows as Row[]).map(taskFromRow);
     const itemsByUser = new Map<string, Map<string, ReminderItem[] | null>>();
     for (const r of db.prepare('SELECT task_id, user_id, items FROM task_reminders').all() as Row[]) {
       const map = itemsByUser.get(String(r.user_id)) ?? new Map<string, ReminderItem[] | null>();
@@ -254,7 +277,7 @@ export class Notifier {
 
     const jobs: Job[] = [];
     for (const user of access.users.values()) {
-      if (user.disabled_at) continue;
+      if (user.disabled_at || (only && user.id !== only.userId)) continue;
       const visible = new Map<string, Task>();
       for (const t of tasks) {
         const level = access.taskAccess(t, user.id);
@@ -269,7 +292,7 @@ export class Notifier {
       // Planned task by task: an unplannable record (e.g. a broken date) only loses its own reminder.
       const planned = [...visible.values()].flatMap((task) => {
         try {
-          return remindersBetween([task], items, user.id, prefs, config.timezone, from, now);
+          return remindersBetween([task], items, user.id, prefs, config.timezone, from, to);
         } catch (err) {
           this.deps.log.warn({ user: user.id, task: task.id, err: String(err) }, 'reminder skipped');
           return [];
@@ -283,10 +306,31 @@ export class Notifier {
           message: (lang) => reminderMessage(visible.get(r.task_id)!, r.key, r.fire_at, config.timezone, lang),
           ttlSeconds: 3600,
           urgency: 'high',
+          rebuild: (current) =>
+            this.planReminders(current, r.fire_at - 1, r.fire_at, { userId: user.id, taskId: r.task_id }).find((j) => j.key === r.key) ?? null,
         });
       }
     }
     return jobs;
+  }
+
+  /** Reminders whose next attempt is due, planned afresh from the current data. */
+  private retryJobs(access: AccessContext, now: number): Job[] {
+    const jobs: Job[] = [];
+    for (const [id, retry] of this.retries) {
+      if (retry.nextAt > now) continue;
+      this.retries.delete(id); // back in if this attempt fails as well
+      const job = retry.rebuild(access, now);
+      if (job) jobs.push({ ...job, deviceId: retry.deviceId, failed: retry.failed });
+    }
+    return jobs;
+  }
+
+  private planRetry(device: DeviceRow, job: Job, now: number): void {
+    const failed = job.failed ?? 0;
+    const delay = RETRY_DELAYS_MS[failed];
+    if (!job.rebuild || delay === undefined) return;
+    this.retries.set(`${device.id}|${job.key}`, { deviceId: device.id, rebuild: job.rebuild, failed: failed + 1, nextAt: now + delay });
   }
 
   // ------------------------------------------------------------------ morning summary
@@ -403,6 +447,11 @@ export class Notifier {
       message: (lang) => reminderMessage(taskToWire(task, level), String(row.tag), now, config.timezone, lang),
       ttlSeconds: 3600,
       urgency: 'high',
+      rebuild: (current, later) => {
+        const again: Job[] = [];
+        this.snoozeJob(current, row, later, again);
+        return again[0] ?? null;
+      },
     });
   }
 
@@ -437,6 +486,7 @@ export class Notifier {
       } else {
         log.warn({ device: device.id, status: result.status, error: result.error }, 'push delivery failed');
         stats.failed++;
+        if (result.temporary) this.planRetry(device, job, now);
       }
     }
   }

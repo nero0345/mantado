@@ -36,10 +36,19 @@ interface Candidate {
 
 const TABLES = ['users', 'topics', 'labels', 'tasks', 'attachments', 'comments'] as const;
 
-export function parseCursor(cursor: string | null): number | null {
-  if (cursor === null) return null;
-  const n = Number(cursor);
-  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+export interface Cursor {
+  seq: number;
+  /** Set within a full download that has not passed purge_seq yet: the purge_seq it started from. */
+  fullSince: number | null;
+}
+
+/** "<seq>", or "<seq>:<purge_seq>" between the pages of a full download (D-199). Opaque to clients. */
+export function parseCursor(cursor: string | null): Cursor | null {
+  const m = /^(\d+)(?::(\d+))?$/.exec(cursor ?? '');
+  if (!m) return null;
+  const seq = Number(m[1]);
+  const fullSince = m[2] === undefined ? null : Number(m[2]);
+  return Number.isSafeInteger(seq) && (fullSince === null || Number.isSafeInteger(fullSince)) ? { seq, fullSince } : null;
 }
 
 export function pull(
@@ -52,13 +61,16 @@ export function pull(
 ): PullResult {
   let cursor = parseCursor(rawCursor);
   let reset = false;
-  // Tombstones older than the cursor were purged: the client could keep stale records forever.
-  if (cursor !== null && cursor < Number(getMeta(db, 'purge_seq') ?? 0)) {
+  // Tombstones newer than the cursor were purged: the client could keep stale records forever.
+  // Not so for a client in the middle of a full download that began after that purge: it never
+  // got those records, and starting over would hand it the first page again and again (D-199).
+  const purgeSeq = Number(getMeta(db, 'purge_seq') ?? 0);
+  if (cursor !== null && cursor.seq < purgeSeq && cursor.fullSince !== purgeSeq) {
     cursor = null;
     reset = true;
   }
   const initial = cursor === null;
-  const from = cursor ?? 0;
+  const from = cursor?.seq ?? 0;
 
   const candidates: Candidate[] = [];
   for (const kind of TABLES) {
@@ -80,7 +92,9 @@ export function pull(
   candidates.sort((a, b) => a.seq - b.seq);
   const hasMore = candidates.length > limit;
   const page = candidates.slice(0, limit);
-  const nextCursor = hasMore ? page[page.length - 1]!.seq : currentSeq(db);
+  const nextSeq = hasMore ? page[page.length - 1]!.seq : currentSeq(db);
+  // Below purge_seq only a full download gets this far.
+  const nextCursor = nextSeq < purgeSeq ? `${nextSeq}:${purgeSeq}` : String(nextSeq);
 
   const items: SyncItem[] = [];
   for (const c of page) {
@@ -98,7 +112,7 @@ export function pull(
     forcedItems.push(currentItem(db, access, userId, ref));
   }
 
-  return { items: [...forcedItems, ...items], cursor: String(nextCursor), hasMore, reset };
+  return { items: [...forcedItems, ...items], cursor: nextCursor, hasMore, reset };
 }
 
 function toItem(access: AccessContext, userId: string, c: Candidate, initial: boolean): SyncItem | null {

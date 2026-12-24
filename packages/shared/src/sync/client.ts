@@ -113,6 +113,7 @@ export class SyncClient {
     await this.write(entity, id, fields);
   }
 
+  /** Deletes a record; one that is already gone (deleted elsewhere meanwhile) is fine (D-199). */
   async remove(entity: WritableEntity, id: string): Promise<void> {
     await this.write(entity, id, { deleted_at: new Date(this.now()).toISOString() });
   }
@@ -182,9 +183,12 @@ export class SyncClient {
   ): Promise<void> {
     await this.init();
     await this.storage.transaction(async () => {
-      const hlc = this.clock.now();
       const existing = base ?? ((await this.storage.getRecord(entity, id)) as EntityRecordMap[E] | undefined);
-      if (!existing) throw new Error(`Unknown ${entity} ${id}`);
+      if (!existing) {
+        if ((fields as { deleted_at?: unknown }).deleted_at) return;
+        throw new Error(`Unknown ${entity} ${id}`);
+      }
+      const hlc = this.clock.now();
       const merged = applyFields(existing, fields);
       if ((merged as { deleted_at?: unknown }).deleted_at) {
         await this.storage.deleteRecord(entity, id);

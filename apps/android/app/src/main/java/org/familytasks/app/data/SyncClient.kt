@@ -83,6 +83,7 @@ class SyncClient(
 
     suspend fun update(entity: String, id: String, fields: JsonObject) = write(entity, id, fields, null)
 
+    /** Deletes a record; one that is already gone (deleted elsewhere meanwhile) is fine (D-199). */
     suspend fun remove(entity: String, id: String) =
         write(entity, id, JsonObject(mapOf("deleted_at" to JsonPrimitive(isoTimestamp(now())))), null)
 
@@ -160,8 +161,12 @@ class SyncClient(
     private suspend fun write(entity: String, id: String, fields: JsonObject, base: JsonObject?) {
         init()
         storage.transaction {
+            val existing = base ?: storage.getRecord(entity, id)
+            if (existing == null) {
+                if (fields.isDeleted()) return@transaction
+                error("Unknown $entity $id")
+            }
             val hlc = clock.now()
-            val existing = base ?: storage.getRecord(entity, id) ?: error("Unknown $entity $id")
             val merged = applyFields(existing, fields)
             if (merged.isDeleted()) storage.deleteRecord(entity, id) else storage.putRecord(entity, id, merged)
             storage.outboxAdd(Change(UUID.randomUUID().toString(), entity, id, hlc, fields))

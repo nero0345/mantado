@@ -54,6 +54,9 @@ export function householdTimeZone(me: Me | undefined): string {
 
 type DeviceListener = (device: Device | null) => void;
 let currentDevice: Device | null = null;
+/** The server confirmed currentDevice since this start; until then it is what was stored last time. */
+let deviceLoaded = false;
+const DEVICE_KEY = 'mantado.device';
 const deviceListeners = new Set<DeviceListener>();
 
 export function getCurrentDevice(): Device | null {
@@ -65,8 +68,25 @@ export function onDeviceChange(listener: DeviceListener): () => void {
   return () => deviceListeners.delete(listener);
 }
 
+/** The settings of this device as last seen, so a start without network can plan reminders (D-199). */
+function storedDevice(): Device | null {
+  try {
+    const device = JSON.parse(localStorage.getItem(DEVICE_KEY) ?? 'null') as Device | null;
+    return device && device.id === getSession()?.deviceId ? device : null;
+  } catch {
+    return null;
+  }
+}
+
 function setCurrentDevice(device: Device | null): void {
   currentDevice = device;
+  deviceLoaded = device !== null;
+  try {
+    if (device) localStorage.setItem(DEVICE_KEY, JSON.stringify(device));
+    else localStorage.removeItem(DEVICE_KEY);
+  } catch {
+    // no storage: only known while the page is open
+  }
   for (const l of deviceListeners) l(device);
   reminders.replan();
 }
@@ -370,7 +390,7 @@ async function fetchInbox(): Promise<void> {
   const session = getSession();
   if (!isDesktop() || !session) return;
   // Started with the computer before the network was up: the device was never loaded (D-182).
-  if (!currentDevice) await loadCurrentDevice();
+  if (!deviceLoaded) await loadCurrentDevice();
   if (currentDevice?.push_kind !== 'poll') return;
   const key = inboxKey(session.deviceId);
   let after = 0;
@@ -488,6 +508,8 @@ async function enableOnFirstStart(): Promise<void> {
 
 /** Called when a session starts (App). */
 export function startNotifications(): () => void {
+  deviceLoaded = false;
+  currentDevice = storedDevice();
   reminders.start();
   navigator.serviceWorker?.addEventListener('message', onServiceWorkerMessage);
   const cleanups: (() => void)[] = [];
@@ -496,6 +518,9 @@ export function startNotifications(): () => void {
     void initAutostart();
     void onDesktopAction(onDesktopNotificationAction).then((unlisten) => (stopped ? unlisten() : cleanups.push(unlisten)));
     cleanups.push(sync.onSynced(() => void pollInbox()));
+  } else {
+    // Started without network: fetch the device once the server can be reached.
+    cleanups.push(sync.onSynced(() => void (deviceLoaded || loadCurrentDevice())));
   }
   void refreshMe().then(() => reminders.replan());
   void loadCurrentDevice().then(async () => {

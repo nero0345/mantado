@@ -56,7 +56,10 @@ export interface RecordedPush {
 /** Push service stand-in: records messages; endpoints containing "gone" / "broken" fail. */
 export class FakePushSender implements PushSender {
   readonly sent: RecordedPush[] = [];
+  /** The push service answers 503 while set. */
+  down = false;
   async send(target: PushTarget, message: NotificationMessage, options: { ttlSeconds: number }): Promise<SendResult> {
+    if (this.down) return { outcome: 'failed', status: 503, error: 'unavailable', temporary: true };
     if (target.endpoint.includes('gone')) return { outcome: 'gone', status: 410 };
     if (target.endpoint.includes('broken')) return { outcome: 'failed', status: 500, error: 'server error' };
     this.sent.push({ endpoint: target.endpoint, message, ttlSeconds: options.ttlSeconds });

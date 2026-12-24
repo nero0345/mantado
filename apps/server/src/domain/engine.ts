@@ -134,7 +134,9 @@ export class ChangeApplier {
         throw new Rejection('invalid', this.formatErrors(validate.errors));
       }
       const hlc = this.stamp(change.hlc);
-      const fields = change.fields as Fields;
+      // "deleted_at": null says "not deleted", which is already so: no change, and never a deletion (D-199).
+      const { deleted_at, ...others } = change.fields as Fields;
+      const fields: Fields = deleted_at == null ? others : { ...others, deleted_at };
       const outcome =
         change.entity === 'task'
           ? this.applyTask(change.id, fields, hlc, affectedUsers)

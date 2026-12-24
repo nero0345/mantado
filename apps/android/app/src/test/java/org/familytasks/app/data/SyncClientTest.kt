@@ -43,6 +43,14 @@ class SyncClientTest {
     private fun applied(req: SyncRequest) = req.changes.map { ChangeResult(it.opId, "applied") }
 
     @Test
+    fun deletingARecordThatIsAlreadyGoneIsNoErrorAndSendsNothing() = runTest {
+        val c = client { response(results = applied(it)) }
+        c.remove("task", "gone")
+        assertTrue(storage.outbox.isEmpty())
+        assertTrue(runCatching { c.update("task", "gone", obj("title" to "x")) }.isFailure)
+    }
+
+    @Test
     fun createWritesRecordAndOutboxAndSyncClearsIt() = runTest {
         val c = client { response(results = applied(it)) }
         c.create("task", "t1", obj("id" to "t1", "title" to "Milch", "creator_id" to "u1", "postpone_count" to 0))

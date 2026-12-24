@@ -1,3 +1,4 @@
+import type { ServerResponse } from 'node:http';
 import type { FastifyInstance } from 'fastify';
 import type { SyncRequest } from '@family-tasks/shared';
 import type { AppContext } from '../context.ts';
@@ -23,6 +24,13 @@ export async function syncRoutes(app: FastifyInstance, ctx: AppContext) {
     });
     if (outcome.changed) ctx.bus.notify(outcome.affectedUsers, device.id);
     return outcome.response;
+  });
+
+  // Open streams would keep app.close() (and with it `docker stop`) waiting: cut them first (D-199).
+  // The clients reconnect as after any lost connection.
+  const streams = new Set<ServerResponse>();
+  app.addHook('preClose', async () => {
+    for (const res of streams) res.destroy();
   });
 
   // Server-sent events: "something changed, please sync". Carries no data on purpose.
@@ -51,7 +59,9 @@ export async function syncRoutes(app: FastifyInstance, ctx: AppContext) {
       }
       res.write(': ping\n\n');
     }, HEARTBEAT_MS);
+    streams.add(res);
     const close = () => {
+      streams.delete(res);
       clearInterval(heartbeat);
       unsubscribe();
     };

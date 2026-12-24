@@ -130,6 +130,18 @@ export async function attachmentRoutes(app: FastifyInstance, ctx: AppContext): P
     limits: { fileSize: maxBytes, files: 1, fields: 4, fieldSize: 200, parts: 6 },
   });
 
+  /** Uploads being stored, by attachment id: a parallel retry waits for the first one (D-199). */
+  const storing = new Map<string, Promise<void>>();
+  async function lockId(id: string): Promise<() => void> {
+    while (storing.has(id)) await storing.get(id);
+    let release!: () => void;
+    storing.set(id, new Promise((resolve) => (release = resolve)));
+    return () => {
+      storing.delete(id);
+      release();
+    };
+  }
+
   /** Streams the single file part to a temp file while hashing it. */
   async function receive(request: FastifyRequest): Promise<{ fields: Record<string, string>; file: ReceivedFile | null }> {
     const fields: Record<string, string> = {};
@@ -185,10 +197,12 @@ export async function attachmentRoutes(app: FastifyInstance, ctx: AppContext): P
     async (request, reply) => {
       const { user, device } = request.auth!;
       const { fields, file } = await receive(request);
+      let unlock = () => {};
       try {
         const id = fields.id;
         if (!id || !isUuid(id)) throw badRequest('field "id" (uuid) is required');
         if (!file) throw badRequest('field "file" is required');
+        unlock = await lockId(id);
 
         const access = new AccessContext(ctx.db);
         const task = access.getTask(request.params.id);
@@ -236,6 +250,7 @@ export async function attachmentRoutes(app: FastifyInstance, ctx: AppContext): P
         ctx.bus.notify(access.visibleUsersOfTask(task), device.id);
         return reply.status(201).send(attachmentFromRow(row));
       } finally {
+        unlock();
         if (file) fs.rmSync(file.tmp, { force: true });
       }
     },

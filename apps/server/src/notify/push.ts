@@ -34,6 +34,8 @@ export interface SendResult {
   outcome: 'sent' | 'gone' | 'failed';
   status?: number;
   error?: string;
+  /** Failed, but trying again soon may work (no answer, 429, 5xx). */
+  temporary?: boolean;
 }
 
 export interface PushSender {
@@ -128,10 +130,10 @@ export function createWebPushSender(
         });
         const status = await postWithDeadline(details, timeoutMs);
         if (status === 404 || status === 410) return { outcome: 'gone', status };
-        if (status < 200 || status > 299) return { outcome: 'failed', status, error: `push service answered ${status}` };
+        if (status < 200 || status > 299) return { outcome: 'failed', status, error: `push service answered ${status}`, temporary: status === 429 || status >= 500 };
         return { outcome: 'sent', status };
       } catch (err) {
-        return { outcome: 'failed', error: err instanceof Error ? err.message : String(err) };
+        return { outcome: 'failed', error: err instanceof Error ? err.message : String(err), temporary: true };
       }
     },
   };

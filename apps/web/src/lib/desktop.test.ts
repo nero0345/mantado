@@ -23,7 +23,7 @@ vi.mock('./desktop.ts', async (importOriginal) => {
 
 const { apiUrl, normalizeServerUrl, setServerUrl, webOrigin } = await import('./platform.ts');
 const { desktopNotification } = await import('./desktop.ts');
-const { enablePush, pollInbox } = await import('./notifications.ts');
+const { enablePush, getCurrentDevice, pollInbox, startNotifications } = await import('./notifications.ts');
 const { setSession } = await import('./session.ts');
 
 const SERVER = 'https://mantado.example.org';
@@ -161,5 +161,29 @@ describe('desktop notifications', () => {
     await pollInbox();
     expect(native.closed).toEqual([['reminder:t1:1']]);
     expect(native.shown).toEqual([]);
+  });
+});
+
+describe('a start without network (D-199)', () => {
+  it('knows the notification settings of this device from last time, but only for the same login', async () => {
+    useDesktop();
+    setServerUrl(SERVER);
+    await anna.login('laptop');
+    const me = (await anna.req('GET', '/me')).body;
+    setSession({ token: anna.token, deviceId: anna.deviceId, user: me });
+    await enablePush();
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('network error');
+    });
+    vi.stubGlobal('location', { origin: 'tauri://localhost', search: '' });
+    try {
+      startNotifications()();
+      expect(getCurrentDevice()).toMatchObject({ id: anna.deviceId, notifications_enabled: true });
+      setSession({ token: 'x', deviceId: 'someone-else', user: me });
+      startNotifications()();
+      expect(getCurrentDevice()).toBeNull();
+    } finally {
+      vi.stubGlobal('fetch', fakeFetch);
+    }
   });
 });

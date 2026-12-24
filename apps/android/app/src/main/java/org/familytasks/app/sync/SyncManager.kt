@@ -21,9 +21,13 @@ import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
@@ -31,7 +35,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.Request
+import okhttp3.Response
 import org.familytasks.app.core.ChangeResult
 import org.familytasks.app.data.Api
 import org.familytasks.app.data.ApiException
@@ -182,16 +188,16 @@ class SyncManager(
     private suspend fun listen() {
         var retryMs = 2_000L
         while (scope.isActive && session.current?.isLocal == false) {
-            val ok = withContext(Dispatchers.IO) {
+            val ok = run {
                 try {
-                    val token = session.current?.token ?: return@withContext false
+                    val token = session.current?.token ?: return@run false
                     val request = Request.Builder().url(api.url("/events"))
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "text/event-stream")
                         .build()
                     val http = api.http.newBuilder().readTimeout(0, TimeUnit.SECONDS).build()
-                    http.newCall(request).execute().use { res ->
-                        if (res.code == 401) return@withContext false
+                    http.newCall(request).executeCancellable { res ->
+                        if (res.code == 401) return@executeCancellable false
                         if (!res.isSuccessful) throw IOException("events ${res.code}")
                         retryMs = 2_000L
                         val source = res.body.source()
@@ -206,8 +212,8 @@ class SyncManager(
                                 }
                             }
                         }
+                        true
                     }
-                    true
                 } catch (_: IOException) {
                     true
                 }
@@ -240,6 +246,29 @@ class SyncManager(
     fun cancelBackground() {
         WorkManager.getInstance(context).cancelUniqueWork(SyncWorker.PERIODIC)
         WorkManager.getInstance(context).cancelUniqueWork(SyncWorker.ONCE)
+    }
+}
+
+/**
+ * Runs the call and [read]s its response on the IO dispatcher. Both block, and cancelling a
+ * coroutine does not interrupt that: the call itself is cancelled then, which closes the
+ * connection. Otherwise every switch to the background left an open stream behind (D-199).
+ */
+internal suspend fun <T> Call.executeCancellable(read: (Response) -> T): T = coroutineScope {
+    val guard = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+        try {
+            awaitCancellation()
+        } finally {
+            this@executeCancellable.cancel()
+        }
+    }
+    try {
+        withContext(Dispatchers.IO) { execute().use(read) }
+    } catch (e: IOException) {
+        ensureActive() // "Socket closed" by the guard is the cancellation, not a network problem
+        throw e
+    } finally {
+        guard.cancel()
     }
 }
 
