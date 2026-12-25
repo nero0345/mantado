@@ -23,6 +23,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.DashboardCustomize
+import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Close
@@ -133,6 +136,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
     val quickTopic = remember { mutableStateOf<String?>(null) }
     var newTopic by remember { mutableStateOf(false) }
     var editTopic by remember { mutableStateOf<String?>(null) }
+    var saveTemplate by remember { mutableStateOf<TemplateSource?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val calendar = remember { CalendarState(ui, data.today) }
     // Kept here, so search and filters survive a look at a task (D-100).
@@ -154,6 +158,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    var addTo by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingTask) {
         pendingTask?.let {
             when (it) {
@@ -164,7 +169,12 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                     if (it == org.familytasks.app.MainActivity.OPEN_SUMMARY) scope = StartScope.MINE
                     if (it == org.familytasks.app.MainActivity.OPEN_NEW_TASK) quickAdd = true
                 }
-                else -> nav.navigate("task/$it") { launchSingleTop = true }
+                // The shopping list widget (D-213): the list, or the list with the cursor in the field.
+                else -> if (it.startsWith(org.familytasks.app.MainActivity.OPEN_TOPIC)) {
+                    val id = it.removePrefix(org.familytasks.app.MainActivity.OPEN_TOPIC).removeSuffix("+")
+                    if (it.endsWith("+")) addTo = id
+                    nav.navigate("topic/$id") { popUpTo("start"); launchSingleTop = true }
+                } else nav.navigate("task/$it") { launchSingleTop = true }
             }
             onTaskOpened()
         }
@@ -178,6 +188,14 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                     snackbar.showSnackbar(d.message, actionLabel = tr("Rückgängig"), duration = androidx.compose.material3.SnackbarDuration.Indefinite)
                 }
                 if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.app.pendingDeletes.undo(d)
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        vm.notices.collect { n ->
+            launch {
+                val result = snackbar.showSnackbar(n.message, actionLabel = n.action, duration = androidx.compose.material3.SnackbarDuration.Long)
+                if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) n.run()
             }
         }
     }
@@ -211,6 +229,9 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         route == "calendar" -> tr("Kalender")
         route == "topics" -> tr("Projekte")
         route == "settings" -> tr("Einstellungen")
+        route == "templates" -> tr("Vorlagen")
+        route == "trash" -> tr("Zuletzt gelöscht")
+        route == "review" -> tr("Wochenrückblick")
         route == "settings/profile" -> tr("Profil")
         route == "settings/labels" -> tr("Labels")
         route == "settings/security" -> tr("Zweiter Faktor")
@@ -224,6 +245,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         route == "settings/notifications" -> tr("Benachrichtigungen")
         route == "settings/reminders" -> tr("Erinnerungen")
         route == "settings/reliability" -> tr("Zuverlässigkeit")
+        route == "settings/lock" -> tr("App-Sperre")
         route == "settings/watch" -> tr("Uhr-App")
         route == "settings/updates" -> tr("Aktualisierung")
         route == "settings/data" -> tr("Sicherung und Daten")
@@ -257,6 +279,12 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                     subtitle = if (route == "start") headerDate(data.today) else null,
                 ) {
                     if (status.state == SyncStatus.State.OFFLINE) Icon(Icons.Outlined.CloudOff, tr("Offline"), Modifier.padding(end = 12.dp))
+                    when (route) {
+                        "start" -> IconButton(onClick = { nav.navigate("review") }) { Icon(Icons.Outlined.BarChart, tr("Wochenrückblick")) }
+                        // Without a server deleting stays final (D-216).
+                        "tasks" -> if (!session.isLocal) IconButton(onClick = { nav.navigate("trash") }) { Icon(Icons.Outlined.RestoreFromTrash, tr("Zuletzt gelöscht")) }
+                        "topics" -> IconButton(onClick = { nav.navigate("templates") }) { Icon(Icons.Outlined.DashboardCustomize, tr("Vorlagen")) }
+                    }
                 } else androidx.compose.foundation.layout.Column {
                     FlatWaveBand()
                     TopAppBar(
@@ -267,6 +295,10 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                         actions = {
                             if (status.state == SyncStatus.State.OFFLINE) Icon(Icons.Outlined.CloudOff, tr("Offline"), Modifier.padding(end = 12.dp), tint = LocalExtraColors.current.warning)
                             val topic = topicId?.let { data.topicsById[it] }
+                            val open = remember(data.tasks, topic?.id) { topic?.let { org.familytasks.app.core.templateTasksOfTopic(data.tasks, it.id) }.orEmpty() }
+                            if (topic != null && open.isNotEmpty()) IconButton(onClick = { saveTemplate = TemplateSource(topic.name, open, topic.id) }) {
+                                Icon(Icons.Outlined.DashboardCustomize, tr("Als Vorlage speichern"))
+                            }
                             if (topic != null) IconButton(onClick = { editTopic = topic.id }) { Icon(Icons.Outlined.Edit, tr("Projekt bearbeiten")) }
                         },
                     )
@@ -296,7 +328,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                         selected = route == tab.route,
                         onClick = { nav.navigate(tab.route) { popUpTo("start") { saveState = true }; launchSingleTop = true; restoreState = true } },
                         icon = {
-                            val inboxCount = if (tab.route == "tasks") countInbox(data.tasks, data.topicsById.keys, me.id) else 0
+                            val inboxCount = if (tab.route == "tasks") countInbox(data.activeTasks, data.topicsById.keys, me.id) else 0
                             when {
                                 inboxCount > 0 -> BadgedBox(badge = { Badge { Text("$inboxCount") } }) { Icon(tab.icon, null) }
                                 tab.route == "settings" && update != null -> BadgedBox(badge = { Badge() }) { Icon(tab.icon, tr("Neue Version verfügbar")) }
@@ -313,7 +345,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
                 selectedTasks.isNotEmpty() -> {}
                 route == "topics" -> AddButton(onClick = { newTopic = true }) { Icon(Icons.Outlined.Add, tr("Neues Topic")) }
                 route == "calendar" -> AddButton(onClick = { calendar.newDraft(data.today) }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
-                route == "start" && scope == StartScope.MINE || route == "tasks" && taskSearch.value.preset in setOf(TaskPreset.INBOX, TaskPreset.ALL) || topicId != null ->
+                route == "start" && scope == StartScope.MINE || route == "tasks" && taskSearch.value.preset in setOf(TaskPreset.INBOX, TaskPreset.ALL) || topicId != null && data.topicsById[topicId]?.archived != true ->
                     AddButton(onClick = { quickAdd = true }) { Icon(Icons.Outlined.Add, tr("Neue Aufgabe")) }
             }
         },
@@ -349,14 +381,21 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             composable("tasks") { TasksScreen(vm, data, me.id, taskSearch) { nav.openTask(it) } }
             composable("calendar") { CalendarScreen(vm, data, me.id, calendar) { nav.openTask(it) } }
             composable("topics") { TopicsScreen(vm, data, me.id) { nav.navigate("topic/$it") } }
-            composable("topic/{id}") { e -> TopicScreen(vm, data, me.id, e.arguments?.getString("id")!!) { nav.openTask(it) } }
+            composable("topic/{id}") { e -> e.arguments?.getString("id")!!.let { id -> TopicScreen(vm, data, me.id, id, addTo == id, { addTo = null }) { nav.openTask(it) } } }
             composable("task/{id}") { e ->
                 val task = data.tasksById[e.arguments?.getString("id")]
                 when {
-                    task != null -> TaskDetailScreen(vm, data, me, task) { nav.popBackStack() }
+                    task != null -> TaskDetailScreen(vm, data, me, task, onDuplicated = { id ->
+                        // The copy takes the place of the original: back leads to the list.
+                        nav.popBackStack()
+                        nav.openTask(id)
+                    }, onSaveTemplate = { saveTemplate = TemplateSource(task.title, listOf(task), task.topicId) }) { nav.popBackStack() }
                     data.loaded -> Text(tr("Diese Aufgabe gibt es auf diesem Gerät nicht (mehr)."), Modifier.padding(16.dp))
                 }
             }
+            composable("templates") { TemplatesScreen(vm, data, me.id) { nav.navigate("topic/$it") } }
+            composable("trash") { TrashScreen(vm) }
+            composable("review") { ReviewScreen(vm, data, me) { nav.openTask(it) } }
             composable("settings") { SettingsScreen(vm, session) { if (it == "intro") showIntro() else nav.navigate(it) } }
             composable("settings/help?open={open}", arguments = listOf(androidx.navigation.navArgument("open") { nullable = true; defaultValue = null })) { e -> HelpScreen(e.arguments?.getString("open")) }
             composable("settings/profile") { ProfileScreen(session) }
@@ -372,6 +411,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
             composable("settings/notifications") { NotificationsScreen(session) }
             composable("settings/reminders") { RemindersScreen(session) }
             composable("settings/reliability") { ReliabilityScreen(session, vm) }
+            composable("settings/lock") { AppLockScreen() }
             composable("settings/watch") { WatchAppScreen() }
             composable("settings/updates") { UpdatesScreen() }
             composable("settings/data") { LocalDataScreen() }
@@ -393,13 +433,14 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         defaultDate = if (route == "start") data.today else null,
         today = data.today,
         // Inside a project the task goes there; elsewhere a project can be picked (D-098).
-        topics = if (topicId == null) data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey } else emptyList(),
-        allTopics = data.topics.filter { it.deletedAt == null },
+        topics = if (topicId == null) data.activeTopics else emptyList(),
+        allTopics = data.activeTopics,
         topicState = quickTopic,
         onDismiss = { quickAdd = false },
     ) { text, date, picked, ignore ->
         vm.launch { vm.repo.createQuickTask(text, topicId = topicId ?: picked, dueDate = date, ignore = ignore, today = data.today) }
     }
+    saveTemplate?.let { SaveTemplateDialog(vm, data, it, onShow = { nav.navigate("templates") { launchSingleTop = true } }) { saveTemplate = null } }
     if (newTopic) TopicDialog(data, me.id, null, { newTopic = false }) { draft ->
         newTopic = false
         vm.launch {
@@ -411,6 +452,7 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         TopicDialog(
             data, me.id, topic, onDismiss = { editTopic = null },
             onDelete = { editTopic = null; nav.popBackStack(); vm.launch { vm.repo.deleteTopic(topic.id) } },
+            onArchive = { editTopic = null; nav.popBackStack(); vm.archive(topic, true) },
         ) { draft ->
             editTopic = null
             val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {

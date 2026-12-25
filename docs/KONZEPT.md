@@ -106,7 +106,7 @@ Der Server ist die Wahrheit, jeder Client arbeitet mit einer lokalen Datenbank u
 - **IDs vom Client:** neue Aufgaben bekommen auf dem Gerät eine UUID, so ist Anlegen offline möglich.
 - **Konfliktlösung pro Feld:** jedes Feld trägt einen eigenen Zeitstempel (Hybrid Logical Clock). Ändern zwei Geräte verschiedene Felder, bleiben beide Änderungen. Beim selben Feld gewinnt die jüngere.
 - **Unteraufgaben getrennt:** jede ist ein eigener Datensatz, zwei Geräte können also verschiedene Unteraufgaben gleichzeitig abhaken.
-- **Löschen als Markierung:** `deleted_at` wird gesetzt, endgültig entfernt wird nach 30 Tagen. So kann ein längere Zeit offline gewesenes Gerät nichts Gelöschtes wiederbeleben.
+- **Löschen als Markierung:** `deleted_at` wird gesetzt, endgültig entfernt wird nach 30 Tagen. So kann ein längere Zeit offline gewesenes Gerät nichts Gelöschtes wiederbeleben. Ausdrücklich zurückholen geht in dieser Zeit (D-216).
 - **Abgleich:** der Client schickt seine Outbox und den letzten Cursor, der Server antwortet mit allem, was seitdem neu ist und was der Nutzer sehen darf. Ein Echtzeit-Hinweis (SSE) sagt offenen Clients, dass sie abgleichen sollen.
 - **Wiederholungen ohne Doppelte:** die nächste Instanz einer Serie bekommt eine feste ID aus Serien-ID und Datum. Erledigen zwei Geräte dieselbe Aufgabe offline, entsteht trotzdem nur eine Folgeaufgabe.
 - **Reihenfolge:** per Fractional Index, damit Verschieben nur einen Datensatz ändert.

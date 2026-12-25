@@ -117,4 +117,5 @@ export const HELP_LINKS = {
   quietHours: 'quiet-hours',
   serverAddress: 'server-address',
   delegate: 'delegate',
+  rotation: 'rotation',
 } as const;

@@ -74,7 +74,7 @@ class Notifications(private val context: Context) {
             .setContentText(msg.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(msg.body))
             .setAutoCancel(true)
-            .setOnlyAlertOnce(true)
+            .setOnlyAlertOnce(!msg.repeat) // a repeat (D-218) replaces the one before and is heard
             .setCategory(if (msg.type == "reminder") NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(if (msg.type == "reminder") NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(PendingIntent.getActivity(context, msg.tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))

@@ -6,6 +6,9 @@ import { lazy, type ComponentType } from 'react';
 const calendar = () => import('../pages/CalendarPage.tsx');
 const settings = () => import('../pages/SettingsPage.tsx');
 const topics = () => import('../pages/TopicPages.tsx');
+const templates = () => import('../pages/TemplatesPage.tsx');
+const trash = () => import('../pages/TrashPage.tsx');
+const review = () => import('../pages/ReviewPage.tsx');
 const help = () => import('../pages/HelpPage.tsx');
 
 const RELOADED = 'mantado.reloaded-for-page';
@@ -35,10 +38,13 @@ export const SettingsPage = page(async () => (await settings()).SettingsPage);
 export const SettingsSubPage = page(async () => (await settings()).SettingsSubPage);
 export const TopicPage = page(async () => (await topics()).TopicPage);
 export const TopicsPage = page(async () => (await topics()).TopicsPage);
+export const TemplatesPage = page(async () => (await templates()).TemplatesPage);
+export const TrashPage = page(async () => (await trash()).TrashPage);
+export const ReviewPage = page(async () => (await review()).ReviewPage);
 export const HelpPage = page(async () => (await help()).HelpPage);
 
 /** Fetches the pages in the background; returns a function that calls it off. */
 export function loadPages(): () => void {
-  const timer = setTimeout(() => void Promise.allSettled([calendar(), topics(), settings(), help()]), 1500);
+  const timer = setTimeout(() => void Promise.allSettled([calendar(), topics(), settings(), help(), templates(), trash(), review()]), 1500);
   return () => clearTimeout(timer);
 }

@@ -55,6 +55,28 @@ fn set_language(menu: State<'_, Mutex<Option<TrayMenu>>>, lang: String) {
     }
 }
 
+/// Only web addresses go to the browser: xdg-open would also start other programs or open files,
+/// and the links come from texts other people wrote.
+pub fn is_web_link(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    let rest = lower.strip_prefix("https://").or_else(|| lower.strip_prefix("http://"));
+    rest.is_some_and(|r| !r.is_empty()) && url.len() <= 4096 && !url.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// Opens a link in the default browser (D-202).
+#[tauri::command]
+fn open_link(url: String) -> Result<(), String> {
+    if !is_web_link(&url) {
+        return Err("not a web link".into());
+    }
+    let mut child = std::process::Command::new("xdg-open").arg(&url).spawn().map_err(|e| e.to_string())?;
+    // Collects the finished process; nothing waits for the browser.
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
 pub fn starts_hidden<I: IntoIterator<Item = String>>(args: I) -> bool {
     args.into_iter().any(|a| a == HIDDEN_ARG)
 }
@@ -76,6 +98,7 @@ pub fn run() {
         .manage(Mutex::new(None::<TrayMenu>))
         .invoke_handler(tauri::generate_handler![
             set_language,
+            open_link,
             notify::notify,
             notify::close_notifications,
             notify::open_notifications
@@ -133,6 +156,15 @@ mod tests {
     fn autostart_starts_in_the_tray() {
         assert!(starts_hidden(["mantado".to_string(), HIDDEN_ARG.to_string()]));
         assert!(!starts_hidden(["mantado".to_string()]));
+    }
+
+    #[test]
+    fn only_web_links_reach_the_browser() {
+        assert!(is_web_link("https://example.org/a?b=1"));
+        assert!(is_web_link("HTTP://example.org"));
+        for bad in ["file:///etc/passwd", "javascript:alert(1)", "--help", "https://", "https://a b", "https://a\nb", "smb://x", ""] {
+            assert!(!is_web_link(bad), "{bad}");
+        }
     }
 
     #[test]

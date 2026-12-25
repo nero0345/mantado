@@ -47,10 +47,12 @@ class ReminderScheduler(
         val wanted = if (s == null) {
             emptyList()
         } else {
-            val tasks = repo.allTasks()
-            val items = repo.allReminders().associate { it.id to it.items }
+            val tasks = repo.allActiveTasks()
+            val mine = repo.allReminders()
+            val items = mine.associate { it.id to it.items }
             catchUp(s, tasks, items, now)
-            remindersBetween(tasks, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, now, now + HORIZON_MS).take(MAX_ALARMS)
+            remindersBetween(tasks, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, now, now + HORIZON_MS, mine.associate { it.id to it.repeatMin })
+                .take(MAX_ALARMS)
         }
         val wantedKeys = wanted.map { it.key }.toSet()
         for (key in scheduled - wantedKeys) alarms.cancel(pending(key, null, 0, PendingIntent.FLAG_NO_CREATE) ?: continue)
@@ -109,7 +111,7 @@ class ReminderScheduler(
         val now = System.currentTimeMillis()
         val device = s.device
         val quiet = isQuietTime(QuietSettings(device.notifyDays, device.quietStart, device.quietEnd), now, s.me.timezone)
-        val msg = dailySummary(repo.allTasks().filter { it.deletedAt == null }, zonedToday(now, s.me.timezone), s.me.id, now)
+        val msg = dailySummary(repo.allActiveTasks().filter { it.deletedAt == null }, zonedToday(now, s.me.timezone), s.me.id, now)
         if (msg != null && device.notificationsEnabled && !quiet) notifications.show(msg)
         lock.withLock { planSummary(s.me) }
     }
@@ -178,11 +180,20 @@ class ReminderScheduler(
         }
         if (seen) return replan()
         val task = repo.task(taskId) ?: return
-        val items = repo.reminder(taskId)?.items
-        val stillValid = remindersForTask(task, items, s.me.id, reminderPrefsOf(s.me), s.me.timezone).any { it.key == key }
+        val mine = repo.reminder(taskId)
+        val now = System.currentTimeMillis()
+        val planned = remindersForTask(task, mine?.items, s.me.id, reminderPrefsOf(s.me), s.me.timezone, mine?.repeatMin)
+        val due = planned.firstOrNull { it.key == key }
+        // Repeats (D-218): of several late ones only the newest comes, and none while this one is snoozed.
+        val late = planned.filter { it.tag == due?.tag && it.fireAt <= now }
+        val newest = late.lastOrNull() ?: due
+        lock.withLock { saveHandled(pruneHandled(handled() + late.map { it.key }, now)) }
+        val snoozed = newest?.isRepeat == true && snoozes().any { it.tag == newest.tag && it.at > now }
         val device = s.device
-        val quiet = isQuietTime(QuietSettings(device.notifyDays, device.quietStart, device.quietEnd), System.currentTimeMillis(), s.me.timezone)
-        if (stillValid && device.notificationsEnabled && !quiet) notifications.show(reminderMessage(task, key, fireAt, s.me.timezone))
+        val quiet = isQuietTime(QuietSettings(device.notifyDays, device.quietStart, device.quietEnd), now, s.me.timezone)
+        if (newest != null && !snoozed && device.notificationsEnabled && !quiet) {
+            notifications.show(reminderMessage(task, newest.tag, if (newest.isRepeat) newest.fireAt else fireAt, s.me.timezone, repeat = newest.isRepeat))
+        }
         replan()
     }
 

@@ -7,4 +7,6 @@
     <string name="widget_count">Offene Aufgaben</string>
     <string name="widget_count_description">Wie viel heute noch offen ist. Ist alles geschafft, gleitet der Manta durch.</string>
     <string name="widget_count_preview_label">2 von 5 geschafft</string>
+    <string name="widget_shopping">Einkaufsliste</string>
+    <string name="widget_shopping_description">Eine Einkaufsliste zum Abhaken</string>
 </resources>

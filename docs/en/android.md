@@ -38,6 +38,7 @@ No Google push service is involved.
 
 - **Widget "Today":** shows what is overdue and due today. Tap the circle to tick off, the title to open, the plus to add a task. When nothing is left, the manta dozes there.
 - **Widget "Open tasks":** small, from 1×1, in the blue of the app. A ring fills with what is done today, the number of open tasks sits inside, next to it "2 of 5 done" and, if needed, "1 overdue". When all is done the ring closes and your manta glides through it. Tap to open "Today".
+- **Widget "Shopping list":** shows the open items of one list. Mantado asks which one when you place it, and a long press on the widget changes it. Tap an item to tick it off, the plus opens the list with the cursor in the field.
 - **Quick settings tile "New task":** add it in the pulled-down quick settings, it opens quick capture from anywhere.
 - **App shortcuts:** long-press the app icon for "New task" and "Today".
 - **Share to Mantado:** text, links, photos and files shared from other apps become a task in the Inbox, with the file attached.

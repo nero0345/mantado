@@ -1,14 +1,15 @@
 // "Aufgaben" (D-100): every task you can see, with a search field, quick filters and finer
 // filters. It opens on the quick filter "Inbox": open tasks without project and without date.
 import { useMemo, useState } from 'react';
-import { ChevronRight, FolderInput, Search, SlidersHorizontal, Users, X } from 'lucide-react';
+import { Link } from 'wouter';
+import { ChevronRight, FolderInput, Search, SlidersHorizontal, Trash2, Users, X } from 'lucide-react';
 import { DEFAULT_TASK_SEARCH, activeFilterCount, addDays, countInbox, searchTasks, type DueFilter, type Task, type TaskPreset, type TaskSearch, t, N_ } from '@family-tasks/shared';
 import { Dialog } from '../components/common.tsx';
 import { MotionList, QuickAdd, useRowContext } from '../components/TaskList.tsx';
 import { TaskRow, type RowContext } from '../components/TaskRow.tsx';
 import { updateTask } from '../lib/actions.ts';
 import { formatShortDate, userName } from '../lib/format.ts';
-import { useTasks, useTopics } from '../lib/hooks.ts';
+import { useActiveTasks, useActiveTopics, useSearchComments } from '../lib/hooks.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
 import { TopicMark } from '../components/TopicIcon.tsx';
 
@@ -52,14 +53,15 @@ const DONE_STEP = 30;
 
 export function TasksPage() {
   const ctx = useRowContext();
-  const tasks = useTasks();
-  const topics = useTopics();
+  const tasks = useActiveTasks();
+  const topics = useActiveTopics();
   const visible = useMemo(() => new Set(topics.map((t) => t.id)), [topics]);
   const [search, setSearch] = useState<TaskSearch>(DEFAULT_TASK_SEARCH);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [moving, setMoving] = useState<Task | null>(null);
   const [doneLimit, setDoneLimit] = useState(DONE_STEP);
-  const result = useMemo(() => searchTasks(tasks, search, visible, ctx.me, ctx.today), [tasks, search, visible, ctx.me, ctx.today]);
+  const comments = useSearchComments(search.text.trim() !== '');
+  const result = useMemo(() => searchTasks(tasks, search, visible, ctx.me, ctx.today, comments), [tasks, search, visible, ctx.me, ctx.today, comments]);
   const inboxCount = useMemo(() => countInbox(tasks, visible, ctx.me), [tasks, visible, ctx.me]);
   const filterCount = activeFilterCount(search);
 
@@ -84,7 +86,14 @@ export function TasksPage() {
 
   return (
     <>
-      <WaveHeader title={t('Aufgaben')} />
+      <WaveHeader
+        title={t('Aufgaben')}
+        actions={
+          <Link href="/trash" className="btn btn--secondary" title={t('Zuletzt gelöscht')} aria-label={t('Zuletzt gelöscht')}>
+            <Trash2 size={18} />
+          </Link>
+        }
+      />
       <div className={search.preset === 'inbox' || search.preset === 'all' ? 'page page--with-quickadd' : 'page'}>
         <div className="task-search">
           <label className="task-search__field">

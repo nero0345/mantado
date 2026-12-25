@@ -15,14 +15,18 @@ import { parseQuickAdd, type QuickPartKind } from './quick-parse.ts';
 import { dailySummary } from './summary.ts';
 import { describeDay, describeDue, reminderMessage } from './notify-text.ts';
 import { postponeDate, postponeLabels, type PostponeTarget } from './postpone.ts';
-import { describeRule, followUpId, formatRule, nextDueDate, parseRule, ruleForDate } from './recurrence.ts';
+import { describeRule, followUpId, formatRule, nextDueDate, nextInRotation, parseRule, ruleForDate, skipDate } from './recurrence.ts';
 import { isQuietTime, remindersForTask, type ReminderPrefs } from './reminders.ts';
 import { DEFAULT_TASK_SEARCH, countInbox, isInInbox, normalizeSearchText, searchTasks, type TaskSearch } from './search.ts';
 import { guessTopicIcon, TOPIC_ICONS } from './topic-icons.ts';
 import { darkVariant } from './colors.ts';
-import { guessSection, mergeShoppingItem, parseShoppingItem, sectionOf, shoppingKey, stepShoppingItem, withSectionOverride } from './shopping.ts';
+import { guessSection, mergeShoppingItem, openItem, parseShoppingItem, rememberItems, suggestItems, sectionOf, shoppingKey, stepShoppingItem, withSectionOverride } from './shopping.ts';
+import { linksIn, mentionedUsers, mentionName, mentionSuggestions, richText } from './rich-text.ts';
+import { planTemplate, templateHasDates, templateItems } from './templates.ts';
+import { weekReview } from './review.ts';
+import { sharedTask } from './shared-text.ts';
 import { sortKeyAfterAll, sortKeyBetween } from './sort.ts';
-import { TASK_STATUSES, type ReminderItem, type Task, type TaskStatus, type Uuid } from './types.ts';
+import { TASK_STATUSES, type ReminderItem, type Task, type TaskStatus, type Topic, type Uuid } from './types.ts';
 import { buildInbox, buildKanban, buildStartView, buildTopicList, kanbanMove, subtasksOf, type TopicFilter } from './views.ts';
 
 const FILE = fileURLToPath(new URL('../fixtures/rules.json', import.meta.url));
@@ -199,6 +203,8 @@ function viewCases() {
     { preset: 'all', text: 'GARTEN' },
     { preset: 'all', text: 'creme' },
     { preset: 'all', text: 'strasse' },
+    { preset: 'all', text: 'schlussel' },
+    { preset: 'all', text: 'nachbar' },
     { preset: 'inbox', text: 'kuchen' },
     { preset: 'overdue' },
     { preset: 'mine' },
@@ -217,7 +223,13 @@ function viewCases() {
     { preset: 'all', due: 'range', from: '2026-11-25', to: null },
     { preset: 'mine', topic: topicId, due: 'any' },
   ];
+  const comments = [
+    { id: 'c1', task_id: searchable[0]!.id, body: 'Schlüssel liegt beim Nachbarn', deleted_at: null },
+    { id: 'c2', task_id: searchable.find((t) => t.parent_id !== null)!.id, body: 'Schlüssel für den Keller', deleted_at: null },
+    { id: 'c3', task_id: searchable[1]!.id, body: 'Schlüssel gelöscht', deleted_at: '2026-11-20T10:00:00.000Z' },
+  ].map((c) => ({ ...c, author_id: ME, created_at: '2026-11-19T10:00:00.000Z', edited_at: null, seq: 1 }));
   const search = {
+    comments,
     tasks: searchable,
     visible_topic_ids: [...visibleTopicsFor],
     normalize: ['Fußübung', 'STRASSE', 'Crème brûlée', 'Ärger Öl Übel', 'ẞ'].map((value) => ({ value, result: normalizeSearchText(value) })),
@@ -225,7 +237,7 @@ function viewCases() {
     inbox_count: countInbox(searchable, visibleTopicsFor, ME),
     cases: searches.map((partial) => {
       const s = { ...DEFAULT_TASK_SEARCH, ...partial };
-      const result = searchTasks(searchable, s, visibleTopicsFor, ME, today);
+      const result = searchTasks(searchable, s, visibleTopicsFor, ME, today, comments);
       return { search: s, open: ids(result.open), done: ids(result.done) };
     }),
   };
@@ -281,9 +293,16 @@ function viewCases() {
 function reminderCases() {
   n = 100;
   const prefs: ReminderPrefs = { default_reminder_min: 15, allday_reminder_time: '12:00', allday_reminder_days_before: 1 };
-  const cases: { task: Task; items: ReminderItem[] | null; prefs: ReminderPrefs; result: number[] }[] = [];
-  const add = (t: Task, items: ReminderItem[] | null, p: ReminderPrefs = prefs) =>
-    cases.push({ task: t, items, prefs: p, result: remindersForTask(t, items, ME, p, TZ).map((r) => r.fire_at) });
+  const cases: { task: Task; items: ReminderItem[] | null; prefs: ReminderPrefs; repeat: number | null; result: number[]; tags: string[] }[] = [];
+  const add = (t: Task, items: ReminderItem[] | null, p: ReminderPrefs = prefs, repeat: number | null = null) => {
+    const planned = remindersForTask(t, items, ME, p, TZ, repeat);
+    cases.push({ task: t, items, prefs: p, repeat, result: planned.map((r) => r.fire_at), tags: [...new Set(planned.map((r) => r.tag))] });
+  };
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), [{ offset_min: 60 }, { offset_min: 0 }], prefs, 60);
+  add(task({ due_date: '2026-10-24', due_time: '22:00' }), null, prefs, 30); // over the DST change
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), [], prefs, 30);
+  add(task({ due_date: '2026-11-21', due_time: '10:00', status: 'done' }), null, prefs, 30);
+  add(task({ due_date: '2026-11-21', due_time: '10:00' }), null, prefs, 1);
   add(task({ due_date: '2026-11-21', due_time: '10:00' }), null);
   add(task({ due_date: '2026-11-21' }), null);
   add(task({ due_date: '2026-11-21' }), null, { ...prefs, allday_reminder_time: '08:00', allday_reminder_days_before: 0 });
@@ -463,7 +482,28 @@ function recurrenceCases() {
   const ruleForDates = (['weekly', 'monthly', 'yearly'] as const).flatMap((freq) =>
     ['2026-11-25', '2027-01-31', '2028-02-29'].map((date) => ({ freq, date, result: formatRule(ruleForDate(freq, date)) })),
   );
-  return { rules: parsed, invalid, ids, rule_for_date: ruleForDates };
+  const people = ['a', 'b', 'c'];
+  const rotation = [
+    { ids: people, current: 'a', inactive: [] },
+    { ids: people, current: 'c', inactive: [] },
+    { ids: people, current: 'a', inactive: ['b'] },
+    { ids: people, current: 'x', inactive: [] },
+    { ids: people, current: null, inactive: ['a'] },
+    { ids: people, current: 'b', inactive: ['a', 'c'] },
+    { ids: people, current: 'b', inactive: people },
+    { ids: ['a'], current: 'b', inactive: [] },
+    { ids: [], current: 'b', inactive: [] },
+  ].map((c: { ids: string[]; current: string | null; inactive: string[] }) => ({ ...c, result: nextInRotation(c.ids, c.current, (id) => !c.inactive.includes(id)) }));
+  const skip = [
+    { recurrence: 'FREQ=WEEKLY;BYDAY=MO', due_date: '2026-11-23' },
+    { recurrence: 'FREQ=WEEKLY;BYDAY=MO', due_date: '2026-11-09' },
+    { recurrence: 'FREQ=DAILY;INTERVAL=3;X-FROM=DONE', due_date: '2026-11-21' },
+    { recurrence: 'FREQ=DAILY;INTERVAL=3;X-FROM=DONE', due_date: '2026-11-25' },
+    { recurrence: 'FREQ=DAILY;UNTIL=20261122', due_date: '2026-11-22' },
+    { recurrence: 'FREQ=MONTHLY;BYMONTHDAY=-1', due_date: '2026-11-30' },
+    { recurrence: null, due_date: '2026-11-22' },
+  ].map((c) => ({ ...c, today: '2026-11-21', result: skipDate({ ...c, parent_id: null }, '2026-11-21') }));
+  return { rules: parsed, invalid, ids, rule_for_date: ruleForDates, rotation, skip };
 }
 
 function shoppingCases() {
@@ -498,7 +538,17 @@ function shoppingCases() {
     const result = withSectionOverride(c.overrides, c.title, c.section);
     return { ...c, result, section_of: sectionOf(c.title, result), unknown_kept: sectionOf('Milch', { milch: 'garden' }) };
   });
-  return { open, items, merge, overrides };
+  const known = ['Hafermilch', 'Bio Milch', 'Mehl', 'Milchreis', 'Käse', 'Mineralwasser', 'Mais', 'Marmelade'];
+  const suggest = ['mi', '2 Mi', '500 g Me', 'Milch', 'KÄ', 'm', 'x', ' ', 'wasser'].map((text) => ({
+    text,
+    result: suggestItems(text, ['2× Mais'], ['Minze', 'mehl'], known),
+    open: openItem(text, ['2× Mais', 'Milch']),
+  }));
+  const remember = [
+    { known: ['Milch', 'Brot'], titles: ['2× brot', '500 g Mehl', '!!'], result: rememberItems(['Milch', 'Brot'], ['2× brot', '500 g Mehl', '!!']) },
+    { known: [], titles: [], result: rememberItems([], []) },
+  ];
+  return { open, items, merge, overrides, known, suggest, remember };
 }
 
 function quickCases() {
@@ -572,6 +622,110 @@ function summaryCases() {
   };
 }
 
+function richTextCases() {
+  const users = [
+    { id: 'anna', username: 'anna', display_name: 'Anna' },
+    { id: 'annam', username: 'am', display_name: 'Anna Müller' },
+    { id: 'ben', username: 'ben.k', display_name: 'Ben' },
+    { id: 'ben2', username: 'ben2', display_name: 'Ben' },
+    { id: 'oemer', username: 'oe-mer', display_name: 'Ömer' },
+  ];
+  const texts = [
+    '', 'nichts Besonderes', 'https://example.org', 'Siehe https://example.org/a?b=1&c=2#d.', 'www.example.org, bitte!',
+    '(https://de.wikipedia.org/wiki/Manta_(Rochen))', '(siehe https://example.org/x)', 'HTTP://EXAMPLE.ORG', 'javascript:alert(1) mailto:a@b.de ftp://x.de',
+    'http:// leer', 'xhttps://example.org', 'https://müller.de/straße „https://example.org“', '<https://example.org/a>', 'https://a.de https://b.de\nhttps://a.de',
+    'https://example.org/\u202Egpj.exe', 'https://example.org/@anna', '[Text](https://example.org/a)', 'https://example.org/a…', 'https://user@example.org:8080/x_y-z~',
+    '@Anna kannst du?', 'Hallo @anna, @BEN.K und @am!', '@Anna Müller macht das', '@Annabell', 'mail@anna.de', '@Ben', '@ben2.', '@ömer: ja', '(@Anna)', '@@anna', '@', '@Anna_x', 'a @oe-mer b @Unbekannt',
+  ];
+  const queries: [string, number][] = [
+    ['@', 1], ['@an', 3], ['Hallo @mü', 9], ['Hallo @be und', 9], ['@anna ', 6], ['@anna m', 7], ['a@an', 4], ['@xyz', 4], ['ohne', 4], ['@a\nb', 4], ['', 0], ['@OEM', 4], ['@öm', 3],
+  ];
+  return {
+    users,
+    texts: texts.map((text) => ({ text, parts: richText(text, users), links: linksIn(text), mentioned: mentionedUsers(text, users) })),
+    names: users.map((u) => ({ id: u.id, name: mentionName(u, users) })),
+    suggestions: queries.map(([text, caret]) => {
+      const r = mentionSuggestions(text, caret, users);
+      return { text, caret, result: r && { start: r.start, users: r.users.map((u) => u.id) } };
+    }),
+  };
+}
+
+function sharedTextCases() {
+  const cases: [string | null, string | null][] = [
+    [null, null], ['Rezept', 'https://example.org/rezept'], ['Gleich', 'Gleich'], [null, 'Milch kaufen'], [null, '\n  Erste Zeile \r\nZweite Zeile'],
+    [null, 'x'.repeat(130)], ['y'.repeat(130), null], ['Lang', 'z'.repeat(4100)], ['  ', ' https://example.org '],
+  ];
+  return cases.map(([subject, text]) => ({ subject, text, result: sharedTask(subject, text) }));
+}
+
+function templateCases() {
+  const party = task({ title: 'Geburtstag feiern', due_date: '2026-12-12', due_time: '15:00', priority: 2, sort_key: 'c', label_ids: ['20000000-0000-4000-8000-000000000001'], location: 'Zuhause', assignee_id: OTHER, recurrence: 'FREQ=YEARLY', postpone_count: 2 });
+  const invite = task({ title: 'Einladungen', description: 'Zehn Stück', due_date: '2026-11-28', sort_key: 'a', assignee_id: THIRD });
+  const cake = task({ title: 'Kuchen', sort_key: 'b' });
+  const gone = task({ title: 'Weg', due_date: '2026-12-30', deleted_at: '2026-11-02T00:00:00.000Z' });
+  const subs = [
+    task({ title: 'Kerzen', parent_id: cake.id, due_date: '2026-12-11', sort_key: 'b', status: 'done' }),
+    task({ title: 'Mehl', parent_id: cake.id, sort_key: 'a', description: '1 kg' }),
+    task({ title: 'Alt', parent_id: cake.id, deleted_at: '2026-11-02T00:00:00.000Z' }),
+  ];
+  const single = task({ title: 'Koffer packen', due_time: null });
+  const singleSub = task({ title: 'Pass', parent_id: single.id });
+  const tasks = [party, invite, cake, gone, ...subs, single, singleSub];
+  const groups = [[party, invite, cake, gone], [single], [invite], []];
+  const active = [ME, OTHER];
+  return groups.map((group) => {
+    const items = templateItems(group, tasks);
+    const plans = ([['2027-03-06', '2027-01-10'], ['2027-03-06', '2027-03-01'], ['2026-01-01', '2027-01-10'], [null, '2027-01-10']] as const).map(([date, today]) => ({
+      date, today, result: planTemplate(items, date, today, (u) => active.includes(u)),
+    }));
+    return { tasks, roots: ids(group), active, items, has_dates: templateHasDates(items), plans };
+  });
+}
+
+function reviewCases() {
+  const shop = '30000000-0000-4000-8000-000000000001';
+  const old = '30000000-0000-4000-8000-000000000002';
+  const house = '30000000-0000-4000-8000-000000000003';
+  const topics = [
+    { id: shop, shopping: true, archived: false },
+    { id: old, shopping: false, archived: true },
+    { id: house, shopping: false, archived: false },
+  ];
+  const done = (at: string, fields: Partial<Task> = {}) => task({ status: 'done', done_at: at, ...fields });
+  const tasks = [
+    done('2026-11-15T22:59:59.000Z'), // Sunday before, local time
+    done('2026-11-15T23:00:00.000Z'), // Monday, local time
+    done('2026-11-18T10:00:00.000Z', { topic_id: house }),
+    done('2026-11-18T10:00:00.000Z', { topic_id: old }),
+    done('2026-11-18T11:00:00.000Z', { topic_id: shop }),
+    done('2026-11-19T11:00:00.000Z', { creator_id: ME, assignee_id: OTHER }),
+    done('2026-11-22T22:59:00.000Z', { assignee_id: ME, creator_id: OTHER }),
+    done('2026-11-22T23:00:00.000Z'),
+    done('2026-11-10T08:00:00.000Z'),
+    task({ status: 'done', done_at: null }),
+    task({ due_date: '2026-11-17' }),
+    task({ due_date: '2026-11-10', postpone_count: 3 }),
+    task({ due_date: '2026-11-20', postpone_count: 7, assignee_id: OTHER }),
+    task({ due_date: '2026-11-22' }),
+    task({ due_date: '2026-11-23' }),
+    task({ due_date: '2026-11-12', topic_id: old, postpone_count: 5 }),
+    task({ due_date: '2026-12-20', postpone_count: 5 }),
+    task({ due_date: '2026-11-18', parent_id: '10000000-0000-4000-8000-000000000001' }),
+    task({ due_date: '2026-11-18', deleted_at: '2026-11-19T00:00:00.000Z' }),
+    task({ postpone_count: 2 }),
+  ];
+  return {
+    time_zone: TZ,
+    topics,
+    tasks,
+    cases: ([['mine', '2026-11-16', '2026-11-21'], ['all', '2026-11-16', '2026-11-21'], ['mine', '2026-11-16', '2026-11-25'], ['all', '2026-11-09', '2026-11-25'], ['mine', '2026-11-23', '2026-11-23']] as const).map(([scope, start, today]) => {
+      const r = weekReview(tasks, topics as Topic[], ME, scope, start, today, TZ);
+      return { scope, start, today, end: r.end, done: ids(r.done), days: r.days, before: r.before, left: ids(r.left), postponed: ids(r.postponed) };
+    }),
+  };
+}
+
 function build() {
   return {
     note: 'Generated by packages/shared/src/fixtures.test.ts, do not edit.',
@@ -588,6 +742,10 @@ function build() {
     quick: quickCases(),
     summary: summaryCases(),
     topicIcons: topicIconCases(),
+    richText: richTextCases(),
+    sharedText: sharedTextCases(),
+    templates: templateCases(),
+    review: reviewCases(),
     darkColors: ['#22706A', '#3B7DBF', '#7A5BC7', '#C2417A', '#C2412D', '#D08A1E', '#6B8E23', '#6B7280', '#35628A', '#2E8B57', '#8E6C3A', '#D35400', '#C0392B', '#2E86C1', '#000000', '#FFFFFF'].map((color) => ({ color, dark: darkVariant(color) })),
   };
 }

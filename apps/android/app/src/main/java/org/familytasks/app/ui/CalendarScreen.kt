@@ -169,7 +169,7 @@ private fun dayName(date: String, today: String): String =
 @Composable
 fun CalendarScreen(vm: AppViewModel, data: AppData, me: String, state: CalendarState, openTask: (String) -> Unit) {
     val (from, to) = periodRange(state.date, state.mode)
-    val byDate = remember(data.tasks, from, to, me, state.scope) { tasksByDate(data.tasks, from, to, me, state.scope) }
+    val byDate = remember(data.activeTasks, from, to, me, state.scope) { tasksByDate(data.activeTasks, from, to, me, state.scope) }
     var dragged by remember { mutableStateOf(0f) }
     var jumping by remember { mutableStateOf(false) }
     val swipe = Modifier.pointerInput(state.mode, state.date) {

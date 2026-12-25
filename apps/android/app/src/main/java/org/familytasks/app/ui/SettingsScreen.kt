@@ -99,6 +99,8 @@ fun SettingsScreen(vm: AppViewModel, session: SessionState, open: (String) -> Un
         CardGroup {
             val (summary, warn) = reliabilitySummary(reliability, local)
             NavRow(tr("Zuverlässigkeit"), summary, warn = warn) { open("settings/reliability") }
+            val locked by app.lock.enabled.collectAsState()
+            NavRow(tr("App-Sperre"), if (locked) tr("An, beim Öffnen entsperren") else tr("Aus")) { open("settings/lock") }
             if (!local) NavRow(
                 tr("Aktualisierung"),
                 update?.let { tr("Neue Version {version} verfügbar", "version" to it.versionName) } ?: tr("Installiert ist {version}", "version" to app.updates.installedName),

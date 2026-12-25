@@ -267,7 +267,7 @@ export async function attachmentRoutes(app: FastifyInstance, ctx: AppContext): P
     };
   });
 
-  app.get<{ Params: { id: string } }>('/attachments/:id/download', { schema: { params: idParams } }, async (request, reply) => {
+  app.get<{ Params: { id: string } }>('/attachments/:id/download', { schema: { params: idParams }, compress: false }, async (request, reply) => {
     const { row } = visibleAttachment(ctx, request, request.params.id);
     const file = path.join(dir, String(row.storage_path));
     if (!fs.existsSync(file)) throw notFound('file is missing');

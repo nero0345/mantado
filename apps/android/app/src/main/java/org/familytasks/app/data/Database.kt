@@ -105,6 +105,9 @@ interface RecordDao {
     @Query("SELECT value FROM meta WHERE `key` = :key")
     suspend fun meta(key: String): String?
 
+    @Query("SELECT value FROM meta WHERE `key` = :key")
+    fun observeMeta(key: String): Flow<String?>
+
     @Upsert
     suspend fun setMeta(row: MetaRow)
 

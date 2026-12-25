@@ -11,6 +11,7 @@ import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { clientsClaim } from 'workbox-core';
 import { base64UrlToBytes, notificationOptions, postponeDate, toLocalDate, type NotificationMessage } from '@family-tasks/shared';
 import { db } from './lib/db.ts';
+import { keepShared, SHARE_TARGET } from './lib/shared-in.ts';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string | null }> };
 
@@ -21,6 +22,22 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 // API and event stream are never served from the cache.
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
+
+// "Teilen → Mantado" of the installed web app (D-206, share_target in the manifest). What was shared
+// waits in the local database; the app shows it and creates the task only after a tap, because any
+// web page can send this form as well.
+registerRoute(
+  ({ url }) => url.pathname === SHARE_TARGET,
+  async ({ request }) => {
+    try {
+      await keepShared(await request.formData());
+    } catch {
+      // unreadable: the app just opens
+    }
+    return Response.redirect('/', 303);
+  },
+  'POST',
+);
 
 interface SwSession {
   token: string;
@@ -33,9 +50,11 @@ async function session(): Promise<SwSession | null> {
 
 type Action = 'done' | 'tomorrow';
 
-function showMessage(registration: ServiceWorkerRegistration, msg: NotificationMessage): Promise<void> {
+async function showMessage(registration: ServiceWorkerRegistration, msg: NotificationMessage): Promise<void> {
+  // A repeat (D-218) sounds again, but not a second time for the one the open app has just shown.
+  const shown = msg.repeat === true && (await registration.getNotifications({ tag: msg.tag })).some((n) => n.data?.timestamp === msg.timestamp);
   // actions / timestamp / renotify are not in TypeScript's NotificationOptions yet.
-  return registration.showNotification(msg.title, notificationOptions(msg) as NotificationOptions);
+  return registration.showNotification(msg.title, notificationOptions(msg, shown) as NotificationOptions);
 }
 
 self.addEventListener('push', (event) => {

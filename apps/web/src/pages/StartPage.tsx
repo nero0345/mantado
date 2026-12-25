@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'wouter';
+import { ChartColumn } from 'lucide-react';
 import { addDays, buildStartView, dayProgress, nextWeekStart, type StartScope, type StartView, type Task, t } from '@family-tasks/shared';
 import { Segmented } from '../components/common.tsx';
 import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
 import { formatLongDate, formatShortDate } from '../lib/format.ts';
-import { useTasks } from '../lib/hooks.ts';
+import { useActiveTasks } from '../lib/hooks.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
 import { DozingManta } from '../components/Manta.tsx';
 import { TipCard } from '../components/Tips.tsx';
@@ -61,7 +63,7 @@ const openCount = (v: StartView) => [...v.overdue, ...v.today, ...v.tomorrow].fi
 
 export function StartPage() {
   const ctx = useRowContext();
-  const tasks = useTasks();
+  const tasks = useActiveTasks();
   const tomorrow = addDays(ctx.today, 1);
   const nextWeek = nextWeekStart(ctx.today);
   const [scope, setScope] = useState<StartScope>(loadScope);
@@ -88,7 +90,7 @@ export function StartPage() {
         actions={delegated ? undefined : <DayProgressRing tasks={tasks} today={ctx.today} me={ctx.me} />}
       />
       <div className={delegated ? 'page' : 'page page--with-quickadd'}>
-        <div className="toolbar">
+        <div className="toolbar toolbar--row toolbar--start">
           <Segmented
             label={t('Welche Aufgaben')}
             value={scope}
@@ -98,6 +100,9 @@ export function StartPage() {
               { value: 'delegated', label: delegatedOpen ? `${t('Delegiert')} (${delegatedOpen})` : t('Delegiert') },
             ]}
           />
+          <Link href="/review" className="btn btn--secondary btn--sm toolbar__end" title={t('Wochenrückblick')}>
+            <ChartColumn size={16} aria-hidden /> <span>{t('Wochenrückblick')}</span>
+          </Link>
         </div>
         <TipCard />
         <div className="days">

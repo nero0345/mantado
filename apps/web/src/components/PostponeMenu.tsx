@@ -2,18 +2,27 @@
 // In lists the menu opens from the icon (on devices with a mouse) or by swiping left (TaskRow).
 import { useRef, useState, type RefObject } from 'react';
 import { CalendarArrowUp } from 'lucide-react';
-import { parseLocalDate, postponeDate, postponeLabels, toLocalDate, type PostponeTarget, type Task, t, intlLocale } from '@family-tasks/shared';
-import { postpone } from '../lib/actions.ts';
+import { parseLocalDate, postponeDate, postponeLabels, skipDate, toLocalDate, type PostponeTarget, type Task, t, intlLocale } from '@family-tasks/shared';
+import { postpone, skipTask } from '../lib/actions.ts';
+import { UNDO_MS } from '../lib/undo-delete.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { Popover } from './Popover.tsx';
 
 const short = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
 const label = (date: string) => short.format(parseLocalDate(date));
 
+/** "Termin überspringen" (D-209), with the way back in the message. */
+export async function skipWithUndo(task: Task): Promise<void> {
+  const skipped = await skipTask(task.id);
+  if (!skipped) return;
+  showToast(t('Übersprungen, nächster Termin: {date}', { date: label(skipped.date) }), 'info', { label: t('Rückgängig'), run: () => void skipped.undo() }, UNDO_MS);
+}
+
 export function PostponePopover({ task, anchor, onClose }: { task: Task; anchor: RefObject<HTMLElement | null>; onClose: () => void }) {
   const today = toLocalDate(new Date());
   const tomorrow = postponeDate('tomorrow', task.due_date, today);
   const nextWeek = postponeDate('next_week', task.due_date, today);
+  const skipTo = task.status === 'done' ? null : skipDate(task, today);
   const labels = postponeLabels(task.due_date, today);
   // Prefilled so the date picker opens at the right month instead of an empty field.
   const [custom, setCustom] = useState(tomorrow);
@@ -33,6 +42,18 @@ export function PostponePopover({ task, anchor, onClose }: { task: Task; anchor:
       <button role="menuitem" className="popover__item" onClick={() => choose('next_week')}>
         {labels.next_week} <span className="hint">{label(nextWeek)}</span>
       </button>
+      {skipTo && (
+        <button
+          role="menuitem"
+          className="popover__item"
+          onClick={() => {
+            onClose();
+            void skipWithUndo(task);
+          }}
+        >
+          {t('Termin überspringen')} <span className="hint">{label(skipTo)}</span>
+        </button>
+      )}
       <div className="popover__item popover__item--date">
         <span>{t('Anderes Datum')}</span>
         <input

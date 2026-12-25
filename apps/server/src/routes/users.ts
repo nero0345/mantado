@@ -8,7 +8,7 @@ import { readBackupStatus } from '../backup.ts';
 import { transaction, type Row } from '../db/database.ts';
 import { loadAllUsers, userToMe, userToPublic } from '../domain/records.ts';
 import { wipeContent } from '../domain/wipe.ts';
-import { conflict, forbidden, notFound } from '../errors.ts';
+import { conflict, forbidden, HttpError, notFound } from '../errors.ts';
 import { ref } from '../spec.ts';
 
 function requireAdmin(request: FastifyRequest) {
@@ -22,6 +22,20 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
   const nowIso = () => new Date(now()).toISOString();
   // Same limit as the login: these routes check a password.
   const rateLimit = { max: ctx.config.loginRateLimitPerMinute, timeWindow: '1 minute' };
+  // Where only some requests need the password, only those count.
+  const confirmLimit = {
+    ...rateLimit,
+    hook: 'preHandler' as const,
+    allowList: (request: FastifyRequest) => !(request.body as { current_password?: string } | undefined)?.current_password,
+  };
+  /**
+   * Whoever hands out admin rights or sets a password confirms it with their own (D-201). Otherwise
+   * a device left unlocked could make a second admin, who then switches off the first one's second factor.
+   */
+  const confirmPassword = async (request: FastifyRequest, password: string | undefined) => {
+    if (!password) throw new HttpError(403, 'password_required', 'your own password is required for this');
+    if (!(await verifyPassword(password, request.auth!.user.password_hash))) throw new HttpError(403, 'password_wrong', 'password is wrong');
+  };
   const notifyAll = () => ctx.bus.notify(loadAllUsers(db).keys());
 
   app.get('/me', async (request) => userToMe(request.auth!.user, ctx.config.timezone));
@@ -83,25 +97,33 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
 
   app.get('/users', async () => [...loadAllUsers(db).values()].map(userToPublic).sort((a, b) => a.display_name.localeCompare(b.display_name)));
 
-  app.post<{ Body: { username: string; display_name: string; password: string; role?: Role } }>(
+  app.post<{ Body: { username: string; display_name: string; password: string; role?: Role; current_password?: string } }>(
     '/users',
-    { schema: { body: ref('CreateUserRequest') } },
+    { schema: { body: ref('CreateUserRequest') }, config: { rateLimit: confirmLimit } },
     async (request, reply) => {
       requireAdmin(request);
+      if (request.body.role === 'admin') await confirmPassword(request, request.body.current_password);
       const user = await createUser(db, request.body, now);
       notifyAll();
       return reply.status(201).send(userToPublic(user));
     },
   );
 
-  app.patch<{ Params: { id: string }; Body: { display_name?: string; role?: Role; disabled?: boolean } }>(
+  app.patch<{ Params: { id: string }; Body: { display_name?: string; role?: Role; disabled?: boolean; current_password?: string } }>(
     '/users/:id',
-    { schema: { params: idParams, body: ref('UserPatch') } },
+    { schema: { params: idParams, body: ref('UserPatch') }, config: { rateLimit: confirmLimit } },
     async (request) => {
       requireAdmin(request);
-      const target = findUser(db, request.params.id);
+      let target = findUser(db, request.params.id);
       if (!target) throw notFound('user not found');
-      const { display_name, role, disabled } = request.body;
+      const { display_name, role, disabled, current_password } = request.body;
+      const becomesAdmin = role === 'admin' && target.role !== 'admin';
+      const adminReturns = disabled === false && target.disabled_at !== null && (role ?? target.role) === 'admin';
+      if (becomesAdmin || adminReturns) {
+        await confirmPassword(request, current_password);
+        // May have changed while the password was checked.
+        target = findUser(db, target.id)!;
+      }
       transaction(db, () => {
         const admins = Number(
           (db.prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'admin' AND disabled_at IS NULL").get() as Row).c,
@@ -123,13 +145,14 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
     },
   );
 
-  app.post<{ Params: { id: string }; Body: { new_password: string } }>(
+  app.post<{ Params: { id: string }; Body: { new_password: string; current_password?: string } }>(
     '/users/:id/password',
-    { schema: { params: idParams, body: ref('ResetPasswordRequest') } },
+    { schema: { params: idParams, body: ref('ResetPasswordRequest') }, config: { rateLimit } },
     async (request, reply) => {
       requireAdmin(request);
       const target = findUser(db, request.params.id);
       if (!target) throw notFound('user not found');
+      await confirmPassword(request, request.body.current_password);
       const hash = await hashPassword(request.body.new_password);
       transaction(db, () => {
         db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, target.id);
@@ -170,12 +193,13 @@ export async function userRoutes(app: FastifyInstance, ctx: AppContext) {
     ).map((r) => ({ ...r }));
   });
 
-  app.post<{ Body: { role?: Role; expires_in_hours?: number } }>(
+  app.post<{ Body: { role?: Role; expires_in_hours?: number; current_password?: string } }>(
     '/invites',
-    { schema: { body: ref('CreateInviteRequest') } },
+    { schema: { body: ref('CreateInviteRequest') }, config: { rateLimit: confirmLimit } },
     async (request, reply) => {
       requireAdmin(request);
       const role = request.body.role ?? 'user';
+      if (role === 'admin') await confirmPassword(request, request.body.current_password);
       const hours = request.body.expires_in_hours ?? 72;
       const code = generateToken('inv');
       const id = uuid();

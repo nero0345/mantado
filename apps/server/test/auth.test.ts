@@ -111,8 +111,73 @@ describe('accounts', () => {
     const s = await familySetup();
     server = s.server;
     expect((await s.anna.req('PATCH', `/users/${s.anna.id}`, { role: 'user' })).status).toBe(409);
-    expect((await s.anna.req('PATCH', `/users/${s.ben.id}`, { role: 'admin' })).status).toBe(200);
+    expect((await s.anna.req('PATCH', `/users/${s.ben.id}`, { role: 'admin', current_password: s.anna.password })).status).toBe(200);
     expect((await s.anna.req('PATCH', `/users/${s.anna.id}`, { role: 'user' })).status).toBe(200);
+  });
+
+  it('one invite makes one account, however many requests redeem it at once (D-201)', async () => {
+    const s = await familySetup();
+    server = s.server;
+    const invite = (await s.anna.req('POST', '/invites', { role: 'admin', current_password: s.anna.password })).body;
+    const names = ['dora', 'eve', 'fritz'];
+    const results = await Promise.all(
+      names.map((username) =>
+        s.server.request('POST', '/auth/invite/accept', null, {
+          code: invite.code, username, display_name: username, password: 'ein-langes-passwort', device_name: 'x', platform: 'web',
+        }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    const logins = await Promise.all(
+      names.map((username) => s.server.request('POST', '/auth/login', null, { username, password: 'ein-langes-passwort', device_name: 'x', platform: 'web' })),
+    );
+    expect(logins.map((r) => r.status).sort()).toEqual([200, 401, 401]);
+    expect((await s.anna.req('GET', '/users')).body).toHaveLength(3);
+  });
+
+  it('asks for the own password before handing out admin rights or setting a password (D-201)', async () => {
+    const s = await familySetup();
+    server = s.server;
+    const { anna, ben } = s;
+    const cleo = await server.addUser('cleo', 'admin');
+    const account = { username: 'mallory', display_name: 'M', password: 'ein-langes-passwort', role: 'admin' };
+    const requests: [string, string, object][] = [
+      ['POST', '/users', account],
+      ['PATCH', `/users/${ben.id}`, { role: 'admin' }],
+      ['POST', '/invites', { role: 'admin' }],
+      ['POST', `/users/${ben.id}/password`, { new_password: 'ganz-neues-passwort' }],
+      ['POST', `/users/${anna.id}/password`, { new_password: 'ganz-neues-passwort' }],
+      ['PATCH', `/users/${cleo.id}`, { disabled: false }],
+    ];
+    expect((await anna.req('PATCH', `/users/${cleo.id}`, { disabled: true })).status).toBe(200);
+    for (const [method, url, body] of requests) {
+      const missing = await anna.req(method, url, body);
+      expect([url, missing.status, missing.body.error.code]).toEqual([url, 403, 'password_required']);
+      const wrong = await anna.req(method, url, { ...body, current_password: 'falsch-falsch' });
+      expect([url, wrong.status, wrong.body.error.code]).toEqual([url, 403, 'password_wrong']);
+    }
+    expect((await anna.req('GET', '/users')).body.map((u: { username: string; role: string }) => [u.username, u.role])).toEqual([
+      ['anna', 'admin'],
+      ['ben', 'user'],
+      ['cleo', 'admin'],
+    ]);
+    expect((await ben.req('GET', '/me')).status).toBe(200);
+    for (const [method, url, body] of requests) {
+      if (url === `/users/${anna.id}/password`) continue;
+      expect((await anna.req(method, url, { ...body, current_password: anna.password })).status, url).toBeLessThan(300);
+    }
+    // What gives no admin rights goes on without a password, also from older apps.
+    expect((await anna.req('PATCH', `/users/${ben.id}`, { role: 'user' })).status).toBe(200);
+    expect((await anna.req('POST', '/invites', {})).status).toBe(201);
+  });
+
+  it('limits the attempts at the password, but not the requests without one', async () => {
+    server = await TestServer.create({ loginRateLimitPerMinute: 3 });
+    const anna = await server.addUser('anna', 'admin');
+    for (let i = 0; i < 6; i++) expect((await anna.req('POST', '/invites', {})).status).toBe(201);
+    const guess = () => anna.req('POST', '/invites', { role: 'admin', current_password: 'falsch-falsch' });
+    for (let i = 0; i < 3; i++) expect((await guess()).status).toBe(403);
+    expect((await guess()).status).toBe(429);
   });
 
   it('disabling a user locks out all of their devices', async () => {

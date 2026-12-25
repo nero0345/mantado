@@ -147,7 +147,10 @@ class ServerIntegrationTest {
         val name = "kim${System.nanoTime() % 100000}"
         val created = admin.api.createUser(name, "Kim", "kim-password-123")
         assertTrue(admin.api.users().any { it.id == created.id && it.role == "user" })
-        assertEquals("admin", admin.api.updateUser(created.id, buildJsonObject { put("role", "admin") }).role)
+        // Admin rights need the own password (D-201).
+        val refused = runCatching { admin.api.updateUser(created.id, buildJsonObject { put("role", "admin") }) }.exceptionOrNull()
+        assertEquals("password_required", (refused as ApiException).code)
+        assertEquals("admin", admin.api.updateUser(created.id, buildJsonObject { put("role", "admin"); put("current_password", adminPassword) }).role)
 
         // Kim changes the password: the other device is signed out, the current one stays.
         val first = login(name, "kim-password-123")
@@ -298,5 +301,39 @@ class ServerIntegrationTest {
         anonymous.login(name, password, "neu", recovery[0])
         eva.api.disableTwoFactor(password, recovery[1])
         assertEquals(false, eva.api.twoFactor().enabled)
+    }
+
+    @Test
+    fun trashTemplatesAndRepeatsOnARealServer() = runBlocking {
+        val admin = login("admin", adminPassword!!)
+        val task = admin.repo.createTask("Versehen", dueDate = "2026-12-20", dueTime = "10:00")
+        admin.repo.setReminderRepeat(task.id, 15)
+        admin.repo.createTask("Teil", parentId = task.id)
+        assertEquals(emptyList<Any>(), admin.client.sync().problems)
+
+        // D-216: gone, listed, back again with its subtask.
+        admin.repo.deleteTask(task.id)
+        admin.client.sync()
+        val entry = admin.api.trash().single { it.id == task.id }
+        assertEquals("task" to 1, entry.entity to entry.count)
+        admin.api.restoreFromTrash(entry)
+        admin.client.sync()
+        assertEquals("Versehen", admin.repo.task(task.id)!!.title)
+        assertEquals(1, admin.repo.allTasks().count { it.parentId == task.id })
+        assertEquals(15, admin.repo.reminder(task.id)!!.repeatMin)
+
+        // D-217
+        val session = SessionState(server!!, admin.login.token, admin.login.user, admin.login.device)
+        val store = TemplateStore(admin.db, admin.api) { session }
+        val items = org.familytasks.app.core.templateItems(listOf(admin.repo.task(task.id)!!), admin.repo.allTasks())
+        store.save(org.familytasks.app.core.TemplateInput("Vorlage", true, null, items))
+        store.refresh()
+        val template = store.templates.first()!!.single { it.name == "Vorlage" }
+        assertEquals(1, admin.repo.startTemplate(template, "2026-12-30", null, today = "2026-12-25"))
+        assertEquals(emptyList<Any>(), admin.client.sync().problems)
+        assertEquals(listOf("2026-12-20", "2026-12-30"), admin.repo.allTasks().filter { it.title == "Versehen" }.mapNotNull { it.dueDate }.sorted())
+        store.delete(template.id)
+        store.refresh()
+        assertTrue(store.templates.first()!!.none { it.id == template.id })
     }
 }

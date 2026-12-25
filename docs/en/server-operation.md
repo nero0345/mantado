@@ -23,7 +23,7 @@ docker compose up -d
 | `MAX_ATTACHMENT_MB` | `25` | Maximum size of one attachment. |
 | `ATTACHMENT_STORAGE_GB` | `10` | Storage for all attachments together, `0` = no limit. When full, uploads are refused. Current usage is shown under Settings → Attachment storage. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Login attempts per address and minute. |
-| `TOMBSTONE_RETENTION_DAYS` | `30` | Deleted records are removed for good after this many days. |
+| `TOMBSTONE_RETENTION_DAYS` | `30` | Deleted records are removed for good after this many days. Until then they can be brought back under "Recently deleted". |
 | `BACKUP_WARN_DAYS` | `3` | When the last backup is older than this many days, all admins get a notification, see [below](#a-warning-when-backups-stop). `0` = off. |
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Changes stamped further in the future (wrong device clock) get the server time instead. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | empty | Keys for browser notifications. Empty = the server creates them on first start and keeps them in the database. Changing them invalidates all browser subscriptions. |
@@ -154,7 +154,7 @@ or `docker logs -f mantado`. The prebuilt stack limits the log to 3 files of 10 
 
 ## Users and devices
 
-Under Settings, admins manage accounts: create, rename, make admin, reset password, deactivate. A deactivated account is signed out on all devices at once.
+Under Settings, admins manage accounts: create, rename, make admin, reset password, deactivate. Making an account an admin or resetting a password has to be confirmed with your own password. A deactivated account is signed out on all devices at once.
 
 With “Delete everything” (Settings, admins only, confirmed with their own password) an admin empties the server: all tasks, projects and shopping lists are gone, including everyone else's, with their comments and attachments. Accounts, devices, labels and settings stay, nobody has to sign in again. Devices clean up at their next sync. Attachments keep their disk space for 30 more days, then the server removes them like everything else deleted. Only a backup brings it back.
 

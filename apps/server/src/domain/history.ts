@@ -11,19 +11,21 @@ export type HistoryKind =
   | 'created'
   | 'title'
   | 'due'
+  | 'skipped'
   | 'status'
   | 'assignee'
   | 'topic'
   | 'priority'
   | 'details'
   | 'subtask_added'
-  | 'subtask_done';
+  | 'subtask_done'
+  | 'restored';
 
 /** Edits of the same kind by the same person within this time are merged into one entry. */
 export const MERGE_MS = 10 * 60_000;
 export const HISTORY_LIMIT = 50;
 
-const DETAIL_FIELDS = ['description', 'location', 'label_ids', 'recurrence', 'duration_min'];
+const DETAIL_FIELDS = ['description', 'location', 'label_ids', 'recurrence', 'rotation_ids', 'duration_min'];
 
 interface Entry {
   kind: HistoryKind;
@@ -37,7 +39,10 @@ function entriesOf(prev: TaskState, next: TaskState, applied: readonly string[])
   const changed = (f: keyof TaskState) => applied.includes(f) && !same(prev[f], next[f]);
   const out: Entry[] = [];
   if (changed('title')) out.push({ kind: 'title', old: prev.title, new: next.title });
-  if (changed('due_date') || changed('due_time')) {
+  if (changed('due_date') && changed('skip_count') && next.due_time === prev.due_time) {
+    // Also the way back ("Rückgängig"), which then removes the entry again (D-209).
+    out.push({ kind: 'skipped', old: { date: prev.due_date, time: prev.due_time }, new: { date: next.due_date, time: next.due_time } });
+  } else if (changed('due_date') || changed('due_time')) {
     out.push({ kind: 'due', old: { date: prev.due_date, time: prev.due_time }, new: { date: next.due_date, time: next.due_time } });
   }
   if (changed('status')) out.push({ kind: 'status', old: prev.status, new: next.status });
@@ -66,6 +71,11 @@ export function recordTaskHistory(db: Db, actorId: string, prev: TaskState | nul
     return;
   }
   for (const e of entriesOf(prev, next, applied)) add(db, next.id, actorId, at, now, e, true);
+}
+
+/** Brought back from "Zuletzt gelöscht" (D-216). */
+export function recordRestored(db: Db, actorId: string, taskId: string, now: number): void {
+  add(db, taskId, actorId, new Date(now).toISOString(), now, { kind: 'restored', old: null, new: null }, false);
 }
 
 function add(db: Db, taskId: string, actorId: string, at: string, now: number, e: Entry, merge: boolean): void {
@@ -102,8 +112,8 @@ export interface HistoryEntry {
 
 const PRIORITY = [N_('Keine'), N_('Niedrig'), N_('Mittel'), N_('Hoch')];
 
-/** The newest entries first, as text in `lang`. */
-export function taskHistory(db: Db, access: AccessContext, taskId: string, lang: Lang, now: number, timeZone: string): HistoryEntry[] {
+/** The newest entries first, as text in `lang`, for `userId`: projects they cannot see stay unnamed (D-201). */
+export function taskHistory(db: Db, access: AccessContext, userId: string, taskId: string, lang: Lang, now: number, timeZone: string): HistoryEntry[] {
   const rows = db.prepare('SELECT * FROM task_history WHERE task_id = ? ORDER BY id DESC LIMIT ?').all(taskId, HISTORY_LIMIT) as Row[];
   const today = zonedToday(now, timeZone);
   const tr = (text: string, params?: Record<string, string>) => translate(lang, text, params);
@@ -118,8 +128,13 @@ export function taskHistory(db: Db, access: AccessContext, taskId: string, lang:
           return tr('{actor} hat die Aufgabe angelegt', { actor });
         case 'title':
           return tr('{actor} hat den Titel in „{title}“ geändert', { actor, title: String(value) });
+        case 'skipped':
         case 'due': {
           const due = value as { date: string | null; time: string | null };
+          const before = r.old === null ? null : (JSON.parse(String(r.old)) as { date: string | null });
+          if (kind === 'skipped' && due.date && due.date > (before?.date ?? '')) {
+            return tr('{actor} hat einen Termin übersprungen, der nächste ist {due}', { actor, due: describeDay(due.date, today, lang) });
+          }
           if (!due.date) return tr('{actor} hat das Datum entfernt', { actor });
           const when = describeDay(due.date, today, lang) + (due.time ? `, ${due.time}` : '');
           return tr('{actor} hat das Datum auf {due} gelegt', { actor, due: when });
@@ -135,12 +150,15 @@ export function taskHistory(db: Db, access: AccessContext, taskId: string, lang:
         case 'topic': {
           const topic = typeof value === 'string' ? access.topics.get(value) : undefined;
           if (!topic || topic.deleted_at) return tr('{actor} hat sie in die Inbox verschoben', { actor });
+          if (!access.topicAccess(topic, userId)) return tr('{actor} hat sie in ein anderes Projekt verschoben', { actor });
           return tr('{actor} hat sie nach „{name}“ verschoben', { actor, name: topic.name });
         }
         case 'priority':
           return tr('{actor} hat die Priorität auf {priority} gesetzt', { actor, priority: tr(PRIORITY[Number(value)] ?? PRIORITY[0]!) });
         case 'details':
           return tr('{actor} hat Details geändert', { actor });
+        case 'restored':
+          return tr('{actor} hat die Aufgabe wiederhergestellt', { actor });
         case 'subtask_added':
           return tr('{actor} hat „{title}“ als Unteraufgabe hinzugefügt', { actor, title: String(value) });
         case 'subtask_done':

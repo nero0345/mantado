@@ -45,16 +45,19 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 ## Was Mantado kann
 
 - Aufgaben mit Unteraufgaben, Notiz, Datum und Uhrzeit, Labels, Kommentaren und Anhängen
-- Projekte, privat oder mit ausgewählten Personen geteilt, als Liste oder Kanban-Board
-- Einkaufslisten: Eintrag um Eintrag tippen, mit einem Tipp abhaken
+- Projekte, privat oder mit ausgewählten Personen geteilt, als Liste oder Kanban-Board, mit einem Archiv für fertige
+- Einkaufslisten: Eintrag um Eintrag tippen, mit Vorschlägen aus früheren Einkäufen, mit einem Tipp abhaken
 - Inbox für schnell Notiertes, Startseite „Heute / Morgen“ und Kalender
-- Wiederkehrende Aufgaben (täglich, wöchentlich an bestimmten Tagen, monatlich, jährlich, ab Fälligkeit oder ab Erledigung gezählt)
-- Erinnerungen mit Standardwerten pro Person, Ruhezeiten und Wochentagen
-- Verschieben mit Zähler, damit man sieht, was immer wieder liegen bleibt
+- Wiederkehrende Aufgaben (täglich, wöchentlich an bestimmten Tagen, monatlich, jährlich, ab Fälligkeit oder ab Erledigung gezählt), auf Wunsch reihum, mit Terminen zum Überspringen
+- Vorlagen für alles, was immer gleich abläuft, mit Terminen im richtigen Abstand
+- Erinnerungen mit Standardwerten pro Person, Ruhezeiten und Wochentagen, auf Wunsch so lange, bis es erledigt ist
+- Verschieben mit Zähler, damit man sieht, was immer wieder liegen bleibt, und ein Wochenrückblick ohne Rangliste
+- Gelöschtes 30 Tage lang zurückholen
 - Aufgaben an andere vergeben, mit der Ansicht „Meine / Delegiert“
+- Personen in Kommentaren mit @ erwähnen
 - Einladungslinks statt offener Registrierung
 - Zehn Farbschemata, hell und dunkel
-- Auf Android zusätzlich: Widgets, Kachel in den Schnelleinstellungen, Teilen an Mantado, Spracheingabe
+- Auf Android zusätzlich: Widgets, Kachel in den Schnelleinstellungen, Teilen an Mantado, Spracheingabe, App-Sperre
 - Wear-OS-App: heutige Aufgaben abhaken, neue diktieren, Kachel fürs Zifferblatt
 
 ## Plattformen

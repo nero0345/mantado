@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.getAndUpdate
 import org.familytasks.app.core.Device
@@ -75,6 +76,11 @@ class MantadoApp : Application() {
     lateinit var watchUpdates: WatchUpdates
     lateinit var updates: org.familytasks.app.data.AppUpdates
     lateinit var appearance: org.familytasks.app.ui.Appearance
+    lateinit var templates: org.familytasks.app.data.TemplateStore
+        private set
+    /** App lock (D-205). */
+    lateinit var lock: AppLock
+        private set
 
     /**
      * Set after every tenth task ticked off on this device (D-117): the manta crosses the screen
@@ -124,6 +130,11 @@ class MantadoApp : Application() {
         session = Session(this)
         systemDark.value = isNight(resources.configuration)
         appearance = org.familytasks.app.ui.Appearance(this)
+        lock = AppLock(
+            getSharedPreferences("ui", MODE_PRIVATE),
+            { getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure },
+            android.os.SystemClock::elapsedRealtime,
+        )
         I18n.lang = appearance.language.resolve(systemLanguageTag())
         lang.value = I18n.lang
         // A local account has no server: every request fails with "no_server" instead of going out.
@@ -137,11 +148,12 @@ class MantadoApp : Application() {
         MainActivity.publishShortcuts(this)
         // The home screen widgets follow every change of tasks, account, colour scheme, manta, dark mode and language (D-122, D-135).
         scope.launch {
-            kotlinx.coroutines.flow.combine(repo.tasks, appearance.theme, appearance.manta, session.state, kotlinx.coroutines.flow.combine(systemDark, lang, ::Pair)) { _, _, _, _, _ -> }
+            kotlinx.coroutines.flow.combine(repo.tasks.combine(repo.topics) { _, _ -> }, appearance.theme, appearance.manta, session.state, kotlinx.coroutines.flow.combine(systemDark, lang, ::Pair)) { _, _, _, _, _ -> }
                 .debounce(400)
                 .collect {
                     org.familytasks.app.widget.TodayWidget.refresh(this@MantadoApp)
                     org.familytasks.app.widget.CountWidget.refresh(this@MantadoApp)
+                    org.familytasks.app.widget.ShoppingWidget.refresh(this@MantadoApp)
                 }
         }
         notifications = Notifications(this)
@@ -150,10 +162,11 @@ class MantadoApp : Application() {
         sync = SyncManager(this, scope, client, api, session, inbox, reminders)
         files = AttachmentStore(this, db, api) { sync.schedule(100) }
         // Own lock: long uploads must not hold up the next sync.
-        sync.afterSync = { scope.launch { files.process(); files.pruneCache() } }
+        sync.afterSync = { scope.launch { files.process(); files.pruneCache() }; scope.launch { templates.upload() } }
         notifications.createChannels()
         sync.onRevoked = { scope.launch { logout(remote = false) } }
         updates = org.familytasks.app.data.AppUpdates(this, api, session)
+        templates = org.familytasks.app.data.TemplateStore(db, api) { session.current }
         wear = WearBridge(this, repo, session)
         watchUpdates = WatchUpdates(this, api, session)
         wear.onWatchVersion = { node, version, force -> scope.launch { watchUpdates.offer(node, version, force) } }
@@ -208,6 +221,7 @@ class MantadoApp : Application() {
     suspend fun startLocal(displayName: String) {
         val state = LocalAccount.create(displayName, deviceName(), ZoneId.systemDefault().id, isoTimestamp(System.currentTimeMillis()))
         repo.client.clear()
+        templates.clear()
         files.clear()
         putLocalUser(state.me)
         session.set(state)
@@ -270,6 +284,7 @@ class MantadoApp : Application() {
         try {
             val data = Backup.read(input, staging)
             repo.client.clear()
+            templates.clear()
             files.clear()
             files.uploadsDir.mkdirs()
             val dao = db.records()
@@ -298,9 +313,13 @@ class MantadoApp : Application() {
     suspend fun logout(remote: Boolean = true) {
         if (remote && session.current?.isLocal == false) runCatching { api.logout() }
         sync.cancelBackground()
-        repo.client.clear()
-        files.clear()
-        session.set(null)
+        sync.withoutSync {
+            repo.client.clear()
+            templates.clear()
+            files.clear()
+            withContext(Dispatchers.IO) { org.familytasks.app.ui.Avatars.clear(this@MantadoApp) }
+            session.set(null)
+        }
         reminders.replan()
         NotificationManagerCompat.from(this).cancelAll()
     }

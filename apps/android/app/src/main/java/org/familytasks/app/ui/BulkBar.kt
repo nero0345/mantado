@@ -86,7 +86,7 @@ fun BulkBar(
             if (movable.isNotEmpty()) Box {
                 IconButton(onClick = { menu = "topic" }) { Icon(Icons.Outlined.Folder, tr("Projekt")) }
                 DropdownMenu(menu == "topic", { menu = null }) {
-                    val choices = data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey }.map { it.id to it.name } + (null to tr("Ohne Projekt (Inbox)"))
+                    val choices = data.activeTopics.map { it.id to it.name } + (null to tr("Ohne Projekt (Inbox)"))
                     choices.forEach { (id, name) ->
                         DropdownMenuItem(
                             text = { Text(name) },

@@ -77,8 +77,6 @@ export function TwoFactorSettings() {
   const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
   const [recovery, setRecovery] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
-  if (status === null) return null;
-  if (status === 'offline') return <Offline />;
 
   const submit = (action: () => Promise<void>) => async (e: FormEvent) => {
     e.preventDefault();
@@ -94,6 +92,7 @@ export function TwoFactorSettings() {
   };
 
   let content: ReactNode;
+  // Shown only once, so also when the status could not be loaded again right after.
   if (recovery) {
     content = (
       <>
@@ -116,6 +115,10 @@ export function TwoFactorSettings() {
         </div>
       </>
     );
+  } else if (status === null) {
+    return null;
+  } else if (status === 'offline') {
+    return <Offline />;
   } else if (status.enabled) {
     content = (
       <>
@@ -197,24 +200,33 @@ export function AccessKeys() {
   const [readOnly, setReadOnly] = useState(false);
   const [created, setCreated] = useState<CreatedAccessKey | null>(null);
   const [busy, setBusy] = useState(false);
+  // Shown only once, so also when the list could not be loaded again right after.
+  const secret = created && (
+    <div className="new-key">
+      <strong>{t('Schlüssel für „{name}“', { name: created.name })}</strong>
+      <code className="secret-code">{created.token}</code>
+      <p className="hint">{t('Nur jetzt sichtbar. Adresse der Schnittstelle: {url}', { url: `${webOrigin()}/api/v1` })}</p>
+      <button className="btn btn--secondary btn--sm" onClick={() => copy(created.token, t('Schlüssel kopiert'))}>
+        <Copy size={16} /> {t('Kopieren')}
+      </button>
+    </div>
+  );
   if (keys === null) return null;
-  if (keys === 'offline') return <Offline />;
+  if (keys === 'offline') {
+    return (
+      <>
+        {secret && <section className="panel">{secret}</section>}
+        <Offline />
+      </>
+    );
+  }
   return (
     <>
       <section className="panel">
         <p className="hint">
           {t('Mit einem Zugangsschlüssel kann ein anderes Programm in deinem Namen arbeiten, zum Beispiel Home Assistant: Aufgaben, Projekte und Labels lesen, anlegen, ändern und löschen. An dein Konto, deine Geräte und die Verwaltung kommt es damit nicht.')}
         </p>
-        {created && (
-          <div className="new-key">
-            <strong>{t('Schlüssel für „{name}“', { name: created.name })}</strong>
-            <code className="secret-code">{created.token}</code>
-            <p className="hint">{t('Nur jetzt sichtbar. Adresse der Schnittstelle: {url}', { url: `${webOrigin()}/api/v1` })}</p>
-            <button className="btn btn--secondary btn--sm" onClick={() => copy(created.token, t('Schlüssel kopiert'))}>
-              <Copy size={16} /> {t('Kopieren')}
-            </button>
-          </div>
-        )}
+        {secret}
         <ul className="settings-list">
           {keys.map((k) => (
             <li key={k.id}>

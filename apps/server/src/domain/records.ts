@@ -20,6 +20,7 @@ export interface ReminderState {
   task_id: string;
   user_id: string;
   items: ReminderItem[] | null;
+  repeat_min: number | null;
   hlc: HlcMap;
   seq: number;
 }
@@ -29,13 +30,14 @@ export function reminderFromRow(r: Row): ReminderState {
     task_id: String(r.task_id),
     user_id: String(r.user_id),
     items: r.items === null || r.items === undefined ? null : (JSON.parse(String(r.items)) as ReminderItem[]),
+    repeat_min: r.repeat_min === null || r.repeat_min === undefined ? null : Number(r.repeat_min),
     hlc: JSON.parse(String(r.hlc ?? '{}')) as HlcMap,
     seq: Number(r.seq),
   };
 }
 
 export function reminderToWire(r: ReminderState): Reminder {
-  return { id: r.task_id, items: r.items, seq: r.seq };
+  return { id: r.task_id, items: r.items, repeat_min: r.repeat_min, seq: r.seq };
 }
 
 export function loadReminder(db: Db, taskId: string, userId: string): ReminderState | null {
@@ -45,9 +47,9 @@ export function loadReminder(db: Db, taskId: string, userId: string): ReminderSt
 
 export function saveReminder(db: Db, r: ReminderState): void {
   db.prepare(
-    `INSERT INTO task_reminders (task_id, user_id, items, hlc, seq) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT (task_id, user_id) DO UPDATE SET items = excluded.items, hlc = excluded.hlc, seq = excluded.seq`,
-  ).run(r.task_id, r.user_id, r.items === null ? null : JSON.stringify(r.items), JSON.stringify(r.hlc), r.seq);
+    `INSERT INTO task_reminders (task_id, user_id, items, repeat_min, hlc, seq) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (task_id, user_id) DO UPDATE SET items = excluded.items, repeat_min = excluded.repeat_min, hlc = excluded.hlc, seq = excluded.seq`,
+  ).run(r.task_id, r.user_id, r.items === null ? null : JSON.stringify(r.items), r.repeat_min, JSON.stringify(r.hlc), r.seq);
 }
 
 export interface UserRow {
@@ -93,14 +95,21 @@ export function taskFromRow(r: Row): TaskState {
     creator_id: String(r.creator_id),
     assignee_id: str(r.assignee_id),
     recurrence: str(r.recurrence),
+    rotation_ids: JSON.parse(String(r.rotation_ids ?? '[]')) as string[],
     series_id: str(r.series_id),
     postpone_count: Number(r.postpone_count),
+    skip_count: Number(r.skip_count ?? 0),
     sort_key: String(r.sort_key),
     created_at: String(r.created_at),
     deleted_at: str(r.deleted_at),
     hlc: JSON.parse(String(r.hlc ?? '{}')) as HlcMap,
     seq: Number(r.seq),
   };
+}
+
+/** A date of the series was left out (D-209): the date moves, but nobody postponed anything. */
+export function isSkip(prev: TaskState, next: TaskState, applied: readonly string[]): boolean {
+  return applied.includes('due_date') && applied.includes('skip_count') && !!next.recurrence && (next.skip_count ?? 0) > (prev.skip_count ?? 0);
 }
 
 export function taskToWire(t: TaskState, access: TaskAccess): Task {
@@ -111,15 +120,16 @@ export function taskToWire(t: TaskState, access: TaskAccess): Task {
 export function saveTask(db: Db, t: TaskState): void {
   db.prepare(
     `INSERT INTO tasks (id, title, description, topic_id, parent_id, label_ids, due_date, due_time, duration_min,
-       location, priority, status, done_at, creator_id, assignee_id, recurrence, series_id, postpone_count, sort_key,
+       location, priority, status, done_at, creator_id, assignee_id, recurrence, rotation_ids, series_id, postpone_count, skip_count, sort_key,
        created_at, deleted_at, hlc, seq)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        title = excluded.title, description = excluded.description, topic_id = excluded.topic_id,
        parent_id = excluded.parent_id, label_ids = excluded.label_ids, due_date = excluded.due_date,
        due_time = excluded.due_time, duration_min = excluded.duration_min, location = excluded.location,
        priority = excluded.priority, status = excluded.status, done_at = excluded.done_at,
        creator_id = excluded.creator_id, assignee_id = excluded.assignee_id, recurrence = excluded.recurrence,
+       rotation_ids = excluded.rotation_ids, skip_count = excluded.skip_count,
        series_id = excluded.series_id, postpone_count = excluded.postpone_count, sort_key = excluded.sort_key,
        created_at = excluded.created_at, deleted_at = excluded.deleted_at, hlc = excluded.hlc, seq = excluded.seq`,
   ).run(
@@ -139,8 +149,10 @@ export function saveTask(db: Db, t: TaskState): void {
     t.creator_id,
     t.assignee_id,
     t.recurrence,
+    JSON.stringify(t.rotation_ids ?? []),
     t.series_id,
     t.postpone_count,
+    t.skip_count ?? 0,
     t.sort_key,
     t.created_at,
     t.deleted_at,
@@ -166,6 +178,8 @@ export function topicFromRow(r: Row, memberIds: string[]): TopicState {
     shopping: Number(r.shopping ?? 0) === 1,
     shopping_sections: JSON.parse(String(r.shopping_sections ?? '{}')) as Record<string, string>,
     shopping_sorted: Number(r.shopping_sorted ?? 1) === 1,
+    shopping_known: JSON.parse(String(r.shopping_known ?? '[]')) as string[],
+    archived: Number(r.archived ?? 0) === 1,
     sort_key: String(r.sort_key),
     created_at: String(r.created_at),
     deleted_at: str(r.deleted_at),
@@ -181,13 +195,14 @@ export function topicToWire(t: TopicState, access: TopicAccess): Topic {
 
 export function saveTopic(db: Db, t: TopicState): void {
   db.prepare(
-    `INSERT INTO topics (id, name, color, icon, owner_id, shared, shopping, shopping_sections, shopping_sorted, sort_key, created_at, deleted_at, hlc, seq)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO topics (id, name, color, icon, owner_id, shared, shopping, shopping_sections, shopping_sorted, shopping_known, archived, sort_key, created_at, deleted_at, hlc, seq)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        name = excluded.name, color = excluded.color, icon = excluded.icon, owner_id = excluded.owner_id, shared = excluded.shared,
-       shopping = excluded.shopping, shopping_sections = excluded.shopping_sections, shopping_sorted = excluded.shopping_sorted, sort_key = excluded.sort_key, created_at = excluded.created_at, deleted_at = excluded.deleted_at,
+       shopping = excluded.shopping, shopping_sections = excluded.shopping_sections, shopping_sorted = excluded.shopping_sorted,
+       shopping_known = excluded.shopping_known, archived = excluded.archived, sort_key = excluded.sort_key, created_at = excluded.created_at, deleted_at = excluded.deleted_at,
        hlc = excluded.hlc, seq = excluded.seq`,
-  ).run(t.id, t.name, t.color, t.icon ?? null, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, JSON.stringify(t.shopping_sections ?? {}), t.shopping_sorted === false ? 0 : 1, t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
+  ).run(t.id, t.name, t.color, t.icon ?? null, t.owner_id, t.shared ? 1 : 0, t.shopping ? 1 : 0, JSON.stringify(t.shopping_sections ?? {}), t.shopping_sorted === false ? 0 : 1, JSON.stringify(t.shopping_known ?? []), t.archived ? 1 : 0, t.sort_key, t.created_at, t.deleted_at, JSON.stringify(t.hlc), t.seq);
   db.prepare('DELETE FROM topic_members WHERE topic_id = ?').run(t.id);
   const insert = db.prepare('INSERT INTO topic_members (topic_id, user_id) VALUES (?, ?)');
   for (const m of t.member_ids) insert.run(t.id, m);

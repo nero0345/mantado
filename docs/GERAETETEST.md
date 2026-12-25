@@ -70,6 +70,25 @@ Neu nach 0.10.13:
 - [ ] Zweiter Faktor (D-193): In den Einstellungen am Handy einschalten, der Knopf öffnet die Authenticator-App. Abmelden und neu anmelden: Die App fragt nach dem Code. Danach auch mit einem Wiederherstellungscode.
 - [ ] Zugangsschlüssel (D-192) am Handy anlegen und widerrufen; als Admin zeigt „Backup“ den letzten Lauf.
 
+## Neu mit D-201 bis D-213 (Handy)
+
+- [ ] App-Sperre mit Fingerabdruck: Mehr › App-Sperre einschalten, eine Minute weg, wieder öffnen (D-205).
+- [ ] „In Karten öffnen“ öffnet die Karten-App, ein Link im Kommentar den Browser (D-202).
+- [ ] Erwähnung mit @: Die andere Person bekommt den Hinweis (D-204).
+- [ ] Über Chrome installierte Web-App steht im Teilen-Menü (D-206).
+- [ ] D-207: Notiz tippen und sofort zurückgehen, der Text ist gespeichert. Neuen Zugangsschlüssel anlegen und das Handy drehen, er bleibt sichtbar. Als Admin unter „Nutzer verwalten“ ein neues Passwort für ein Testkonto setzen. In der Linux-App die Android-App herunterladen, der Browser öffnet sich.
+- [ ] Einkaufslisten-Widget: platzieren, Liste wählen, einen Eintrag abhaken, mit dem Plus einen dazutippen, mit langem Druck eine andere Liste wählen (D-213).
+- [ ] Reihum: Müll mit zwei Personen anlegen und abhaken. Die andere Person hat die nächste Aufgabe und bekommt den Hinweis (D-208).
+
+## Neu mit D-214 bis D-219 (Handy)
+
+Der Server muss vorher aktualisiert sein.
+
+- [ ] Eine Aufgabe löschen, „Rückgängig“ ablaufen lassen, unter Aufgaben › „Zuletzt gelöscht“ zurückholen (D-216).
+- [ ] Eine Aufgabe als Vorlage speichern und unter Projekte › Vorlagen für einen anderen Tag starten, einmal auch im Flugmodus (D-217).
+- [ ] Erinnerung mit „Wiederholen, bis erledigt: alle 10 Minuten“: Bei gesperrtem Handy meldet sie sich hörbar immer wieder und hört nach „Erledigt“ auf. Nach „1 Std. später“ bleibt es eine Stunde still (D-218).
+- [ ] Wochenrückblick über das Balkensymbol auf „Heute“ (D-219).
+
 ## Uhr (OnePlus Watch 3)
 
 Beide APKs müssen mit demselben Release-Schlüssel signiert sein.

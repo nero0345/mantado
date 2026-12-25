@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'r
 import { CalendarDays, Check, ChevronDown, ChevronRight, Clock, Flag, Folder, Inbox, Plus, X } from 'lucide-react';
 import { describeDay, parseQuickAdd, subtaskStats, type QuickPart, type QuickPartKind, type Task, type TaskFields, t } from '@family-tasks/shared';
 import { createTask } from '../lib/actions.ts';
-import { useAttachmentCounts, useCommentCounts, useMaps, useSession, useTasks, useToday, useTopics } from '../lib/hooks.ts';
+import { useAttachmentCounts, useCommentCounts, useMaps, useSession, useTasks, useToday, useActiveTopics } from '../lib/hooks.ts';
 import { priorityLabels, shownColor } from '../lib/format.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { Popover } from './Popover.tsx';
@@ -108,12 +108,15 @@ export function QuickAdd({
   placeholder = t('Neue Aufgabe …'),
   topicPicker = false,
   onAdd,
+  suggest,
 }: {
   targets: QuickTarget[];
   placeholder?: string;
   topicPicker?: boolean;
   /** Adds the text itself instead of creating a task (a shopping list merges items, D-157). */
   onAdd?: (title: string) => Promise<void>;
+  /** What to offer for the text typed so far, and the item it already stands for (D-210). */
+  suggest?: (text: string) => { items: string[]; open: string | null };
 }) {
   const [title, setTitle] = useState('');
   const [targetKey, setTargetKey] = useState(targets[0]?.key ?? '');
@@ -122,8 +125,9 @@ export function QuickAdd({
   const [ignore, setIgnore] = useState<ReadonlySet<QuickPartKind>>(new Set());
   const input = useRef<HTMLInputElement>(null);
   const topicChip = useRef<HTMLButtonElement>(null);
-  const topics = useTopics();
+  const topics = useActiveTopics();
   const today = useToday();
+  const offers = suggest && title.trim() ? suggest(title) : null;
   const target = targets.find((t) => t.key === targetKey) ?? targets[0];
   // Date, time, priority and "#project" in the text (D-162); not for shopping items.
   const parsed = useMemo(
@@ -179,6 +183,7 @@ export function QuickAdd({
         <input
           ref={input}
           className="quick-add__input"
+          data-unsaved={title ? true : undefined}
           value={title}
           onChange={(e) => change(e.target.value)}
           placeholder={topic ? t('Neu in „{name}“ …', { name: topic.name }) : placeholder}
@@ -205,6 +210,31 @@ export function QuickAdd({
           <X size={20} />
         </button>
       </div>
+      {offers && (offers.open || offers.items.length > 0) && (
+        <div className="quick-add__suggest">
+          {offers.open && (
+            <span className="hint" role="status">
+              {t('Steht schon auf der Liste: „{title}“', { title: offers.open })}
+            </span>
+          )}
+          {offers.items.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className="chip chip--select"
+              aria-label={t('„{title}“ auf die Liste setzen', { title: item })}
+              onMouseDown={keepFocus}
+              onClick={() => {
+                setTitle('');
+                input.current?.focus();
+                void onAdd?.(item);
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
       {parsed && parsed.parts.length > 0 && (
         <div className="quick-add__parsed" aria-live="polite">
           {/* One chip per kind: "um 8 abends" is two parts but one time (D-186). */}

@@ -12,7 +12,7 @@ import { MotionList, useRowContext } from '../components/TaskList.tsx';
 import { createTask } from '../lib/actions.ts';
 import { bulkUpdate, mayChange } from '../lib/bulk.ts';
 import { formatRelativeDate, userName, shownColor } from '../lib/format.ts';
-import { useTasks } from '../lib/hooks.ts';
+import { useActiveTasks } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
 import { WaveHeader } from '../components/PageHeader.tsx';
 
@@ -107,7 +107,7 @@ interface Draft {
 
 export function CalendarPage({ mode: rawMode, date: rawDate }: { mode: string; date: string }) {
   const ctx = useRowContext();
-  const tasks = useTasks();
+  const tasks = useActiveTasks();
   const [, navigate] = useLocation();
   const [scope, setScope] = useState<CalendarScope>(() => stored(SCOPE_KEY, ['all', 'mine'] as const, 'all'));
   const [draft, setDraft] = useState<Draft | null>(null);

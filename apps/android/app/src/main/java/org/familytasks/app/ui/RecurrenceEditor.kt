@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.familytasks.app.core.Frequency
+import org.familytasks.app.core.MAX_ROTATION
+import org.familytasks.app.core.nextInRotation
 import org.familytasks.app.core.NthWeekday
 import org.familytasks.app.core.RecurrenceRule
 import org.familytasks.app.core.Task
@@ -65,7 +67,8 @@ internal fun monthlyChoices(date: String): List<Pair<RecurrenceRule.() -> Recurr
 }
 
 @Composable
-fun RecurrenceEditor(task: Task, today: String, enabled: Boolean, update: (Fields) -> Unit) {
+fun RecurrenceEditor(task: Task, data: AppData, me: String, enabled: Boolean, update: (Fields) -> Unit) {
+    val today = data.today
     val rule = parseRule(task.recurrence)
     val unknown = task.recurrence != null && rule == null
     val date = task.dueDate ?: today
@@ -75,6 +78,7 @@ fun RecurrenceEditor(task: Task, today: String, enabled: Boolean, update: (Field
         val fields = mutableMapOf("recurrence" to field(next?.let(::formatRule)))
         // A series needs a start; without a date it starts today.
         if (next != null && task.dueDate == null) fields["due_date"] = field(today)
+        if (next == null && task.rotationIds.isNotEmpty()) fields["rotation_ids"] = field(emptyList())
         update(fields)
     }
 
@@ -134,8 +138,60 @@ fun RecurrenceEditor(task: Task, today: String, enabled: Boolean, update: (Field
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
+    RotationEditor(task, data, me, enabled, update)
+
     if (pickUntil) DatePickDialog(rule.until ?: task.dueDate, { pickUntil = false }, allowClear = true) { until ->
         pickUntil = false
         save(rule.copy(until = until))
+    }
+}
+
+/** People as chips in the order they take turns (D-208); the same rules as the web client's RotationEditor. */
+@Composable
+private fun RotationEditor(task: Task, data: AppData, me: String, enabled: Boolean, update: (Fields) -> Unit) {
+    val ids = task.rotationIds
+    val people = data.users.filter { !it.disabled || it.id in ids }.sortedBy { it.displayName.lowercase() }
+    if (if (enabled) people.size < 2 else ids.size < 2) return
+    val upcoming = nextInRotation(ids, task.assigneeId) { data.usersById[it]?.disabled != true }
+
+    Row(Modifier.padding(start = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(tr("Reihum zuweisen"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HelpHint(Help.ROTATION)
+    }
+    FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        people.forEach { u ->
+            val at = ids.indexOf(u.id)
+            FilterChip(at >= 0, enabled = enabled, onClick = { rotationFields(task, u.id)?.let(update) }, label = {
+                val name = if (u.id == me) tr("Ich") else u.displayName
+                Text(if (at >= 0) "${at + 1}. $name" else name)
+            })
+        }
+    }
+    Text(
+        when {
+            ids.isEmpty() -> tr("Tippe die Personen in der Reihenfolge an, in der sie dran sind.")
+            ids.size == 1 -> tr("Wähle noch jemanden aus, damit gewechselt wird.")
+            upcoming == task.assigneeId -> tr("Als Nächstes wieder {name}.", "name" to data.userName(upcoming))
+            else -> tr("Als Nächstes ist {name} an der Reihe.", "name" to data.userName(upcoming))
+        },
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** What a tap on a person changes; null when nobody more fits in. */
+internal fun rotationFields(task: Task, id: String): Fields? {
+    val ids = task.rotationIds
+    val next = when {
+        id in ids -> ids - id
+        // The first tap on someone else: whoever has the task now starts.
+        ids.isEmpty() && task.assigneeId != null && task.assigneeId != id -> listOf(task.assigneeId, id)
+        else -> ids + id
+    }
+    if (next.size > MAX_ROTATION) return null
+    return buildMap {
+        put("rotation_ids", field(next))
+        if (next.size >= 2 && task.assigneeId !in next) put("assignee_id", field(next[0]))
     }
 }

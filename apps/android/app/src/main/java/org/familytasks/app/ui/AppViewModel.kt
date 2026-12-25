@@ -25,6 +25,7 @@ import org.familytasks.app.core.Task
 import org.familytasks.app.core.Topic
 import org.familytasks.app.data.FileKind
 import org.familytasks.app.data.PendingFileRow
+import org.familytasks.wearlink.tr
 
 data class AppData(
     val loaded: Boolean = false,
@@ -40,6 +41,9 @@ data class AppData(
 ) {
     val tasksById by lazy { tasks.associateBy { it.id } }
     val topicsById by lazy { topics.filter { it.deletedAt == null }.associateBy { it.id } }
+    /** Projects outside the archive, in their order, and the tasks without the archived ones (D-211). */
+    val activeTopics by lazy { topics.filter { it.deletedAt == null && !it.archived }.sortedBy { it.sortKey } }
+    val activeTasks by lazy { org.familytasks.app.core.withoutArchived(tasks, topics) }
     val usersById by lazy { users.associateBy { it.id } }
     val labelsById by lazy { labels.filter { it.deletedAt == null }.associateBy { it.id } }
 
@@ -98,6 +102,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
     }
+
+    /** A short message with "Rückgängig" or another [action], shown by AppRoot. */
+    class Notice(val message: String, val action: String = tr("Rückgängig"), val run: suspend () -> Unit)
+    val notices = kotlinx.coroutines.flow.MutableSharedFlow<Notice>(extraBufferCapacity = 4)
+
+    fun postpone(task: Task, target: org.familytasks.app.core.PostponeTarget) = launch {
+        if (target != org.familytasks.app.core.PostponeTarget.Skip) return@launch repo.postpone(task, target)
+        val skipped = repo.skip(task.id) ?: return@launch
+        notices.emit(Notice(tr("Übersprungen, nächster Termin: {date}", "date" to org.familytasks.app.core.describeDay(skipped.date, LocalDate.now().toString())), run = skipped.undo))
+    }
+
+    fun archive(topic: Topic, archived: Boolean) = launch {
+        val set: suspend (Boolean) -> Unit = { repo.updateTopic(topic.id, mapOf("archived" to org.familytasks.app.data.field(it))) }
+        set(archived)
+        if (archived) notices.emit(Notice(tr("„{name}“ ist im Archiv", "name" to topic.name)) { set(false) })
+    }
+
+    /** The templates (D-217) as last seen; null until the first list arrived. */
+    val templates = app.templates.templates.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun syncNow() = launch { app.sync.syncNow() }
 }

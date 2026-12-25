@@ -108,12 +108,12 @@ describe('second factor (D-193)', () => {
     expect((await login(ben, 'ben')).status).toBe(200);
 
     await turnOn(ben);
-    await anna.req('POST', `/users/${ben.id}/password`, { new_password: 'ganz-neues-passwort' });
+    await anna.req('POST', `/users/${ben.id}/password`, { new_password: 'ganz-neues-passwort', current_password: anna.password });
     expect((await login(ben, 'ben', undefined, 'ganz-neues-passwort')).status).toBe(200);
 
     await turnOn(anna);
     // Resetting the own password this way keeps the second factor.
-    await anna.req('POST', `/users/${anna.id}/password`, { new_password: 'ganz-neues-passwort' });
+    await anna.req('POST', `/users/${anna.id}/password`, { new_password: 'ganz-neues-passwort', current_password: anna.password });
     expect((await login(anna, 'anna', undefined, 'ganz-neues-passwort')).body.error.code).toBe('code_required');
     const out: string[] = [];
     await runAdmin(['reset-password', 'anna'], server.ctx.db, () => server.time, { out: (l) => out.push(l), err: () => {} });

@@ -438,6 +438,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /users/{id}:
     parameters:
@@ -462,6 +463,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /users/{id}/password:
     parameters:
@@ -481,6 +483,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /wipe:
     post:
@@ -536,6 +539,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /invites/{id}:
     parameters:
@@ -1051,6 +1055,83 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '410': { $ref: '#/components/responses/Gone' }
 
+  /trash:
+    get:
+      tags: [tasks]
+      operationId: listTrash
+      summary: What was deleted lately and can be brought back (D-216), newest first, at most 200
+      responses:
+        '200':
+          description: Deleted tasks, subtasks and projects the user may restore
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TrashEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /trash/restore:
+    post:
+      tags: [tasks]
+      operationId: restoreFromTrash
+      summary: Bring back a deleted task or project, with everything that was deleted along with it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrashRestore' }
+      responses:
+        '204': { description: Restored; the records come with the next sync }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /templates:
+    get:
+      tags: [tasks]
+      operationId: listTemplates
+      summary: Own templates and those others share (D-217), by name
+      responses:
+        '200':
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Template' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /templates/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [tasks]
+      operationId: saveTemplate
+      summary: Create a template under this id, or replace an own one
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemplateInput' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Template' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [tasks]
+      operationId: deleteTemplate
+      summary: Delete an own template
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /labels:
     get:
       tags: [labels]
@@ -1422,7 +1503,7 @@ components:
               at: { $ref: '#/components/schemas/Timestamp' }
               kind:
                 type: string
-                enum: [created, title, due, status, assignee, topic, priority, details, subtask_added, subtask_done]
+                enum: [created, title, due, skipped, status, assignee, topic, priority, details, subtask_added, subtask_done, restored]
               text: { type: string, description: 'E.g. "Ben hat das Datum auf Fr., 11.12. gelegt"' }
 
     MePatch:
@@ -1467,12 +1548,22 @@ components:
         comments: { type: integer, minimum: 0 }
         attachments: { type: integer, minimum: 0 }
 
+    CurrentPassword:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: >
+        The password of the admin who sends the request (D-201). Needed to hand out admin rights
+        (new account, role, invitation, re-enabling an admin) and to set someone's password;
+        without it 403 with code password_required, with a wrong one password_wrong.
+
     ResetPasswordRequest:
       type: object
       additionalProperties: false
       required: [new_password]
       properties:
         new_password: { $ref: '#/components/schemas/NewPassword' }
+        current_password: { $ref: '#/components/schemas/CurrentPassword' }
 
     CreateUserRequest:
       type: object
@@ -1483,6 +1574,7 @@ components:
         display_name: { $ref: '#/components/schemas/DisplayName' }
         password: { $ref: '#/components/schemas/NewPassword' }
         role: { $ref: '#/components/schemas/Role' }
+        current_password: { $ref: '#/components/schemas/CurrentPassword' }
 
     UserPatch:
       type: object
@@ -1492,6 +1584,7 @@ components:
         display_name: { $ref: '#/components/schemas/DisplayName' }
         role: { $ref: '#/components/schemas/Role' }
         disabled: { type: boolean }
+        current_password: { $ref: '#/components/schemas/CurrentPassword' }
 
     Invite:
       type: object
@@ -1509,6 +1602,7 @@ components:
       properties:
         role: { $ref: '#/components/schemas/Role' }
         expires_in_hours: { type: integer, minimum: 1, maximum: 720, default: 72 }
+        current_password: { $ref: '#/components/schemas/CurrentPassword' }
 
     CreatedInvite:
       type: object
@@ -1612,6 +1706,7 @@ components:
         url: { type: string, description: 'Path to open on click' }
         actions: { type: boolean, description: 'Offer "Erledigt" and the postpone action' }
         timestamp: { type: integer, description: 'Epoch milliseconds' }
+        repeat: { type: boolean, description: 'A reminder that comes again (D-218); it alerts although it replaces the one before' }
         tags: { type: array, items: { type: string }, description: 'dismiss: tags of the notifications to close' }
 
     SnoozeRequest:
@@ -1664,8 +1759,13 @@ components:
         creator_id: { $ref: '#/components/schemas/Uuid' }
         assignee_id: { type: [string, 'null'], format: uuid }
         recurrence: { type: [string, 'null'], description: 'RRULE subset (D-089), null = one-off' }
+        rotation_ids:
+          type: array
+          description: Who takes turns with a recurring task, in this order (D-208). With two or more people the next task of the series goes to the one after the current assignee. Optional, older servers do not send it.
+          items: { $ref: '#/components/schemas/Uuid' }
         series_id: { type: [string, 'null'], format: uuid, description: 'first task of the series, server-maintained (D-091)' }
         postpone_count: { type: integer, minimum: 0, description: 'server-maintained' }
+        skip_count: { type: integer, minimum: 0, description: 'How often a date of the series was left out (D-209). Optional, older servers do not send it.' }
         sort_key: { type: string, description: 'fractional index' }
         created_at: { $ref: '#/components/schemas/Timestamp' }
         deleted_at: { type: [string, 'null'], format: date-time }
@@ -1673,7 +1773,7 @@ components:
         access:
           type: string
           enum: [full, assignee]
-          description: 'full = may change everything; assignee = may only change status, done_at, due_date, due_time and subtasks'
+          description: 'full = may change everything; assignee = may only change status, done_at, due_date, due_time, skip_count and subtasks'
 
     TaskFields:
       type: object
@@ -1704,6 +1804,13 @@ components:
         done_at: { type: [string, 'null'], format: date-time }
         assignee_id: { type: [string, 'null'], format: uuid }
         recurrence: { type: [string, 'null'], maxLength: 500 }
+        rotation_ids:
+          type: array
+          description: Who takes turns with a recurring task, in this order (D-208); fewer than two = nobody does. Not for subtasks.
+          maxItems: 20
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
+        skip_count: { type: integer, minimum: 0, maximum: 100000, description: 'Raise it together with a later due_date to leave out a date of a series (D-209): the change is not counted as postponed.' }
         sort_key: { type: string, maxLength: 200 }
         deleted_at: { type: [string, 'null'], format: date-time }
 
@@ -1736,6 +1843,12 @@ components:
         status: { $ref: '#/components/schemas/TaskStatus' }
         assignee_id: { type: [string, 'null'], format: uuid }
         recurrence: { type: [string, 'null'], maxLength: 500 }
+        rotation_ids:
+          type: array
+          description: Who takes turns with a recurring task, in this order (D-208); fewer than two = nobody does. Not for subtasks.
+          maxItems: 20
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Uuid' }
         sort_key: { type: string, maxLength: 200 }
 
     Topic:
@@ -1766,6 +1879,13 @@ components:
         shopping_sorted:
           type: boolean
           description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
+        shopping_known:
+          type: array
+          description: Items the shopping list had before, newest first and without quantity, for suggestions (D-210). Any member may change it. Optional, older servers do not send it.
+          items: { type: string }
+        archived:
+          type: boolean
+          description: Put away by its owner (D-211). Clients hide the project and its tasks everywhere but in the archive, and nobody is reminded. Optional, older servers do not send it.
         sort_key: { type: string }
         created_at: { $ref: '#/components/schemas/Timestamp' }
         deleted_at: { type: [string, 'null'], format: date-time }
@@ -1801,6 +1921,12 @@ components:
         shopping_sorted:
           type: boolean
           description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
+        shopping_known:
+          type: array
+          description: Items the shopping list had before, newest first and without quantity, for suggestions (D-210). Any member may change it.
+          maxItems: 300
+          items: { type: string, minLength: 1, maxLength: 100 }
+        archived: { type: boolean, description: "Put away (D-211). Only the owner may change it." }
         sort_key: { type: string, maxLength: 200 }
         deleted_at: { type: [string, 'null'], format: date-time }
 
@@ -1835,6 +1961,12 @@ components:
         shopping_sorted:
           type: boolean
           description: A shopping list groups items by department; false keeps them in the order they were added (D-159). Any member may change it.
+        shopping_known:
+          type: array
+          description: Items the shopping list had before, newest first and without quantity, for suggestions (D-210). Any member may change it.
+          maxItems: 300
+          items: { type: string, minLength: 1, maxLength: 100 }
+        archived: { type: boolean, description: "Put away (D-211). Only the owner may change it." }
         sort_key: { type: string, maxLength: 200 }
 
     Label:
@@ -1927,6 +2059,7 @@ components:
         items:
           type: [array, 'null']
           items: { $ref: '#/components/schemas/ReminderItem' }
+        repeat_min: { type: [integer, 'null'], description: 'After the last reminder it comes again every so many minutes until the task is done, for at most 12 hours (D-218); null = once' }
         seq: { type: integer }
 
     ReminderFields:
@@ -1937,6 +2070,91 @@ components:
           type: [array, 'null']
           maxItems: 10
           items: { $ref: '#/components/schemas/ReminderItem' }
+        repeat_min: { type: [integer, 'null'], minimum: 10, maximum: 240 }
+
+    TemplateSubtask:
+      type: object
+      additionalProperties: false
+      required: [title, description, day]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 500 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        day: { type: [integer, 'null'], minimum: -3660, maximum: 3660, description: 'Days from the day the template is about; null = no date' }
+
+    TemplateItem:
+      type: object
+      additionalProperties: false
+      required: [title, description, day, due_time, location, priority, label_ids, assignee_id, subtasks]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 500 }
+        description: { type: [string, 'null'], maxLength: 4000 }
+        day: { type: [integer, 'null'], minimum: -3660, maximum: 3660 }
+        due_time:
+          oneOf:
+            - { $ref: '#/components/schemas/LocalTime' }
+            - { type: 'null' }
+        location: { type: [string, 'null'], maxLength: 500 }
+        priority: { type: integer, minimum: 0, maximum: 3 }
+        label_ids:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Uuid' }
+        assignee_id: { type: [string, 'null'], format: uuid }
+        subtasks:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/TemplateSubtask' }
+
+    TemplateInput:
+      type: object
+      additionalProperties: false
+      required: [name, shared, topic_id, items]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
+        shared: { type: boolean, description: 'Everyone on the server may use it' }
+        topic_id: { type: [string, 'null'], format: uuid }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: '#/components/schemas/TemplateItem' }
+
+    Template:
+      type: object
+      description: Tasks to create again later (D-217). Only the owner changes or deletes it.
+      required: [id, owner_id, name, shared, topic_id, items, updated_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        owner_id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        shared: { type: boolean }
+        topic_id: { type: [string, 'null'], format: uuid, description: 'null also when the reader cannot see the project' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TemplateItem' }
+        updated_at: { $ref: '#/components/schemas/Timestamp' }
+
+    TrashEntry:
+      type: object
+      description: Something deleted that can still be brought back (D-216).
+      required: [entity, id, title, deleted_at, expires_at, context, count, shopping]
+      properties:
+        entity: { type: string, enum: [task, topic] }
+        id: { $ref: '#/components/schemas/Uuid' }
+        title: { type: string }
+        deleted_at: { $ref: '#/components/schemas/Timestamp' }
+        expires_at: { $ref: '#/components/schemas/Timestamp' }
+        context: { type: [string, 'null'], description: 'Project of a task, task of a subtask' }
+        count: { type: integer, description: 'Subtasks or tasks that come back with it' }
+        shopping: { type: boolean }
+
+    TrashRestore:
+      type: object
+      additionalProperties: false
+      required: [entity, id]
+      properties:
+        entity: { type: string, enum: [task, topic] }
+        id: { $ref: '#/components/schemas/Uuid' }
 
     Comment:
       type: object

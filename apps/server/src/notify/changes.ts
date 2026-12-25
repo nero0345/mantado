@@ -9,14 +9,16 @@
 //
 // The same change also closes notifications that became stale on other devices (D-057): when a
 // task is done or deleted, all of its notifications; when its date or time moves, its reminders.
+import { mentionedUsers } from '@family-tasks/shared';
 import type { Db, Row } from '../db/database.ts';
 import type { AccessContext } from '../domain/access.ts';
-import type { TaskState } from '../domain/records.ts';
+import { isSkip, type TaskState } from '../domain/records.ts';
 
 export const QUEUE_DELAY_MS = 30_000;
 
 export type ChangeKind =
   | 'assigned'
+  | 'turn'
   | 'done'
   | 'reopened'
   | 'started'
@@ -24,13 +26,18 @@ export type ChangeKind =
   | 'rescheduled'
   | 'changed'
   | 'deleted'
+  | 'restored'
   | 'subtask_done'
-  | 'commented';
+  | 'commented'
+  | 'mentioned';
 
 /** Most important first: the message names the first kind present. */
 export const KIND_PRIORITY: readonly ChangeKind[] = [
   'deleted',
+  'restored',
   'assigned',
+  'turn',
+  'mentioned',
   'commented',
   'done',
   'reopened',
@@ -101,7 +108,7 @@ export function queueTaskNotifications(db: Db, access: AccessContext, event: Tas
       else if (next.status === 'in_progress') others.push('started');
     }
     if ((applied.includes('due_date') || applied.includes('due_time')) && dueKey(next) !== dueKey(prev)) {
-      others.push(prev.due_date && next.due_date && next.due_date > prev.due_date ? 'postponed' : 'rescheduled');
+      others.push(prev.due_date && next.due_date && next.due_date > prev.due_date && !isSkip(prev, next, applied) ? 'postponed' : 'rescheduled');
     }
     if (CONTENT_FIELDS.some((f) => applied.includes(f))) others.push('changed');
     if (access.taskAccess(next, doer(next))) {
@@ -112,11 +119,32 @@ export function queueTaskNotifications(db: Db, access: AccessContext, event: Tas
   for (const [user, set] of kinds) enqueue(db, user, next.id, actorId, [...set], null, now);
 }
 
+/**
+ * The next task of a series went to someone else because they take turns (D-208): only they are
+ * told. A follow-up for the same person stays silent.
+ */
+export function queueTurnNotification(db: Db, access: AccessContext, actorId: string, task: TaskState, now: number): void {
+  const user = task.assignee_id;
+  if (user && user !== actorId && access.isActiveUser(user)) enqueue(db, user, task.id, actorId, ['turn'], null, now);
+}
+
+/**
+ * A deleted task is back (D-216). Whoever has to do it was told that it is gone, or is about to be:
+ * then neither message is needed.
+ */
+export function queueRestoredNotification(db: Db, access: AccessContext, actorId: string, task: TaskState, now: number): void {
+  const user = doer(task);
+  const waiting = db.prepare("DELETE FROM notification_queue WHERE task_id = ? AND kinds LIKE '%\"deleted\"%'").run(task.id);
+  if (Number(waiting.changes) > 0 || task.parent_id !== null || user === actorId || !access.isActiveUser(user) || !access.taskAccess(task, user)) return;
+  enqueue(db, user, task.id, actorId, ['restored'], null, now);
+}
+
 const COMMENT_PREVIEW = 140;
 
 /**
  * A new comment (D-123) is told to whoever has to do the task, its creator and everyone who
- * commented on it before; never to the author.
+ * commented on it before; never to the author. Whoever is mentioned with "@name" (D-204) is told
+ * so, if they can see the task.
  */
 export function queueCommentNotifications(
   db: Db,
@@ -134,9 +162,12 @@ export function queueCommentNotifications(
   }
   const text = body.replace(/\s+/g, ' ').trim();
   const comment = text.length > COMMENT_PREVIEW ? `${text.slice(0, COMMENT_PREVIEW - 1).trimEnd()}…` : text;
-  for (const user of users) {
+  const mentioned = new Set(mentionedUsers(body, [...access.users.values()].filter((u) => access.isActiveUser(u.id))));
+  for (const user of new Set([...users, ...mentioned])) {
     if (user === actorId || !access.isActiveUser(user) || !access.taskAccess(task, user)) continue;
-    enqueue(db, user, task.id, actorId, ['commented'], { comment }, now);
+    // Kept apart from later comments within the same delay, which may come from someone else.
+    if (mentioned.has(user)) enqueue(db, user, task.id, actorId, ['mentioned'], { mention: comment, mention_by: actorId }, now);
+    else enqueue(db, user, task.id, actorId, ['commented'], { comment }, now);
   }
 }
 

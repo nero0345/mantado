@@ -74,10 +74,10 @@ class TodayWidget : GlanceAppWidget() {
         val app = context.applicationContext as MantadoApp
         // A new session reads the current mode; a running one follows the switch (systemDark).
         app.systemDark.value = org.familytasks.app.isNight(context.resources.configuration)
-        val initialTasks = app.repo.allTasks()
+        val initialTasks = app.repo.allActiveTasks()
         provideContent {
             // Read live: a session stays open for a while and must show changes made meanwhile.
-            val tasks by app.repo.tasks.collectAsState(initialTasks)
+            val tasks by app.repo.activeTasks.collectAsState(initialTasks)
             val session by app.session.state.collectAsState()
             val choice by app.appearance.theme.collectAsState()
             val mantaId by app.appearance.manta.collectAsState()

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Camera, ChevronRight, Copy, LogOut, Plus, Trash2 } from 'lucide-react';
 import { Link, Redirect } from 'wouter';
 import { LANGUAGES, t, type AppRelease, type AttachmentUsage, type Device, type Label, type Me, type User } from '@family-tasks/shared';
-import { Avatar, ColorDot, Segmented } from '../components/common.tsx';
+import { ExternalLink } from '../components/RichText.tsx';
+import { Avatar, ColorDot, Dialog, Segmented } from '../components/common.tsx';
 import { removeAvatar, uploadAvatar } from '../lib/avatars.ts';
 import { Popover } from '../components/Popover.tsx';
 import { DeviceNotificationSettings, ReminderSettings } from '../components/NotificationSettings.tsx';
@@ -548,9 +549,9 @@ function AndroidApp() {
         <section className="panel">
           <h2>{t('Android-App')}</h2>
           <p>{t('Version {version} liegt auf diesem Server bereit ({size}).', { version: phone.version_name, size: formatBytes(phone.size_bytes) })}</p>
-          <a className="btn btn--secondary" href={apiUrl(phone.url)} download>
+          <ExternalLink className="btn btn--secondary" href={apiUrl(phone.url)} download>
             {t('Android-App herunterladen')}
-          </a>
+          </ExternalLink>
           <p className="hint">{t('Auf dem Handy herunterladen und öffnen. Später meldet die App selbst, wenn eine neue Version bereitliegt.')}</p>
         </section>
       )}
@@ -558,9 +559,9 @@ function AndroidApp() {
         <section className="panel">
           <h2>{t('Uhr-App')}</h2>
           <p>{t('Für Wear-OS-Uhren liegt Version {version} bereit ({size}).', { version: watch.version_name, size: formatBytes(watch.size_bytes) })}</p>
-          <a className="btn btn--secondary" href={apiUrl(watch.url)} download>
+          <ExternalLink className="btn btn--secondary" href={apiUrl(watch.url)} download>
             {t('Uhr-App herunterladen')}
-          </a>
+          </ExternalLink>
           <p className="hint">
             {t('Beim ersten Mal kommt die Uhr-App mit adb oder einer Installer-App auf die Uhr. Danach bringt die Handy-App neue Versionen selbst hinüber.')}
           </p>
@@ -692,6 +693,54 @@ function WipeAll() {
   );
 }
 
+/** A new password for someone who forgot theirs (D-207). */
+function ResetPassword({ user, onClose }: { user: User; onClose: () => void }) {
+  const [next, setNext] = useState('');
+  const [own, setOwn] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog title={t('Neues Passwort für {name}', { name: user.display_name })} onClose={onClose}>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          try {
+            await api('POST', `/users/${user.id}/password`, { new_password: next, current_password: own });
+            showToast(t('Neues Passwort gesetzt'));
+            onClose();
+          } catch (err) {
+            showToast(err instanceof ApiRequestError && err.code === 'password_wrong' ? t('Das Passwort stimmt nicht.') : errorText(err), 'error');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p>
+          {t('{name} wird auf allen Geräten abgemeldet und meldet sich mit dem neuen Passwort an. Ein zweiter Faktor wird ausgeschaltet.', {
+            name: user.display_name,
+          })}
+        </p>
+        <label className="field">
+          <span className="field__label">{t('Neues Passwort (mind. {n} Zeichen)', { n: 10 })}</span>
+          <input className="input" value={next} onChange={(e) => setNext(e.target.value)} minLength={10} maxLength={200} autoComplete="off" autoCapitalize="none" spellCheck={false} autoFocus required />
+        </label>
+        <label className="field">
+          <span className="field__label">{t('Zur Bestätigung dein Passwort')}</span>
+          <input className="input" type="password" value={own} onChange={(e) => setOwn(e.target.value)} autoComplete="current-password" required />
+        </label>
+        <div className="dialog__actions">
+          <button className="btn btn--secondary" type="button" onClick={onClose}>
+            {t('Abbrechen')}
+          </button>
+          <button className="btn btn--primary" type="submit" disabled={busy}>
+            {t('Speichern')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
 function Admin() {
   const me = useSession()!.user;
   const [users, setUsers] = useState<User[] | null>(null);
@@ -705,17 +754,54 @@ function Admin() {
   }, []);
   useEffect(() => void load(), [load]);
 
-  const patch = async (id: string, body: object) => {
+  // Handing out admin rights needs the own password (D-201); the server says when.
+  const [resetting, setResetting] = useState<User | null>(null);
+  const [confirming, setConfirming] = useState<{ id: string; body: object } | null>(null);
+  const [password, setPassword] = useState('');
+  const stopConfirming = () => {
+    setConfirming(null);
+    setPassword('');
+  };
+
+  const patch = async (id: string, body: object, current_password?: string) => {
     try {
-      await api('PATCH', `/users/${id}`, body);
+      await api('PATCH', `/users/${id}`, { ...body, ...(current_password ? { current_password } : {}) });
+      stopConfirming();
       await load();
       sync.schedule(0);
     } catch (err) {
-      showToast(errorText(err), 'error');
+      const code = err instanceof ApiRequestError ? err.code : null;
+      if (code === 'password_required') return setConfirming({ id, body });
+      showToast(code === 'password_wrong' ? t('Das Passwort stimmt nicht.') : errorText(err), 'error');
     }
   };
   return (
     <>
+      {resetting && <ResetPassword user={resetting} onClose={() => setResetting(null)} />}
+      {confirming && (
+        <Dialog title={t('Admin-Rechte vergeben')} subtitle={users?.find((u) => u.id === confirming.id)?.display_name} onClose={stopConfirming}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void patch(confirming.id, confirming.body, password);
+            }}
+          >
+            <p>{t('Admins verwalten alle Konten, können Passwörter neu setzen und alles löschen.')}</p>
+            <label className="field">
+              <span className="field__label">{t('Zur Bestätigung dein Passwort')}</span>
+              <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus required />
+            </label>
+            <div className="dialog__actions">
+              <button className="btn btn--secondary" type="button" onClick={stopConfirming}>
+                {t('Abbrechen')}
+              </button>
+              <button className="btn btn--primary" type="submit">
+                {t('Bestätigen')}
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
       <section className="panel">
         {users && (
           <ul className="settings-list">
@@ -737,6 +823,11 @@ function Admin() {
                   <option value="user">{t('Nutzer')}</option>
                   <option value="admin">{t('Admin')}</option>
                 </select>
+                {u.id !== me.id && (
+                  <button className="btn btn--secondary btn--sm" aria-label={t('Neues Passwort für {name}', { name: u.display_name })} onClick={() => setResetting(u)}>
+                    {t('Neues Passwort')}
+                  </button>
+                )}
                 {u.id !== me.id && (
                   <button className="btn btn--secondary btn--sm" onClick={() => void patch(u.id, { disabled: !u.disabled })}>
                     {u.disabled ? t('Aktivieren') : t('Deaktivieren')}

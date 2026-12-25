@@ -75,6 +75,15 @@ export class AccessContext {
     return null;
   }
 
+  /**
+   * In a project its owner put away (D-211): no reminders for its members. Whoever only has the
+   * single task does not know the project and keeps being reminded.
+   */
+  isArchived(task: TaskState, userId: string): boolean {
+    const topic = task.topic_id ? this.topics.get(task.topic_id) : undefined;
+    return !!topic?.archived && topic.deleted_at === null && this.topicAccess(topic, userId) !== null;
+  }
+
   visibleUsersOfTask(task: TaskState): Set<string> {
     const result = new Set<string>();
     for (const id of this.users.keys()) if (this.taskAccess(task, id)) result.add(id);

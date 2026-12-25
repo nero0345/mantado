@@ -66,6 +66,8 @@ export class LocalDb extends Dexie {
     this.version(3).stores({ files: 'id, task_id, created_at' });
     // Comments on tasks (D-123).
     this.version(4).stores({ comments: 'id, task_id' });
+    // The last position without reading every task (D-215).
+    this.version(5).stores({ tasks: 'id, parent_id, topic_id, due_date, assignee_id, sort_key' });
   }
 
   tableFor(entity: SyncEntity): Table<AnyRecord, string> {

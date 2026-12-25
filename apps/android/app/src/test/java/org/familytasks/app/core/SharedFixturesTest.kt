@@ -149,12 +149,56 @@ class SharedFixturesTest {
                 p.getValue("allday_reminder_days_before").jsonPrimitive.int,
             )
             val expected = c.arr("result").map { it.jsonPrimitive.long }
-            assertEquals(c.toString(), expected, remindersForTask(task, items, me, prefs, tz).map { it.fireAt })
+            val repeat = (c.getValue("repeat") as? JsonPrimitive)?.takeIf { it !is JsonNull }?.int
+            val planned = remindersForTask(task, items, me, prefs, tz, repeat)
+            assertEquals(c.toString(), expected, planned.map { it.fireAt })
+            assertEquals(c.toString(), strings(c.getValue("tags")), planned.map { it.tag }.distinct())
         }
         for (c in r.arr("quiet").map { it.jsonObject }) {
             val s = c.obj("settings")
             val settings = QuietSettings(s.arr("notify_days").map { it.jsonPrimitive.int }, s.s("quiet_start"), s.s("quiet_end"))
             assertEquals(c.toString(), c.getValue("result").jsonPrimitive.boolean, isQuietTime(settings, c.getValue("epoch").jsonPrimitive.long, tz))
+        }
+    }
+
+    @Test
+    fun templates() {
+        for (c in root.arr("templates").map { it.jsonObject }) {
+            val tasks = c.arr("tasks").map { it.jsonObject.decode<Task>() }
+            val roots = strings(c.getValue("roots"))
+            val active = strings(c.getValue("active"))
+            val expected = c.arr("items").map { it.jsonObject.decode<TemplateItem>() }
+            val items = templateItems(tasks.filter { it.id in roots }, tasks)
+            assertEquals(expected, items)
+            assertEquals(c.getValue("has_dates").jsonPrimitive.boolean, templateHasDates(items))
+            for (p in c.arr("plans").map { it.jsonObject }) {
+                val plan = planTemplate(items, p.s("date"), p.s("today")!!) { it in active }
+                val result = p.arr("result").map { it.jsonObject }
+                assertEquals(p.toString(), result.size, plan.size)
+                for ((e, a) in result.zip(plan)) {
+                    val f = e.obj("fields")
+                    assertEquals(p.toString(), listOf(f.s("title"), f.s("due_date"), f.s("due_time"), f.s("assignee_id")), listOf(a.item.title, a.dueDate, a.dueTime, a.assigneeId))
+                    assertEquals(p.toString(), e.arr("subtasks").map { it.jsonObject.s("title") to it.jsonObject.s("due_date") }, a.subtasks.map { it.title to it.dueDate })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun review() {
+        val r = root.obj("review")
+        val tasks = r.arr("tasks").map { it.jsonObject.decode<Task>() }
+        val topics = r.arr("topics").map { it.jsonObject }.map {
+            Topic(id = it.s("id")!!, name = "", ownerId = "me", createdAt = "", shopping = it.getValue("shopping").jsonPrimitive.boolean, archived = it.getValue("archived").jsonPrimitive.boolean)
+        }
+        for (c in r.arr("cases").map { it.jsonObject }) {
+            val w = weekReview(tasks, topics, root.obj("reminders").s("me")!!, c.s("scope") == "mine", c.s("start")!!, c.s("today")!!, r.s("time_zone")!!)
+            assertEquals(c.toString(), c.s("end"), w.end)
+            assertEquals(c.toString(), strings(c.getValue("done")), w.done.map { it.id })
+            assertEquals(c.toString(), c.arr("days").map { it.jsonPrimitive.int }, w.days)
+            assertEquals(c.toString(), c.getValue("before").jsonPrimitive.int, w.before)
+            assertEquals(c.toString(), strings(c.getValue("left")), w.left.map { it.id })
+            assertEquals(c.toString(), strings(c.getValue("postponed")), w.postponed.map { it.id })
         }
     }
 
@@ -205,6 +249,13 @@ class SharedFixturesTest {
     @Test
     fun recurrence() {
         val r = root.obj("recurrence")
+        for (c in r.arr("rotation").map { it.jsonObject }) {
+            val inactive = strings(c.getValue("inactive"))
+            assertEquals(c.toString(), c.s("result"), nextInRotation(strings(c.getValue("ids")), c.s("current")) { it !in inactive })
+        }
+        for (c in r.arr("skip").map { it.jsonObject }) {
+            assertEquals(c.toString(), c.s("result"), skipDate(Task(id = "t", title = "t", creatorId = "me", createdAt = "", recurrence = c.s("recurrence"), dueDate = c.s("due_date")), c.s("today")!!))
+        }
         for (c in r.arr("rules").map { it.jsonObject }) {
             val rule = parseRule(c.s("text"))
             assertEquals(c.s("text"), c.s("canonical"), rule?.let(::formatRule))
@@ -233,6 +284,7 @@ class SharedFixturesTest {
         val s = v.obj("search")
         val tasks = s.arr("tasks").map { it.jsonObject.decode<Task>() }
         val visible = strings(s.getValue("visible_topic_ids")).toSet()
+        val comments = s.arr("comments").map { it.jsonObject.decode<Comment>() }
         for (n in s.arr("normalize").map { it.jsonObject }) assertEquals(n.s("result"), normalizeSearchText(n.s("value")!!))
         assertEquals(strings(s.getValue("inbox")), tasks.filter { isInInbox(it, visible, me) }.map { it.id })
         assertEquals(s.s("inbox_count")!!.toInt(), countInbox(tasks, visible, me))
@@ -248,7 +300,7 @@ class SharedFixturesTest {
                 from = q.s("from"),
                 to = q.s("to"),
             )
-            val result = searchTasks(tasks, search, visible, me, today)
+            val result = searchTasks(tasks, search, visible, me, today, comments)
             assertEquals("$q open", strings(c.getValue("open")), result.open.map { it.id })
             assertEquals("$q done", strings(c.getValue("done")), result.done.map { it.id })
         }
@@ -298,7 +350,8 @@ class SharedFixturesTest {
     @Test
     fun tasksSurviveTheRoundTrip() {
         val raw = root.obj("views").arr("tasks").first().jsonObject
-        assertEquals(raw, raw.decode<Task>().toJsonObject())
+        // The two newest fields are missing in records of an older server and get their defaults (D-208, D-209).
+        assertEquals(raw, JsonObject(raw.decode<Task>().toJsonObject() - "rotation_ids" - "skip_count"))
     }
 
     @Test
@@ -319,6 +372,14 @@ class SharedFixturesTest {
         for (c in shopping.arr("merge").map { it.jsonObject }) {
             val result = c.getValue("result").takeIf { it !is JsonNull }?.jsonObject?.let { it.s("id")!! to it.s("title")!! }
             assertEquals(c.toString(), result, Shopping.merge(open, c.s("title")!!))
+        }
+        val known = strings(shopping.getValue("known"))
+        for (c in shopping.arr("suggest").map { it.jsonObject }) {
+            assertEquals(c.toString(), strings(c.getValue("result")), Shopping.suggest(c.s("text")!!, listOf("2× Mais"), listOf("Minze", "mehl"), known))
+            assertEquals(c.toString(), c.s("open"), Shopping.openItem(c.s("text")!!, listOf("2× Mais", "Milch")))
+        }
+        for (c in shopping.arr("remember").map { it.jsonObject }) {
+            assertEquals(c.toString(), strings(c.getValue("result")), Shopping.remember(strings(c.getValue("known")), strings(c.getValue("titles"))))
         }
         for (c in shopping.arr("overrides").map { it.jsonObject }) {
             val result = Shopping.withOverride(map(c.getValue("overrides")), c.s("title")!!, c.s("section"))
@@ -365,6 +426,40 @@ class SharedFixturesTest {
                 },
             )
             assertEquals(c.toString(), expected, QuickParser.parse(c.s("text")!!, today, topics, ignore))
+        }
+    }
+
+    @Test
+    fun richText() {
+        val rich = root.obj("richText")
+        val users = rich.arr("users").map { it.jsonObject }.map { SyncUser(it.s("id")!!, it.s("username")!!, it.s("display_name")!!) }
+        for (c in rich.arr("texts").map { it.jsonObject }) {
+            val expected = c.arr("parts").map { it.jsonObject }.map { p ->
+                when (p.s("kind")) {
+                    "link" -> TextPart.Link(p.s("text")!!, p.s("href")!!)
+                    "mention" -> TextPart.Mention(p.s("text")!!, strings(p.getValue("user_ids")))
+                    else -> TextPart.Plain(p.s("text")!!)
+                }
+            }
+            assertEquals(c.s("text"), expected, RichText.parse(c.s("text")!!, users))
+            assertEquals(c.s("text"), c.arr("links").map { it.jsonObject.s("href") }, RichText.links(c.s("text")!!).map { it.href })
+        }
+        for (c in rich.arr("names").map { it.jsonObject }) {
+            assertEquals(c.s("name"), RichText.mentionName(users.first { it.id == c.s("id") }, users))
+        }
+        for (c in rich.arr("suggestions").map { it.jsonObject }) {
+            val expected = c.getValue("result").takeIf { it !is JsonNull }?.jsonObject
+            val actual = RichText.suggestions(c.s("text")!!, c.getValue("caret").jsonPrimitive.int, users)
+            assertEquals(c.toString(), expected?.getValue("start")?.jsonPrimitive?.int, actual?.start)
+            assertEquals(c.toString(), expected?.let { strings(it.getValue("users")) }, actual?.users?.map { it.id })
+        }
+    }
+
+    @Test
+    fun sharedText() {
+        for (c in root.arr("sharedText").map { it.jsonObject }) {
+            val r = c.obj("result")
+            assertEquals(c.toString(), SharedTask(r.s("title")!!, r.s("description")), SharedText.parse(c.s("subject"), c.s("text")))
         }
     }
 

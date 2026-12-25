@@ -67,17 +67,25 @@ export async function createUser(
   now: () => number,
 ): Promise<UserRow> {
   const passwordHash = await hashPassword(input.password);
-  return transaction(db, () => {
-    if (findUserByUsername(db, input.username)) throw conflict('username already taken');
-    const role: Role = countUsers(db) === 0 ? 'admin' : (input.role ?? 'user');
-    const id = uuid();
-    db.prepare(
-      `INSERT INTO users (id, username, display_name, password_hash, role, default_lead_min, allday_reminder_time,
-                          allday_reminder_days, created_at, seq)
-       VALUES (?, ?, ?, ?, ?, 15, '12:00', 1, ?, ?)`,
-    ).run(id, input.username, input.display_name, passwordHash, role, new Date(now()).toISOString(), nextSeq(db));
-    return findUser(db, id)!;
-  });
+  return transaction(db, () => insertUser(db, input, passwordHash, now));
+}
+
+/** The part of [createUser] after hashing, to be run inside a transaction together with other changes. */
+export function insertUser(
+  db: Db,
+  input: { username: string; display_name: string; role?: Role },
+  passwordHash: string,
+  now: () => number,
+): UserRow {
+  if (findUserByUsername(db, input.username)) throw conflict('username already taken');
+  const role: Role = countUsers(db) === 0 ? 'admin' : (input.role ?? 'user');
+  const id = uuid();
+  db.prepare(
+    `INSERT INTO users (id, username, display_name, password_hash, role, default_lead_min, allday_reminder_time,
+                        allday_reminder_days, created_at, seq)
+     VALUES (?, ?, ?, ?, ?, 15, '12:00', 1, ?, ?)`,
+  ).run(id, input.username, input.display_name, passwordHash, role, new Date(now()).toISOString(), nextSeq(db));
+  return findUser(db, id)!;
 }
 
 export function createDevice(

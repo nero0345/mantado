@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -72,7 +77,7 @@ import org.familytasks.app.core.buildTopicList
 import org.familytasks.wearlink.tr
 
 @Composable
-fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (String) -> Unit) {
+fun ShoppingList(vm: AppViewModel, data: AppData, me: String, topic: Topic, focusAdd: Boolean, onFocused: () -> Unit, openTask: (String) -> Unit) {
     val topicId = topic.id
     val list = remember(data.tasks, topicId) { buildTopicList(data.tasks, topicId) }
     // A list can do without departments, e.g. for a DIY store (D-159).
@@ -85,6 +90,14 @@ fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (Strin
     val lang by vm.app.lang.collectAsState()
     val context = LocalContext.current
     var draft by rememberSaveable(topicId) { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    // The plus of the widget (D-213): straight into the field.
+    LaunchedEffect(focusAdd) {
+        if (!focusAdd) return@LaunchedEffect
+        kotlinx.coroutines.delay(300)
+        runCatching { focus.requestFocus() }
+        onFocused()
+    }
 
     fun addItems(titles: List<String>) = vm.launch {
         for (title in titles) {
@@ -109,13 +122,14 @@ fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (Strin
     Column(Modifier.fillMaxSize()) {
         TopSpacer()
         TopicMembers(topic, data)
+        ArchiveNote(vm, topic, me)
         LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
-            item {
+            if (!topic.archived) item(key = "add") {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         draft,
                         { if (it.length <= 500) draft = it },
-                        Modifier.weight(1f),
+                        Modifier.weight(1f).focusRequester(focus),
                         placeholder = { Text(tr("Was fehlt?")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
@@ -125,6 +139,21 @@ fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (Strin
                     // The microphone while the field is empty, the plus once something is typed.
                     if (draft.isBlank() && speak != null) IconButton(onClick = speak) { Icon(Icons.Outlined.Mic, tr("Einträge sprechen")) }
                     else IconButton(onClick = ::add, enabled = draft.isNotBlank()) { Icon(Icons.Outlined.Add, tr("Hinzufügen")) }
+                }
+            }
+            // What the list had before (D-210); the open item the text already stands for.
+            if (!topic.archived && draft.isNotBlank()) {
+                val titles = list.open.map { it.title }
+                val there = Shopping.openItem(draft, titles)
+                val offers = Shopping.suggest(draft, titles, list.done.map { it.title }, topic.shoppingKnown)
+                if (there != null) item(key = "there") { EmptyHint(tr("Steht schon auf der Liste: „{title}“", "title" to there)) }
+                if (offers.isNotEmpty()) item(key = "offers") {
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        offers.forEach { offer ->
+                            SuggestionChip(onClick = { draft = ""; addItems(listOf(offer)) }, label = { Text(offer) },
+                                modifier = Modifier.semantics { contentDescription = tr("„{title}“ auf die Liste setzen", "title" to offer) })
+                        }
+                    }
                 }
             }
             if (list.open.isEmpty()) {
@@ -147,6 +176,7 @@ fun ShoppingList(vm: AppViewModel, data: AppData, topic: Topic, openTask: (Strin
                         Text("${tr("Erledigt")} ${list.done.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TextButton(onClick = {
                             val done = list.done
+                            vm.launch { vm.repo.rememberShoppingItems(topic, done.map { it.title }) }
                             vm.app.pendingDeletes.delete(done.map { it.id }, if (done.size == 1) tr("Ein Eintrag entfernt") else tr("{n} Einträge entfernt", "n" to done.size))
                         }) { Text(tr("Erledigte entfernen")) }
                     }

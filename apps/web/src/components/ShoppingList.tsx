@@ -5,7 +5,7 @@
 import { useMemo } from 'react';
 import { Check, ChevronRight, Minus, Plus } from 'lucide-react';
 import { buildTopicList, groupBySection, language, OTHER_SECTION, parseShoppingItem, sectionName, stepShoppingItem, t, type Task, type Topic } from '@family-tasks/shared';
-import { addShoppingItem, updateTask } from '../lib/actions.ts';
+import { addShoppingItem, rememberShoppingItems, updateTask } from '../lib/actions.ts';
 import { tick } from '../lib/tick.ts';
 import { deleteWithUndo, hiddenTaskIds } from '../lib/undo-delete.ts';
 import { useTasks } from '../lib/hooks.ts';
@@ -29,8 +29,10 @@ export function ShoppingList({ topic }: { topic: Topic }) {
   // Headings only help when the word list recognised something.
   const headings = groups.some((g) => g.section !== OTHER_SECTION);
 
-  const clearDone = () =>
+  const clearDone = () => {
+    void rememberShoppingItems(topic.id, done.map((item) => item.title));
     deleteWithUndo(done, done.length === 1 ? t('Ein Eintrag entfernt') : t('{n} Einträge entfernt', { n: done.length }));
+  };
 
   return (
     <div className="shopping">

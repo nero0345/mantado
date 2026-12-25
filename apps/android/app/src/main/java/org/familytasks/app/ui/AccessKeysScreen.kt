@@ -27,6 +27,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import org.familytasks.app.app
 import org.familytasks.app.data.AccessKey
 import org.familytasks.app.data.ApiException
@@ -43,6 +46,8 @@ import org.familytasks.app.data.BackupStatus
 import org.familytasks.app.data.SessionState
 import org.familytasks.app.data.formatBytes
 import org.familytasks.wearlink.tr
+
+private val AccessKeySaver = Saver<AccessKey?, String>({ it?.let { key -> Json.encodeToString(AccessKey.serializer(), key) } }, { Json.decodeFromString(AccessKey.serializer(), it) })
 
 @Composable
 fun AccessKeysScreen(session: SessionState) {
@@ -54,7 +59,8 @@ fun AccessKeysScreen(session: SessionState) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var readOnly by remember { mutableStateOf(false) }
-    var created by remember { mutableStateOf<AccessKey?>(null) }
+    // Shown only once: it has to survive turning the phone.
+    var created by rememberSaveable(stateSaver = AccessKeySaver) { mutableStateOf<AccessKey?>(null) }
     var revoking by remember { mutableStateOf<AccessKey?>(null) }
     var busy by remember { mutableStateOf(false) }
 

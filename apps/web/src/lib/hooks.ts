@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { toLocalDate, type Label, type SyncUser, type Task, type Topic } from '@family-tasks/shared';
+import { toLocalDate, withoutArchived, type Comment, type Label, type SyncUser, type Task, type Topic } from '@family-tasks/shared';
 import { db } from './db.ts';
 import { getSession, onSessionChange, type Session } from './session.ts';
 import { sync, type SyncStatus } from './sync.ts';
+import { taskStore } from './task-store.ts';
 import { useHiddenTaskIds, withoutHidden } from './undo-delete.ts';
 
 const EMPTY: never[] = [];
@@ -19,9 +20,9 @@ export function useSyncStatus(): SyncStatus {
   );
 }
 
-/** All local tasks (merged view incl. pending changes). Household scale: a few thousand at most. */
+/** All local tasks (merged view incl. pending changes). */
 export function useTasks(): Task[] {
-  const tasks = useLiveQuery(() => db.tasks.toArray(), [], EMPTY as Task[]);
+  const tasks = useSyncExternalStore(taskStore.subscribe, taskStore.snapshot);
   // Tasks waiting for "Rückgängig" to run out are gone already (D-154).
   const hidden = useHiddenTaskIds();
   return useMemo(() => withoutHidden(tasks, hidden), [tasks, hidden]);
@@ -36,6 +37,24 @@ export function useTopics(): Topic[] {
         .sort((a, b) => (a.sort_key === b.sort_key ? a.name.localeCompare(b.name) : a.sort_key < b.sort_key ? -1 : 1)),
     [topics],
   );
+}
+
+/** Projects that are not in the archive (D-211): for lists and for choosing one. */
+export function useActiveTopics(): Topic[] {
+  const topics = useTopics();
+  return useMemo(() => topics.filter((t) => !t.archived), [topics]);
+}
+
+/** Tasks without those of archived projects (D-211): for everything but the project itself. */
+export function useActiveTasks(): readonly Task[] {
+  const tasks = useTasks();
+  const topics = useTopics();
+  return useMemo(() => withoutArchived(tasks, topics), [tasks, topics]);
+}
+
+/** All comments, for the search (D-212); read only while there is something to search for. */
+export function useSearchComments(searching: boolean): Comment[] {
+  return useLiveQuery(() => (searching ? db.comments.toArray() : EMPTY), [searching], EMPTY as Comment[]);
 }
 
 export function useLabels(): Label[] {

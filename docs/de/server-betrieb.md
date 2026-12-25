@@ -23,7 +23,7 @@ docker compose up -d
 | `MAX_ATTACHMENT_MB` | `25` | Größe eines Anhangs höchstens. |
 | `ATTACHMENT_STORAGE_GB` | `10` | Platz für alle Anhänge zusammen, `0` = unbegrenzt. Ist er voll, lehnt der Server Uploads ab. Die Belegung steht unter Einstellungen → Speicher für Anhänge. |
 | `LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Anmeldeversuche pro Adresse und Minute. |
-| `TOMBSTONE_RETENTION_DAYS` | `30` | Nach so vielen Tagen werden gelöschte Datensätze endgültig entfernt. |
+| `TOMBSTONE_RETENTION_DAYS` | `30` | Nach so vielen Tagen werden gelöschte Datensätze endgültig entfernt. So lange lassen sie sich unter „Zuletzt gelöscht“ zurückholen. |
 | `BACKUP_WARN_DAYS` | `3` | Ist das letzte Backup älter als so viele Tage, bekommen alle Admins eine Benachrichtigung, siehe [unten](#warnung-wenn-backups-ausbleiben). `0` = aus. |
 | `MAX_CLOCK_DRIFT_SECONDS` | `600` | Änderungen, die weiter in der Zukunft liegen (falsche Uhr am Gerät), bekommen stattdessen die Serverzeit. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | leer | Schlüssel für Benachrichtigungen im Browser. Leer heißt: Der Server erzeugt sie beim ersten Start und speichert sie in der Datenbank. Neue Schlüssel machen alle Browser-Anmeldungen für Benachrichtigungen ungültig. |
@@ -154,7 +154,7 @@ oder `docker logs -f mantado`. Der fertige Stack begrenzt das Log auf 3 Dateien 
 
 ## Nutzer und Geräte
 
-Unter Einstellungen verwalten Admins die Konten: anlegen, umbenennen, zum Admin machen, Passwort neu setzen, deaktivieren. Ein deaktiviertes Konto ist sofort auf allen Geräten abgemeldet.
+Unter Einstellungen verwalten Admins die Konten: anlegen, umbenennen, zum Admin machen, Passwort neu setzen, deaktivieren. Wer ein Konto zum Admin macht oder ein Passwort neu setzt, bestätigt das mit dem eigenen Passwort. Ein deaktiviertes Konto ist sofort auf allen Geräten abgemeldet.
 
 Mit „Alles löschen“ (Einstellungen, nur für Admins, mit dem eigenen Passwort bestätigt) leert ein Admin den Server: Alle Aufgaben, Projekte und Einkaufslisten verschwinden, auch die der anderen, mit Kommentaren und Anhängen. Konten, Geräte, Labels und Einstellungen bleiben, niemand muss sich neu anmelden. Die Geräte räumen beim nächsten Abgleich auf. Die Anhänge belegen noch 30 Tage Platz auf der Platte, dann löscht der Server sie wie alles andere Gelöschte. Rückgängig machen lässt sich das nur mit einem Backup.
 

@@ -47,4 +47,16 @@ describe('task history (D-165)', () => {
     const carl = await server.addUser('carl');
     expect((await carl.req('GET', `/tasks/${task.id}/history`)).status).toBe(404);
   });
+
+  it('does not name a project the reader cannot see (D-201)', async () => {
+    const s = await familySetup();
+    server = s.server;
+    const { anna, ben } = s;
+    const secret = (await anna.req('POST', '/topics', { name: 'Überraschung für Ben' })).body;
+    const task = (await anna.req('POST', '/tasks', { title: 'Kuchen', assignee_id: ben.id })).body as Task;
+    await anna.req('PATCH', `/tasks/${task.id}`, { topic_id: secret.id });
+    const newest = async (user: typeof anna) => (await user.req('GET', `/tasks/${task.id}/history`)).body.entries[0].text;
+    expect(await newest(ben)).toBe('anna hat sie in ein anderes Projekt verschoben');
+    expect(await newest(anna)).toBe('anna hat sie nach „Überraschung für Ben“ verschoben');
+  });
 });

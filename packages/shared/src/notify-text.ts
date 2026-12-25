@@ -23,6 +23,8 @@ export interface NotificationMessage {
   /** Offer "Erledigt" and "Morgen" as actions. */
   actions: boolean;
   timestamp: number;
+  /** A reminder that comes again (D-218): it makes itself heard although it replaces the one before. */
+  repeat?: boolean;
   /** Only for dismiss: tags of the notifications to close. */
   tags?: string[];
   /** Language of the texts; the service worker labels the actions in it. */
@@ -54,12 +56,13 @@ export function describeDue(task: Pick<Task, 'due_date' | 'due_time'>, now: numb
   return task.due_time ? `${day}, ${task.due_time}` : day;
 }
 
-export function reminderMessage(task: Task, key: string, fireAt: number, timeZone: string, lang: Lang = language()): NotificationMessage {
+/** `tag` is PlannedReminder.tag; `repeat`: not the first time (D-218). */
+export function reminderMessage(task: Task, tag: string, fireAt: number, timeZone: string, lang: Lang = language(), repeat = false): NotificationMessage {
   const due = describeDue(task, fireAt, timeZone, lang);
   const body = [due || translate(lang, 'Erinnerung'), task.location].filter(Boolean).join(' · ');
   return {
     type: 'reminder',
-    tag: key,
+    tag,
     title: task.title,
     body,
     task_id: task.id,
@@ -69,11 +72,15 @@ export function reminderMessage(task: Task, key: string, fireAt: number, timeZon
     actions: true,
     timestamp: fireAt,
     lang,
+    ...(repeat ? { repeat } : {}),
   };
 }
 
-/** Options for ServiceWorkerRegistration.showNotification (same look for push and local reminders). */
-export function notificationOptions(msg: NotificationMessage) {
+/**
+ * Options for ServiceWorkerRegistration.showNotification (same look for push and local reminders).
+ * `shown`: this very message is on screen already, from the push or the open app.
+ */
+export function notificationOptions(msg: NotificationMessage, shown = false) {
   const lang = msg.lang ?? language();
   return {
     body: msg.body,
@@ -81,9 +88,9 @@ export function notificationOptions(msg: NotificationMessage) {
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     timestamp: msg.timestamp,
-    // Same tag again (push after a local reminder): replace silently.
-    renotify: false,
-    data: { url: msg.url, task_id: msg.task_id, type: msg.type, due_date: msg.due_date ?? null },
+    // Same tag again (push after a local reminder): replace silently, unless it is a repeat (D-218).
+    renotify: msg.repeat === true && !shown,
+    data: { timestamp: msg.timestamp, url: msg.url, task_id: msg.task_id, type: msg.type, due_date: msg.due_date ?? null },
     actions: msg.actions
       ? [
           { action: 'done', title: translate(lang, 'Erledigt') },

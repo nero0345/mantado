@@ -17,6 +17,7 @@ import {
   describeDue,
   isLang,
   isQuietTime,
+  latestPerTag,
   translate,
   type Lang,
   reminderMessage,
@@ -69,6 +70,8 @@ interface Job {
   deviceId?: string;
   taskId: string;
   key: string;
+  /** A repeat (D-218) of the reminder with this tag: not while the device snoozes that one. */
+  repeatOf?: string;
   /** Built per device, in the device's language (D-115). */
   message: (lang: Lang) => NotificationMessage;
   ttlSeconds: number;
@@ -197,12 +200,12 @@ export class Notifier {
     if (!task) return null;
     const userId = String(row.user_id);
     const actorName = access.users.get(String(row.actor_id))?.display_name;
-    const detail = row.detail ? (JSON.parse(String(row.detail)) as { subtask?: string; comment?: string }) : {};
+    const detail = row.detail ? (JSON.parse(String(row.detail)) as { subtask?: string; comment?: string; mention?: string; mention_by?: string }) : {};
     let kinds = JSON.parse(String(row.kinds)) as ChangeKind[];
     if (!kinds.includes('deleted')) {
       // Re-check at send time: things may have changed during the wait.
       if (task.deleted_at || !access.isActiveUser(userId) || !access.taskAccess(task, userId)) return null;
-      kinds = kinds.filter((k) => k !== 'assigned' || (task.assignee_id ?? task.creator_id) === userId);
+      kinds = kinds.filter((k) => (k !== 'assigned' && k !== 'turn') || (task.assignee_id ?? task.creator_id) === userId);
     }
     const kind = KIND_PRIORITY.find((k) => kinds.includes(k));
     if (!kind) return null;
@@ -215,9 +218,13 @@ export class Notifier {
         switch (kind) {
           case 'deleted':
             return tr('{actor} hat die Aufgabe gelöscht.', { actor });
+          case 'restored':
+            return tr('{actor} hat die Aufgabe wiederhergestellt.', { actor });
           case 'assigned':
             if (task.assignee_id === null) return tr('{actor} hat sie dir zurückgegeben.', { actor });
             return due ? tr('{actor} hat sie dir zugewiesen (fällig {due}).', { actor, due }) : tr('{actor} hat sie dir zugewiesen.', { actor });
+          case 'turn':
+            return due ? tr('Du bist an der Reihe (fällig {due}).', { due }) : tr('Du bist an der Reihe.');
           case 'done':
             return tr('{actor} hat sie erledigt.', { actor });
           case 'reopened':
@@ -232,6 +239,10 @@ export class Notifier {
             return tr('{actor} hat „{subtask}“ abgehakt.', { actor, subtask: detail.subtask ?? tr('eine Unteraufgabe') });
           case 'changed':
             return tr('{actor} hat sie geändert.', { actor });
+          case 'mentioned': {
+            const by = access.users.get(detail.mention_by ?? '')?.display_name ?? actor;
+            return tr('{actor} hat dich erwähnt: „{comment}“', { actor: by, comment: detail.mention ?? '' });
+          }
           case 'commented':
             return tr('{actor}: „{comment}“', { actor, comment: detail.comment ?? '' });
         }
@@ -269,10 +280,16 @@ export class Notifier {
     const rows = only ? db.prepare(`${open} AND id = ?`).all(only.taskId) : db.prepare(open).all();
     const tasks = (rows as Row[]).map(taskFromRow);
     const itemsByUser = new Map<string, Map<string, ReminderItem[] | null>>();
-    for (const r of db.prepare('SELECT task_id, user_id, items FROM task_reminders').all() as Row[]) {
+    const repeatsByUser = new Map<string, Map<string, number>>();
+    for (const r of db.prepare('SELECT task_id, user_id, items, repeat_min FROM task_reminders').all() as Row[]) {
       const map = itemsByUser.get(String(r.user_id)) ?? new Map<string, ReminderItem[] | null>();
       map.set(String(r.task_id), r.items === null ? null : (JSON.parse(String(r.items)) as ReminderItem[]));
       itemsByUser.set(String(r.user_id), map);
+      if (r.repeat_min !== null) {
+        const repeats = repeatsByUser.get(String(r.user_id)) ?? new Map<string, number>();
+        repeats.set(String(r.task_id), Number(r.repeat_min));
+        repeatsByUser.set(String(r.user_id), repeats);
+      }
     }
 
     const jobs: Job[] = [];
@@ -280,10 +297,11 @@ export class Notifier {
       if (user.disabled_at || (only && user.id !== only.userId)) continue;
       const visible = new Map<string, Task>();
       for (const t of tasks) {
-        const level = access.taskAccess(t, user.id);
+        const level = access.isArchived(t, user.id) ? null : access.taskAccess(t, user.id);
         if (level) visible.set(t.id, taskToWire(t, level));
       }
       const items = itemsByUser.get(user.id) ?? new Map<string, ReminderItem[] | null>();
+      const repeats = repeatsByUser.get(user.id);
       const prefs = {
         default_reminder_min: user.default_lead_min,
         allday_reminder_time: user.allday_reminder_time,
@@ -292,18 +310,21 @@ export class Notifier {
       // Planned task by task: an unplannable record (e.g. a broken date) only loses its own reminder.
       const planned = [...visible.values()].flatMap((task) => {
         try {
-          return remindersBetween([task], items, user.id, prefs, config.timezone, from, to);
+          return remindersBetween([task], items, user.id, prefs, config.timezone, from, to, repeats);
         } catch (err) {
           this.deps.log.warn({ user: user.id, task: task.id, err: String(err) }, 'reminder skipped');
           return [];
         }
       });
-      for (const r of planned) {
+      // After a pause of the server only the newest of several repeats (D-218).
+      for (const r of latestPerTag(planned)) {
+        const repeat = r.key !== r.tag;
         jobs.push({
           userId: user.id,
           taskId: r.task_id,
           key: r.key,
-          message: (lang) => reminderMessage(visible.get(r.task_id)!, r.key, r.fire_at, config.timezone, lang),
+          ...(repeat ? { repeatOf: r.tag } : {}),
+          message: (lang) => reminderMessage(visible.get(r.task_id)!, r.tag, r.fire_at, config.timezone, lang, repeat),
           ttlSeconds: 3600,
           urgency: 'high',
           rebuild: (current) =>
@@ -360,7 +381,7 @@ export class Notifier {
         if (fireAt <= from || fireAt > now) continue;
         const visible: Task[] = [];
         for (const t of tasks) {
-          const level = access.taskAccess(t, user.id);
+          const level = access.isArchived(t, user.id) ? null : access.taskAccess(t, user.id);
           if (level) visible.push(taskToWire(t, level));
         }
         if (!dailySummary(visible, day, user.id, fireAt, 'de')) continue;
@@ -465,6 +486,7 @@ export class Notifier {
       const message = job.message(deviceLang(device));
       // Poll devices plan reminders and the summary themselves; a snoozed one (desktop app) is delivered though.
       if (device.push_kind === 'poll' && (message.type === 'reminder' || message.type === 'summary') && !job.deviceId) continue;
+      if (job.repeatOf && db.prepare('SELECT 1 FROM snoozes WHERE device_id = ? AND tag = ?').get(device.id, job.repeatOf)) continue;
       if (isQuiet(device, now, config.timezone)) {
         stats.skippedQuiet++;
         continue;

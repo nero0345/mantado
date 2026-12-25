@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyRequest } from 'fastify';
+import zlib from 'node:zlib';
+import compress from '@fastify/compress';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
@@ -21,6 +23,8 @@ import { authRoutes } from './routes/auth.ts';
 import { userRoutes } from './routes/users.ts';
 import { keyMayCall, securityRoutes } from './routes/security.ts';
 import { deviceRoutes } from './routes/devices.ts';
+import { templateRoutes } from './routes/templates.ts';
+import { trashRoutes } from './routes/trash.ts';
 import { syncRoutes } from './routes/sync.ts';
 import { labelRoutes, taskRoutes, topicRoutes } from './routes/records.ts';
 import { healthRoutes } from './routes/health.ts';
@@ -123,6 +127,14 @@ export async function buildApp(
     crossOriginEmbedderPolicy: false,
   });
   await app.register(rateLimit, { global: false });
+  // Answers and the web client go out compressed (D-214): about a third of the size, which counts on
+  // the first load and the first sync. Quality 5 costs a few milliseconds where the default of
+  // Brotli (11) would take seconds. Pictures and other packed formats are left alone, and so are the
+  // event stream (hijacked) and downloads (compress: false), whose length the apps show as progress.
+  await app.register(compress, {
+    encodings: ['br', 'gzip'],
+    brotliOptions: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } },
+  });
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
     if (error instanceof HttpError) {
@@ -170,6 +182,8 @@ export async function buildApp(
       await taskRoutes(api, ctx);
       await topicRoutes(api, ctx);
       await labelRoutes(api, ctx);
+      await trashRoutes(api, ctx);
+      await templateRoutes(api, ctx);
       await attachmentRoutes(api, ctx);
       // After the attachments: they register the multipart parser for this scope.
       await avatarRoutes(api, ctx);

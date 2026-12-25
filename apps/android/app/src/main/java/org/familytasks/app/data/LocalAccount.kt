@@ -61,5 +61,7 @@ object LocalAccount {
         dao.deleteEntity(Entity.USER)
         dao.putAll(dao.allRows().map { it.copy(json = remap(it.json, from, to)) })
         dao.outboxPut(dao.outbox().map { it.copy(fields = remap(it.fields, from, to)) })
+        // The templates wait for TemplateStore.upload().
+        dao.meta(TemplateStore.KEY)?.let { dao.setMeta(MetaRow(TemplateStore.KEY, remap(it, from, to))) }
     }
 }

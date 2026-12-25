@@ -1,4 +1,4 @@
-// A time input that keeps what is being typed and saves a finished value (D-182).
+// A time or date input that keeps what is being typed and saves a finished value (D-182, D-207).
 //
 // A controlled <input type="time"> bound straight to the saved value loses half-typed input when
 // it renders again, and WebKitGTK (Linux app) reports the value only when the field loses focus.
@@ -12,18 +12,33 @@ export function isCompleteTime(value: string): boolean {
   return /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?$/.test(value);
 }
 
+/** While a year is being typed, browsers report "0002-05-01", "0020-05-01" and so on. */
+export function isCompleteDate(value: string): boolean {
+  return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value);
+}
+
 /** "07:00:00" from some browsers → "07:00", as the server stores it. */
 export function shortTime(value: string): string {
   return value.slice(0, 5);
 }
 
+const complete = { time: isCompleteTime, date: isCompleteDate };
+const stored = { time: shortTime, date: (value: string) => value };
+
 export function TimeField({
+  type = 'time',
+  required,
+  min,
   value,
   onCommit,
   disabled,
   label,
   className = 'input',
 }: {
+  type?: 'time' | 'date';
+  /** Cannot be emptied: the saved value comes back. */
+  required?: boolean;
+  min?: string;
   value: string | null;
   onCommit: (value: string | null) => void;
   disabled?: boolean;
@@ -44,8 +59,8 @@ export function TimeField({
   const commit = (v: string) => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    const next = v && isCompleteTime(v) ? shortTime(v) : v ? null : '';
-    if (next === null) return; // half typed: wait
+    const next = v && complete[type](v) ? stored[type](v) : v ? null : '';
+    if (next === null || (required && !next)) return; // half typed: wait
     const saved = latest.current.value ?? '';
     if (next !== saved) latest.current.onCommit(next || null);
   };
@@ -60,7 +75,8 @@ export function TimeField({
 
   return (
     <input
-      type="time"
+      type={type}
+      min={min}
       className={className}
       value={draft}
       disabled={disabled}
@@ -70,11 +86,18 @@ export function TimeField({
         const v = e.target.value;
         setDraft(v);
         if (timer.current) clearTimeout(timer.current);
-        timer.current = v && isCompleteTime(v) ? setTimeout(() => commit(v), COMMIT_DELAY_MS) : null;
+        timer.current = v && complete[type](v) ? setTimeout(() => commit(v), COMMIT_DELAY_MS) : null;
       }}
       onBlur={(e) => {
         focused.current = false;
-        commit(e.target.value);
+        const v = e.target.value;
+        // Left with one part missing: nothing was meant to be deleted.
+        if (e.target.validity.badInput || (v ? !complete[type](v) : required)) {
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = null;
+          return setDraft(value ?? '');
+        }
+        commit(v);
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') commit(e.currentTarget.value);

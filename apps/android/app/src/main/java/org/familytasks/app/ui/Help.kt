@@ -88,6 +88,7 @@ object Help {
     const val QUIET_HOURS = "quiet-hours"
     const val SERVER_ADDRESS = "server-address"
     const val DELEGATE = "delegate"
+    const val ROTATION = "rotation"
     const val BATTERY = "battery"
 
     val data: HelpData by lazy {

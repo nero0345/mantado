@@ -1,12 +1,19 @@
 // Pure view logic shared by all clients (Start, Inbox, Topic list).
 import { addDays, toLocalDate } from './dates.ts';
 import { sortKeyBetween } from './sort.ts';
-import type { LocalDate, Task, TaskStatus, Uuid } from './types.ts';
+import type { LocalDate, Task, TaskStatus, Topic, Uuid } from './types.ts';
 
 export interface StartView {
   overdue: Task[];
   today: Task[];
   tomorrow: Task[];
+}
+
+/** Without the tasks of archived projects (D-211), which only show in the project itself. */
+export function withoutArchived<T extends Pick<Task, 'topic_id'>>(tasks: readonly T[], topics: Iterable<Topic>): readonly T[] {
+  const archived = new Set<Uuid>();
+  for (const t of topics) if (t.archived && !t.deleted_at) archived.add(t.id);
+  return archived.size === 0 ? tasks : tasks.filter((t) => t.topic_id === null || !archived.has(t.topic_id));
 }
 
 /** Top-level, not deleted. */

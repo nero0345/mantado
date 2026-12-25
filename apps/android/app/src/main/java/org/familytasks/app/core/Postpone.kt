@@ -9,12 +9,15 @@ sealed interface PostponeTarget {
     data object Tomorrow : PostponeTarget
     data object NextWeek : PostponeTarget
     data class OnDate(val date: String) : PostponeTarget
+    /** Leaves out this date of a series (D-209); Repository.skip does it, nothing counts as postponed. */
+    data object Skip : PostponeTarget
 }
 
 fun postponesFromDueDate(due: String?, today: String): Boolean = due != null && due > today
 
 fun postponeDate(target: PostponeTarget, due: String?, today: String): String = when (target) {
     is PostponeTarget.OnDate -> target.date
+    PostponeTarget.Skip -> due ?: today
     PostponeTarget.Tomorrow -> if (postponesFromDueDate(due, today)) addDays(due!!, 1) else addDays(today, 1)
     PostponeTarget.NextWeek -> if (postponesFromDueDate(due, today)) addDays(due!!, 7) else nextWeekStart(today)
 }

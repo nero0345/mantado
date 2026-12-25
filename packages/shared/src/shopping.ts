@@ -125,6 +125,54 @@ export function mergeShoppingItem(open: readonly { id: string; title: string }[]
   return null;
 }
 
+// ---------------------------------------------------------------- suggestions
+
+/** The most items a list remembers, and how long a remembered name may be (also in openapi.yaml). */
+export const MAX_KNOWN_ITEMS = 300;
+export const MAX_KNOWN_LENGTH = 100;
+export const MAX_SUGGESTIONS = 4;
+
+/** The remembered items after `titles` leave the list (newest first, without quantity, each name once) (D-210). */
+export function rememberItems(known: readonly string[] | null | undefined, titles: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const title of [...titles, ...(known ?? [])]) {
+    const name = parseShoppingItem(title).name;
+    const key = shoppingKey(name);
+    if (!key || name.length > MAX_KNOWN_LENGTH || seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out.slice(0, MAX_KNOWN_ITEMS);
+}
+
+/**
+ * What to offer while `text` is typed (D-210): names the list had before and that are not open now,
+ * as complete titles with the quantity typed so far. Names starting with the text come first, then
+ * those with a word starting with it.
+ */
+export function suggestItems(text: string, open: readonly string[], done: readonly string[], known: readonly string[] | null | undefined): string[] {
+  const typed = parseShoppingItem(text);
+  const wanted = shoppingKey(typed.name);
+  if (!wanted) return [];
+  const taken = new Set(open.map(shoppingKey));
+  const first: string[] = [];
+  const later: string[] = [];
+  for (const name of rememberItems(known, done)) {
+    const key = shoppingKey(name);
+    if (key === wanted || taken.has(key)) continue;
+    if (key.startsWith(wanted)) first.push(name);
+    else if (key.split(/[\s-]/).some((word) => word.startsWith(wanted))) later.push(name);
+  }
+  return [...first, ...later].slice(0, MAX_SUGGESTIONS).map((name) => formatShoppingItem({ ...typed, name }));
+}
+
+/** The open item that is meant by `text`, if there is one: adding it again raises its count. */
+export function openItem(text: string, open: readonly string[]): string | null {
+  const key = shoppingKey(text);
+  return key ? (open.find((title) => shoppingKey(title) === key) ?? null) : null;
+}
+
 // ---------------------------------------------------------------- departments
 
 interface Word {

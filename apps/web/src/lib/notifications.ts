@@ -10,7 +10,7 @@
 //   Android app; after every sync it fetches its inbox, and the desktop shows everything natively.
 import { liveQuery, type Subscription } from 'dexie';
 import { navigate } from 'wouter/use-browser-location';
-import { base64UrlToBytes, isQuietTime, notificationOptions, reminderMessage, remindersBetween, remindersForTask, taskIdOfReminderKey, type Device, type Me, type PushConfig, type NotificationMessage, type PushMessages, type ReminderItem, reminderPrefsOf, type Task, language, t } from '@family-tasks/shared';
+import { base64UrlToBytes, isQuietTime, notificationOptions, reminderMessage, remindersBetween, remindersForTask, taskIdOfReminderKey, type Device, type Me, type PushConfig, type NotificationMessage, type PushMessages, type PlannedReminder, type ReminderItem, reminderPrefsOf, type Task, type Topic, withoutArchived, language, t } from '@family-tasks/shared';
 import { api } from './api.ts';
 import { postpone, setStatus } from './actions.ts';
 import { db } from './db.ts';
@@ -26,6 +26,7 @@ import { isDesktop } from './platform.ts';
 import { awaitTestMessage, withTimeout, type TestOutcome } from './inbox-guard.ts';
 import { getSession, setSession } from './session.ts';
 import { sync } from './sync.ts';
+import { taskStore } from './task-store.ts';
 import { openQuick, openTask, showToast, type QuickEntry } from './ui-state.ts';
 
 const HORIZON_MS = 24 * 60 * 60_000;
@@ -211,18 +212,27 @@ class LocalReminders {
   private timers = new Map<string, ReturnType<typeof setTimeout>>();
   private subscription: Subscription | null = null;
   private interval: ReturnType<typeof setInterval> | null = null;
-  private tasks: Task[] = [];
+  private tasks: readonly Task[] = [];
   private items = new Map<string, ReminderItem[] | null>();
+  /** Every so many minutes again until done (D-218). */
+  private repeats = new Map<string, number | null | undefined>();
+  private topics: Topic[] = [];
+  /** Reminders and projects were read; only then is anything planned or closed. */
+  private ready = false;
+  private unsubscribeTasks: (() => void) | null = null;
 
   start(): void {
     if (this.subscription) return;
-    this.subscription = liveQuery(() => Promise.all([db.tasks.toArray(), db.reminders.toArray()])).subscribe({
-      next: ([tasks, reminders]) => {
-        this.tasks = tasks;
+    this.subscription = liveQuery(() => Promise.all([db.reminders.toArray(), db.topics.toArray()])).subscribe({
+      next: ([reminders, topics]) => {
+        this.topics = topics;
         this.items = new Map(reminders.map((r) => [r.id, r.items]));
-        this.replan();
+        this.repeats = new Map(reminders.map((r) => [r.id, r.repeat_min]));
+        this.ready = true;
+        this.tasksChanged();
       },
     });
+    this.unsubscribeTasks = taskStore.subscribe(() => this.tasksChanged());
     // The 24-hour window moves on.
     this.interval = setInterval(() => this.replan(), 5 * 60_000);
   }
@@ -230,9 +240,18 @@ class LocalReminders {
   stop(): void {
     this.subscription?.unsubscribe();
     this.subscription = null;
+    this.unsubscribeTasks?.();
+    this.unsubscribeTasks = null;
+    this.ready = false;
     if (this.interval) clearInterval(this.interval);
     this.interval = null;
     this.clearTimers();
+  }
+
+  private tasksChanged(): void {
+    if (!this.ready || !taskStore.loaded()) return;
+    this.tasks = withoutArchived(taskStore.snapshot(), this.topics);
+    this.replan();
   }
 
   private clearTimers(): void {
@@ -243,7 +262,7 @@ class LocalReminders {
   replan(): void {
     const session = getSession();
     const device = currentDevice;
-    if (!session || !this.subscription) return;
+    if (!session || !this.ready || !taskStore.loaded()) return;
     void this.closeStale(session.user);
     if (permission() !== 'granted' || !device?.notifications_enabled) {
       this.clearTimers();
@@ -251,7 +270,7 @@ class LocalReminders {
     }
     const now = Date.now();
     const tz = householdTimeZone(session.user);
-    const planned = remindersBetween(this.tasks, this.items, session.user.id, reminderPrefsOf(session.user), tz, now, now + HORIZON_MS);
+    const planned = remindersBetween(this.tasks, this.items, session.user.id, reminderPrefsOf(session.user), tz, now, now + HORIZON_MS, this.repeats);
     const keys = new Set(planned.map((p) => p.key));
     for (const [key, timer] of this.timers) {
       if (!keys.has(key)) {
@@ -265,13 +284,13 @@ class LocalReminders {
         p.key,
         setTimeout(() => {
           this.timers.delete(p.key);
-          void this.fire(p.task_id, p.key, p.fire_at);
+          void this.fire(p);
         }, p.fire_at - now),
       );
     }
   }
 
-  private async fire(taskId: string, key: string, fireAt: number): Promise<void> {
+  private async fire({ task_id: taskId, key, tag, fire_at: fireAt }: PlannedReminder): Promise<void> {
     const session = getSession();
     const device = currentDevice;
     const task = await db.tasks.get(taskId);
@@ -279,8 +298,13 @@ class LocalReminders {
     const tz = householdTimeZone(session.user);
     if (isQuietTime(device, Date.now(), tz)) return;
     // Still due at this time? (changed since planning → replan has a new key)
-    if (!remindersForTask(task, this.items.get(taskId), session.user.id, reminderPrefsOf(session.user), tz).some((r) => r.key === key)) return;
-    await showMessage(reminderMessage(task, key, fireAt, tz));
+    const planned = remindersForTask(task, this.items.get(taskId), session.user.id, reminderPrefsOf(session.user), tz, this.repeats.get(taskId));
+    if (!planned.some((r) => r.key === key)) return;
+    // The computer slept: of several repeats only the latest (D-218); none while snoozed here.
+    if (planned.some((r) => r.tag === tag && r.fire_at > fireAt && r.fire_at <= Date.now())) return;
+    const repeat = key !== tag;
+    if (repeat && (snoozed.get(tag) ?? 0) > Date.now()) return;
+    await showMessage(reminderMessage(task, tag, fireAt, tz, language(), repeat));
   }
 
   /** Concept: a reminder disappears when the task is done or moved, also on other devices. */
@@ -299,11 +323,26 @@ class LocalReminders {
 
 // ---------------------------------------------------------------- showing and closing
 
+/** Desktop: the repeat (D-218) last shown per tag, so the one from the inbox does not sound again. */
+const shownRepeats = new Map<string, number>();
+/** Until when a reminder is snoozed on this device: its repeats (D-218) wait as well. */
+const snoozed = new Map<string, number>();
+const SNOOZE_MS = 60 * 60_000;
+
 async function showMessage(msg: NotificationMessage): Promise<void> {
-  if (isDesktop()) return showDesktopNotification(msg);
+  if (isDesktop()) {
+    if (msg.repeat) {
+      if (shownRepeats.get(msg.tag) === msg.timestamp) return;
+      shownRepeats.set(msg.tag, msg.timestamp);
+      // Replacing one in place is silent on most desktops: close it, then show it anew.
+      await closeDesktopNotifications([msg.tag]);
+    }
+    return showDesktopNotification(msg);
+  }
   const registration = await navigator.serviceWorker.ready;
+  const shown = msg.repeat === true && (await registration.getNotifications({ tag: msg.tag })).some((n) => n.data?.timestamp === msg.timestamp);
   // actions / timestamp / renotify are not in TypeScript's NotificationOptions yet.
-  await registration.showNotification(msg.title, notificationOptions(msg) as NotificationOptions);
+  await registration.showNotification(msg.title, notificationOptions(msg, shown) as NotificationOptions);
 }
 
 async function openTags(): Promise<string[]> {
@@ -345,6 +384,7 @@ export async function snoozeReminder(tag: string, taskId: string): Promise<boole
     showToast(t('Schlummern braucht eine Verbindung zum Server.'), 'error');
     return false;
   }
+  snoozed.set(tag, Date.now() + SNOOZE_MS);
   await closeTags([tag]);
   return true;
 }

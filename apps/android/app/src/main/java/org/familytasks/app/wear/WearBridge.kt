@@ -82,8 +82,8 @@ class WearBridge(
 
     suspend fun snapshot(applied: List<String> = emptyList(), watchApp: AppRelease? = null): WatchSnapshot = buildWatchSnapshot(
         me = session.current?.me,
-        tasks = repo.allTasks(),
-        topics = repo.allTopics(),
+        tasks = repo.allActiveTasks(),
+        topics = repo.allTopics().filter { !it.archived },
         attachments = repo.allAttachments(),
         reminderItems = repo.allReminders().associate { it.id to it.items },
         now = now(),

@@ -40,6 +40,12 @@ object Avatars {
 
     private fun dir(app: MantadoApp) = File(app.cacheDir, "avatars")
 
+    /** Signing out: the faces belong to the account, too. */
+    fun clear(app: MantadoApp) {
+        memory.evictAll()
+        dir(app).deleteRecursively()
+    }
+
     /** The picture, from memory, the cache folder or the server; null without connection or photo. */
     suspend fun load(app: MantadoApp, id: String, version: String): ImageBitmap? = withContext(Dispatchers.IO) {
         val key = "$id-$version"

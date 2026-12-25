@@ -1,19 +1,31 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Pencil, Plus, ShoppingCart, Users } from 'lucide-react';
-import { NO_TOPIC_FILTER, buildKanban, buildTopicList, guessTopicIcon, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
+import { Archive, ArchiveRestore, ChevronDown, ChevronRight, LayoutTemplate, Pencil, Plus, ShoppingCart, Users } from 'lucide-react';
+import { NO_TOPIC_FILTER, buildKanban, buildTopicList, guessTopicIcon, openItem, suggestItems, templateTasksOfTopic, type Topic, type TopicFilter, type TopicSort, t } from '@family-tasks/shared';
 import { Avatar, Dialog, Segmented } from '../components/common.tsx';
 import { Kanban } from '../components/Kanban.tsx';
 import { ShoppingList, addToShoppingList } from '../components/ShoppingList.tsx';
 import { QuickAdd, TaskSection, useRowContext } from '../components/TaskList.tsx';
+import { SaveTemplate } from '../components/SaveTemplate.tsx';
 import { createTopic, deleteTopic, updateTopic } from '../lib/actions.ts';
 import { TOPIC_COLORS, userName } from '../lib/format.ts';
 import { useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
+import { UNDO_MS } from '../lib/undo-delete.ts';
+import { showToast } from '../lib/ui-state.ts';
 import { FlatWaveBand, WaveHeader } from '../components/PageHeader.tsx';
 import { TopicIconPicker, TopicMark } from '../components/TopicIcon.tsx';
 
+/** Into the archive (D-211), with the way back in the message. */
+async function archiveTopic(topic: Topic): Promise<void> {
+  await updateTopic(topic.id, { archived: true });
+  showToast(t('„{name}“ ist im Archiv', { name: topic.name }), 'info', { label: t('Rückgängig'), run: () => void updateTopic(topic.id, { archived: false }) }, UNDO_MS);
+}
+
 export function TopicsPage() {
-  const topics = useTopics();
+  const all = useTopics();
+  const topics = useMemo(() => all.filter((t) => !t.archived), [all]);
+  const archived = useMemo(() => all.filter((t) => t.archived), [all]);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const tasks = useTasks();
   const { users } = useMaps();
   const [creating, setCreating] = useState(false);
@@ -30,9 +42,14 @@ export function TopicsPage() {
       <WaveHeader
         title={t('Projekte')}
         actions={
-          <button className="btn btn--secondary" onClick={() => setCreating(true)}>
-            <Plus size={18} /> {t('Neues Projekt')}
-          </button>
+          <>
+            <Link href="/templates" className="btn btn--secondary" title={t('Vorlagen')} aria-label={t('Vorlagen')}>
+              <LayoutTemplate size={18} />
+            </Link>
+            <button className="btn btn--secondary" onClick={() => setCreating(true)}>
+              <Plus size={18} /> {t('Neues Projekt')}
+            </button>
+          </>
         }
       />
       <div className="page">
@@ -59,6 +76,29 @@ export function TopicsPage() {
               </li>
             ))}
           </ul>
+        )}
+        {archived.length > 0 && (
+          <section className="section">
+            <h2 className="section__header">
+              <button className="section__toggle" onClick={() => setArchiveOpen(!archiveOpen)} aria-expanded={archiveOpen}>
+                {archiveOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                <span className="section__title">{t('Archiv')}</span>
+                <span className="section__count">{archived.length}</span>
+              </button>
+            </h2>
+            {archiveOpen && (
+              <ul className="card-list card-list--archived">
+                {archived.map((topic) => (
+                  <li key={topic.id}>
+                    <Link href={`/topics/${topic.id}`} className="card-list__item">
+                      <TopicMark topic={topic} size={12} />
+                      <span className="card-list__title">{topic.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
         {creating && <TopicDialog onClose={() => setCreating(false)} />}
       </div>
@@ -204,6 +244,20 @@ export function TopicDialog({ topic, onClose }: { topic?: Topic; onClose: () => 
               {t('Löschen')}
             </button>
           )}
+          {topic && isOwner && !topic.archived && (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              title={t('Das Projekt verschwindet aus den Listen, bleibt aber erhalten.')}
+              onClick={() => {
+                void archiveTopic(topic);
+                onClose();
+                navigate('/topics');
+              }}
+            >
+              <Archive size={16} /> {t('Archivieren')}
+            </button>
+          )}
           <span className="spacer" />
           <button type="button" className="btn btn--secondary" onClick={onClose}>
             {t('Abbrechen')}
@@ -236,7 +290,10 @@ export function TopicPage({ id }: { id: string }) {
   const [view, setView] = useState<TopicView>(storedView);
   const [filter, setFilter] = useState<TopicFilter>(NO_TOPIC_FILTER);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const list = useMemo(() => buildTopicList(tasks, id, sort, filter, ctx.me), [tasks, id, sort, filter, ctx.me]);
+  // All items of a shopping list, whatever filter a project view had before.
+  const items = useMemo(() => buildTopicList(tasks, id, 'manual'), [tasks, id]);
   const board = useMemo(() => buildKanban(tasks, id, filter, ctx.me), [tasks, id, filter, ctx.me]);
 
   if (!topic) {
@@ -246,6 +303,10 @@ export function TopicPage({ id }: { id: string }) {
       </div>
     );
   }
+  const suggest = (text: string) => {
+    const open = items.open.map((item) => item.title);
+    return { items: suggestItems(text, open, items.done.map((item) => item.title), topic.shopping_known), open: openItem(text, open) };
+  };
   const memberIds = [topic.owner_id, ...topic.member_ids];
   const members = memberIds.map((u) => userName(ctx.users, u));
   const changeView = (v: TopicView) => {
@@ -267,6 +328,11 @@ export function TopicPage({ id }: { id: string }) {
           <h1>
             {topic.shopping && !topic.icon ? <ShoppingCart size={20} aria-hidden /> : <TopicMark topic={topic} size={14} />} {topic.name}
           </h1>
+          {items.open.length > 0 && (
+            <button className="icon-btn" onClick={() => setSaving(true)} aria-label={t('Als Vorlage speichern')} title={t('Als Vorlage speichern')}>
+              <LayoutTemplate size={18} />
+            </button>
+          )}
           <button className="icon-btn" onClick={() => setEditing(true)} aria-label={t('Projekt bearbeiten')}>
             <Pencil size={18} />
           </button>
@@ -281,6 +347,17 @@ export function TopicPage({ id }: { id: string }) {
             </span>
           )}
         </header>
+        {topic.archived && (
+          <div className="archive-note" role="note">
+            <Archive size={18} aria-hidden />
+            <span>{t('Dieses Projekt ist im Archiv. Seine Aufgaben erscheinen nur hier, und niemand wird erinnert.')}</span>
+            {topic.owner_id === ctx.me && (
+              <button type="button" className="btn btn--secondary btn--sm" onClick={() => void updateTopic(topic.id, { archived: false })}>
+                <ArchiveRestore size={16} /> {t('Zurückholen')}
+              </button>
+            )}
+          </div>
+        )}
         {!topic.shopping && (
           <div className="toolbar toolbar--row">
             <Segmented
@@ -368,11 +445,13 @@ export function TopicPage({ id }: { id: string }) {
             {list.done.length > 0 && <TaskSection title={t('Erledigt')} tasks={list.done} ctx={ctx} showTopic={false} collapsible />}
           </>
         )}
-        <QuickAdd
+        {!topic.archived && <QuickAdd
           targets={[{ key: 'topic', label: topic.name, fields: { topic_id: topic.id } }]}
           placeholder={topic.shopping ? t('Was fehlt?') : undefined}
           onAdd={topic.shopping ? (text) => addToShoppingList(topic.id, text) : undefined}
-        />
+          suggest={topic.shopping ? suggest : undefined}
+        />}
+        {saving && <SaveTemplate name={topic.name} tasks={templateTasksOfTopic(tasks, topic)} topicId={topic.id} onClose={() => setSaving(false)} />}
         {editing && <TopicDialog topic={topic} onClose={() => setEditing(false)} />}
       </div>
     </>

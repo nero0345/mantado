@@ -23,3 +23,7 @@ export * from './quick-parse.ts';
 export * from './summary.ts';
 export * from './topic-icons.ts';
 export * from './colors.ts';
+export * from './rich-text.ts';
+export * from './shared-text.ts';
+export * from './templates.ts';
+export * from './review.ts';

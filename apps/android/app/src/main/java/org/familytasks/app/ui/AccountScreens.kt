@@ -102,6 +102,7 @@ fun formatTimestamp(iso: String): String =
 fun errorText(e: Throwable): String = when {
     e is ApiException && e.status == 409 -> tr("Konflikt: {message}", "message" to e.message)
     e is ApiException && e.status == 403 -> tr("Nicht erlaubt.")
+    e is ApiException && e.status == 429 -> tr("Zu viele Versuche. Bitte warte eine Minute.")
     e is ApiException && e.code == "validation" -> tr("Ungültige Eingabe.")
     e is ApiException -> e.message ?: tr("Fehler")
     e is NetworkException -> tr("Server nicht erreichbar (diese Einstellung braucht eine Verbindung).")
@@ -145,7 +146,7 @@ data class TopicDraft(val name: String, val color: String, val shared: Boolean, 
 
 /** New topic (topic = null) or edit. Only the owner shares and picks members; members may rename and recolour. */
 @Composable
-fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, onSave: (TopicDraft) -> Unit) {
+fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, onArchive: (() -> Unit)? = null, onSave: (TopicDraft) -> Unit) {
     val isOwner = topic == null || topic.ownerId == me
     var name by remember { mutableStateOf(topic?.name ?: "") }
     var color by remember { mutableStateOf(topic?.color ?: topic?.id?.let(::colorForId) ?: TOPIC_COLORS[data.topics.size % TOPIC_COLORS.size]) }
@@ -217,6 +218,10 @@ fun TopicDialog(data: AppData, me: String, topic: Topic?, onDismiss: () -> Unit,
                         tr("Teilen und Mitglieder verwaltet {name}.", "name" to data.userName(topic!!.ownerId)),
                         Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (topic != null && isOwner && !topic.archived && onArchive != null) {
+                    TextButton(onClick = onArchive, Modifier.padding(top = 8.dp)) { Text(tr("Archivieren")) }
+                    Text(tr("Das Projekt verschwindet aus den Listen, bleibt aber erhalten."), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (topic != null && isOwner && onDelete != null) {
                     TextButton(onClick = { confirmDelete = true }, Modifier.padding(top = 8.dp)) {
@@ -561,8 +566,39 @@ fun UsersScreen(session: SessionState) {
     suspend fun load() {
         runCatching { app.api.users() }.onSuccess { users = it; failed = false }.onFailure { failed = true }
     }
-    fun patch(id: String, vararg fields: Pair<String, JsonPrimitive>) = scope.launch {
-        runCatching { app.api.updateUser(id, JsonObject(fields.toMap())) }.onSuccess { load(); app.sync.schedule(0) }.onFailure { context.toast(errorText(it)) }
+    // Handing out admin rights needs the own password (D-201); the server says when.
+    var confirming by remember { mutableStateOf<Pair<String, Map<String, JsonPrimitive>>?>(null) }
+    fun send(id: String, fields: Map<String, JsonPrimitive>, password: String? = null) = scope.launch {
+        runCatching { app.api.updateUser(id, JsonObject(fields + listOfNotNull(password?.let { "current_password" to JsonPrimitive(it) }))) }
+            .onSuccess { confirming = null; load(); app.sync.schedule(0) }
+            .onFailure {
+                when ((it as? ApiException)?.code) {
+                    "password_required" -> confirming = id to fields
+                    "password_wrong" -> context.toast(tr("Das Passwort stimmt nicht."))
+                    else -> context.toast(errorText(it))
+                }
+            }
+    }
+    var resetting by remember { mutableStateOf<SyncUser?>(null) }
+    resetting?.let { u -> ResetPasswordDialog(u) { resetting = null } }
+    fun patch(id: String, vararg fields: Pair<String, JsonPrimitive>) = send(id, fields.toMap())
+    confirming?.let { (id, fields) ->
+        var own by remember(id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { confirming = null },
+            title = { Text(tr("Admin-Rechte vergeben")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(tr("Admins verwalten alle Konten, können Passwörter neu setzen und alles löschen."))
+                    OutlinedTextField(
+                        own, { own = it }, label = { Text(tr("Zur Bestätigung dein Passwort")) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    )
+                }
+            },
+            confirmButton = { TextButton(enabled = own.isNotEmpty(), onClick = { send(id, fields, own) }) { Text(tr("Bestätigen")) } },
+            dismissButton = { TextButton(onClick = { confirming = null }) { Text(tr("Abbrechen")) } },
+        )
     }
     LaunchedEffect(Unit) { load() }
     // Someone may have used a link while the app was in the background.
@@ -581,11 +617,11 @@ fun UsersScreen(session: SessionState) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(u.displayName, style = MaterialTheme.typography.bodyLarge, color = if (u.disabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                     Text(u.username + if (u.disabled) " · " + tr("deaktiviert") else "", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                         FilterChip(u.role == "admin", { patch(u.id, "role" to JsonPrimitive(if (u.role == "admin") "user" else "admin")) }, label = { Text(tr("Admin")) }, enabled = u.id != session.me.id)
-                        Spacer(Modifier.width(8.dp))
                         if (u.id != session.me.id) {
                             OutlinedButton(onClick = { patch(u.id, "disabled" to JsonPrimitive(!u.disabled)) }) { Text(if (u.disabled) tr("Aktivieren") else tr("Deaktivieren")) }
+                            TextButton(onClick = { resetting = u }) { Text(tr("Neues Passwort")) }
                         }
                     }
                 }
@@ -674,4 +710,44 @@ fun UsersScreen(session: SessionState) {
             }
         }
     }
+}
+
+/** A new password for someone who forgot theirs (D-207). */
+@Composable
+private fun ResetPasswordDialog(user: SyncUser, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val app = context.app
+    val scope = rememberCoroutineScope()
+    var next by remember { mutableStateOf("") }
+    var own by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(tr("Neues Passwort für {name}", "name" to user.displayName)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(tr("{name} wird auf allen Geräten abgemeldet und meldet sich mit dem neuen Passwort an. Ein zweiter Faktor wird ausgeschaltet.", "name" to user.displayName))
+                OutlinedTextField(
+                    next, { next = it }, label = { Text(tr("Neues Passwort (mind. {n} Zeichen)", "n" to MIN_PASSWORD)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                )
+                OutlinedTextField(
+                    own, { own = it }, label = { Text(tr("Zur Bestätigung dein Passwort")) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !busy && next.length >= MIN_PASSWORD && own.isNotEmpty(), onClick = {
+                busy = true
+                scope.launch {
+                    runCatching { app.api.resetPassword(user.id, next, own) }
+                        .onSuccess { context.toast(tr("Neues Passwort gesetzt")); onClose() }
+                        .onFailure { context.toast(if ((it as? ApiException)?.code == "password_wrong") tr("Das Passwort stimmt nicht.") else errorText(it)) }
+                    busy = false
+                }
+            }) { Text(tr("Speichern")) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(tr("Abbrechen")) } },
+    )
 }

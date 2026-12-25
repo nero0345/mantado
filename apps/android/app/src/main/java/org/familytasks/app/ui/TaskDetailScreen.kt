@@ -3,6 +3,7 @@ package org.familytasks.app.ui
 // Task detail: all fields, subtasks, my reminder, attachments, postpone, delete.
 // An assignee without access to the topic may only change status, date and time (concept: Rechte).
 
+import android.widget.Toast
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.height
@@ -38,7 +39,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,12 +52,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.familytasks.app.core.DraftText
 import org.familytasks.app.core.Me
+import org.familytasks.app.core.REPEAT_OPTIONS
 import org.familytasks.app.core.ReminderItem
 import org.familytasks.app.core.Task
 import org.familytasks.app.core.TaskStatus
+import org.familytasks.app.core.PostponeTarget
 import org.familytasks.app.core.describeDay
+import org.familytasks.app.core.skipDate
 import org.familytasks.app.core.describeDue
 import org.familytasks.app.core.epochToZoned
 import org.familytasks.app.core.isDelegatedByMe
@@ -69,9 +80,11 @@ import org.familytasks.wearlink.tr
 private val DURATIONS = listOf<Int?>(null, 15, 30, 45, 60, 90, 120, 180)
 
 @Composable
-fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDeleted: () -> Unit) {
+fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDuplicated: (String) -> Unit, onSaveTemplate: () -> Unit, onDeleted: () -> Unit) {
     val full = task.access == "full"
     val update: (Fields) -> Unit = { fields -> vm.launch { vm.repo.updateTask(task.id, fields) } }
+    // Typed text is also saved while the screen goes away, so not in the scope of the screen.
+    val updateText: (Fields) -> Unit = { fields -> vm.app.scope.launch { vm.repo.updateTask(task.id, fields) } }
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
@@ -89,7 +102,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
                 Text(topic.name, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
-        DebouncedField(task.title, tr("Titel"), enabled = full, singleLine = false) { if (it.isNotBlank()) update(mapOf("title" to field(it.trim()))) }
+        DebouncedField(task.title, tr("Titel"), enabled = full, singleLine = false) { if (it.isNotBlank()) updateText(mapOf("title" to field(it.trim()))) }
 
         Segmented(
             listOf(TaskStatus.OPEN to tr("Offen"), TaskStatus.IN_PROGRESS to tr("In Arbeit"), TaskStatus.DONE to tr("Erledigt")),
@@ -100,7 +113,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
 
         ValueRow(tr("Datum"), task.dueDate?.let { describeDay(it, data.today) } ?: tr("Kein Datum"), icon = Icons.Outlined.CalendarToday, onClick = { pickDate = true }) {
             if (!task.isDone && task.dueDate != null && task.parentId == null) {
-                PostponeButton(task, data.today, { target -> vm.launch { vm.repo.postpone(task, target) } }, asText = true)
+                PostponeButton(task, data.today, { target -> vm.postpone(task, target) }, asText = true)
             }
         }
         if (task.dueDate != null) {
@@ -112,7 +125,10 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
             }
         }
         if (task.parentId == null && (full || task.recurrence != null)) {
-            RecurrenceEditor(task, data.today, full, update)
+            RecurrenceEditor(task, data, me.id, full, update)
+            if (!task.isDone && skipDate(task, data.today) != null) {
+                TextButton(onClick = { vm.postpone(task, PostponeTarget.Skip) }, Modifier.padding(horizontal = 8.dp)) { Text(tr("Termin überspringen")) }
+            }
         }
         if (task.postponeCount > 0) {
             Text(tr("bisher {n}-mal verschoben", "n" to task.postponeCount), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium,
@@ -121,7 +137,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
 
         if (task.parentId == null) {
             ChoiceRow(tr("Priorität"), listOf(0 to tr("Keine"), 1 to tr("Niedrig"), 2 to tr("Mittel"), 3 to tr("Hoch")), task.priority, full) { update(mapOf("priority" to field(it))) }
-            val topics = listOf<String?>(null) + data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey }.map { it.id }
+            val topics = listOf<String?>(null) + data.topics.filter { it.deletedAt == null && (!it.archived || it.id == task.topicId) }.sortedBy { it.sortKey }.map { it.id }
             ChoiceRow(tr("Projekt"), topics.map { it to (it?.let { id -> data.topicsById[id]?.name } ?: tr("Inbox")) }, task.topicId, full) {
                 update(mapOf("topic_id" to field(it)))
             }
@@ -143,8 +159,10 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
                 }
             }
         }
-        DebouncedField(task.location ?: "", tr("Ort"), enabled = full) { update(mapOf("location" to field(it.trim().ifEmpty { null }))) }
-        DebouncedField(task.description ?: "", tr("Notiz"), enabled = full, singleLine = false) { update(mapOf("description" to field(it.trim().ifEmpty { null }))) }
+        DebouncedField(task.location ?: "", tr("Ort"), enabled = full) { updateText(mapOf("location" to field(it.trim().ifEmpty { null }))) }
+        task.location?.let { PlaceLink(it) }
+        DebouncedField(task.description ?: "", tr("Notiz"), enabled = full, singleLine = false) { updateText(mapOf("description" to field(it.trim().ifEmpty { null }))) }
+        task.description?.let { NoteLinks(it) }
 
         if (task.parentId == null) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -157,7 +175,7 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
         AttachmentsSection(vm, data, me.id, task, full)
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        CommentsSection(vm, data, me.id, task.id)
+        CommentsSection(vm, data, me.id, task)
 
         if (vm.app.session.current?.isLocal == false && hasHistory(task, data, me.id)) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -167,6 +185,16 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         val createdBy = if (task.creatorId == me.id) tr("Von dir angelegt") else tr("Angelegt von {name}", "name" to data.userName(task.creatorId))
         Text(createdBy, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        var duplicating by remember(task.id) { mutableStateOf(false) }
+        if (full && task.parentId == null) TextButton(enabled = !duplicating, onClick = {
+            duplicating = true
+            vm.launch {
+                val copy = vm.repo.duplicateTask(task)
+                Toast.makeText(vm.app, tr("Kopie angelegt. Du siehst jetzt die Kopie."), Toast.LENGTH_SHORT).show()
+                onDuplicated(copy.id)
+            }
+        }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(tr("Aufgabe duplizieren")) }
+        if (task.parentId == null) TextButton(onClick = onSaveTemplate, Modifier.padding(horizontal = 8.dp)) { Text(tr("Als Vorlage speichern")) }
         // No question: the snackbar offers "Rückgängig" (D-154).
         if (full) TextButton(onClick = {
             vm.app.pendingDeletes.delete(listOf(task.id), tr("„{title}“ gelöscht", "title" to task.title))
@@ -184,16 +212,19 @@ fun TaskDetailScreen(vm: AppViewModel, data: AppData, me: Me, task: Task, onDele
     }
 }
 
-/** Text field that saves 700 ms after the last keystroke. */
+/** Text field that saves 700 ms after the last keystroke, and at once when the screen or the app is left. */
 @Composable
 private fun DebouncedField(value: String, label: String, enabled: Boolean = true, singleLine: Boolean = true, onSave: (String) -> Unit) {
-    var text by remember(value) { mutableStateOf(value) }
-    LaunchedEffect(text) {
-        if (text == value) return@LaunchedEffect
+    val draft = rememberSaveable(saver = DraftText.Saver) { DraftText(value) }
+    val save by rememberUpdatedState(onSave)
+    LaunchedEffect(value) { draft.onStored(value) }
+    LaunchedEffect(draft.text) {
         delay(700)
-        onSave(text)
+        draft.take()?.let(save)
     }
-    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), label = { Text(label) },
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { draft.take()?.let(save) }
+    DisposableEffect(Unit) { onDispose { draft.take()?.let(save) } }
+    OutlinedTextField(draft.text, { draft.text = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), label = { Text(label) },
         enabled = enabled, singleLine = singleLine, minLines = if (singleLine) 1 else 1, maxLines = if (singleLine) 1 else 6)
 }
 
@@ -246,6 +277,7 @@ private val ALLDAY_TEXT get() = mapOf(0 to tr("am Tag selbst"), 1 to tr("am Vort
 @Composable
 private fun ReminderEditor(vm: AppViewModel, data: AppData, me: Me, task: Task) {
     val items = data.reminders[task.id]?.items
+    val repeat = data.reminders[task.id]?.repeatMin
     val mode = when { items == null -> ReminderMode.DEFAULT; items.isEmpty() -> ReminderMode.NONE; else -> ReminderMode.CUSTOM }
     var customOpen by remember(task.id) { mutableStateOf(false) }
     val shown = if (customOpen) ReminderMode.CUSTOM else mode
@@ -297,6 +329,14 @@ private fun ReminderEditor(vm: AppViewModel, data: AppData, me: Me, task: Task) 
             }
         }
         TextButton(onClick = { picking = true }, Modifier.padding(horizontal = 8.dp)) { Text(tr("Festen Zeitpunkt hinzufügen")) }
+    }
+
+    if (shown != ReminderMode.NONE) {
+        ChoiceRow(
+            tr("Wiederholen, bis erledigt"),
+            listOf<Pair<Int?, String>>(null to tr("Nein")) + (REPEAT_OPTIONS + listOfNotNull(repeat)).distinct().map { it to tr("alle {n} Minuten", "n" to it) },
+            repeat,
+        ) { minutes -> vm.launch { vm.repo.setReminderRepeat(task.id, minutes) } }
     }
 
     val next = remember(task, items, me) {

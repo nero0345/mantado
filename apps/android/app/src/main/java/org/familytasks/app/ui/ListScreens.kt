@@ -65,9 +65,9 @@ fun StartScreen(vm: AppViewModel, data: AppData, me: String, chosen: StartScope,
     // A local account (D-113) delegates to nobody: always "Meine", without the switch.
     val local = vm.app.session.current?.isLocal == true
     val scope = if (local) StartScope.MINE else chosen
-    val view = remember(data, scope) { buildStartView(data.tasks, data.today, me, scope) }
+    val view = remember(data, scope) { buildStartView(data.activeTasks, data.today, me, scope) }
     val stats = remember(data.tasks) { subtaskStats(data.tasks) }
-    val delegatedOpen = remember(data.tasks) { data.tasks.count { isListable(it) && !it.isDone && isDelegatedByMe(it, me) } }
+    val delegatedOpen = remember(data.activeTasks) { data.activeTasks.count { isListable(it) && !it.isDone && isDelegatedByMe(it, me) } }
     val extra = LocalExtraColors.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val ui = remember { context.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE) }
@@ -132,7 +132,7 @@ internal fun TaskItem(
         // While tasks are selected, a tap picks instead of opening (D-163).
         onOpen = { if (selection.isNotEmpty()) vm.toggleSelected(t.id) else openTask(t.id) },
         onToggle = { vm.launch { vm.repo.toggleDone(t) } },
-        onPostpone = { target -> vm.launch { vm.repo.postpone(t, target) } },
+        onPostpone = { target -> vm.postpone(t, target) },
         showTopic = showTopic,
         onTake = {
             vm.launch { vm.repo.updateTask(t.id, mapOf("assignee_id" to org.familytasks.app.data.field(me))) }
@@ -148,7 +148,9 @@ internal fun TaskItem(
 
 @Composable
 fun TopicsScreen(vm: AppViewModel, data: AppData, me: String, openTopic: (String) -> Unit) {
-    val topics = remember(data.topics) { data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey } }
+    val topics = data.activeTopics
+    val archived = remember(data.topics) { data.topics.filter { it.deletedAt == null && it.archived }.sortedBy { it.sortKey } }
+    var showArchive by rememberSaveable { mutableStateOf(false) }
     val openCounts = remember(data.tasks) { data.tasks.filter { isListable(it) && !it.isDone && it.topicId != null }.groupingBy { it.topicId!! }.eachCount() }
     LazyColumn(contentPadding = LIST_PADDING) {
         item { TopSpacer() }
@@ -169,6 +171,37 @@ fun TopicsScreen(vm: AppViewModel, data: AppData, me: String, openTopic: (String
                 modifier = Modifier.cardSlot(i, topics.size).clickable { openTopic(topic.id) },
             )
         }
+        // Projects put away (D-211), folded in at the very bottom.
+        if (archived.isNotEmpty()) {
+            item(key = "archive") {
+                Row(Modifier.fillMaxWidth().clickable { showArchive = !showArchive }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${tr("Archiv")} (${archived.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(if (showArchive) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+                }
+            }
+            if (showArchive) itemsIndexed(archived, key = { _, t -> t.id }) { i, topic ->
+                if (i > 0) androidx.compose.material3.HorizontalDivider(Modifier.cardSlot(1, 3).padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                ListItem(
+                    leadingContent = { TopicMark(topic, 14) },
+                    headlineContent = { Text(topic.name, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = cardColor()),
+                    modifier = Modifier.cardSlot(i, archived.size).clickable { openTopic(topic.id) },
+                )
+            }
+        }
+    }
+}
+
+/** On top of an archived project (D-211): why it is quiet here, and the way back for its owner. */
+@Composable
+fun ArchiveNote(vm: AppViewModel, topic: org.familytasks.app.core.Topic, me: String) {
+    if (!topic.archived) return
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(
+            tr("Dieses Projekt ist im Archiv. Seine Aufgaben erscheinen nur hier, und niemand wird erinnert."),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (topic.ownerId == me) androidx.compose.material3.OutlinedButton(onClick = { vm.archive(topic, false) }, Modifier.padding(top = 4.dp)) { Text(tr("Zurückholen")) }
     }
 }
 
@@ -191,7 +224,7 @@ fun TopicMembers(topic: org.familytasks.app.core.Topic, data: AppData) {
 }
 
 @Composable
-fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, openTask: (String) -> Unit) {
+fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, focusAdd: Boolean = false, onFocused: () -> Unit = {}, openTask: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { CalendarState.prefs(context) }
     var kanban by rememberSaveable { mutableStateOf(prefs.getString("topic_view", "list") == "kanban") }
@@ -202,11 +235,11 @@ fun TopicScreen(vm: AppViewModel, data: AppData, me: String, topicId: String, op
     val filter = TopicFilter(assignee, label)
     val stats = remember(data.tasks) { subtaskStats(data.tasks) }
     val topic = data.topicsById[topicId]
-    if (topic?.shopping == true) return ShoppingList(vm, data, topic, openTask)
+    if (topic?.shopping == true) return ShoppingList(vm, data, me, topic, focusAdd, onFocused, openTask)
 
     Column(Modifier.fillMaxSize()) {
         TopSpacer()
-        topic?.let { TopicMembers(it, data) }
+        topic?.let { TopicMembers(it, data); ArchiveNote(vm, it, me) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
             Segmented(listOf(false to tr("Liste"), true to tr("Kanban")), kanban, {
                 kanban = it

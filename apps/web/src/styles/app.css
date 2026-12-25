@@ -1663,6 +1663,21 @@ select.input:disabled {
   padding-left: 28px;
 }
 
+/* Items a shopping list had before (D-210). */
+.quick-add__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-left: 28px;
+}
+
+.quick-add__suggest .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .quick-add__part {
   display: inline-flex;
   align-items: center;
@@ -3979,9 +3994,107 @@ button.popover__item:hover {
 }
 
 .comments__input {
-  flex: 1;
+  width: 100%;
   min-height: 0;
   resize: vertical;
+}
+
+.mention {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.mention--me {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.mention-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Opens upwards: the field is at the end of the page, above the keyboard. */
+.mention-list {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.mention-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.mention-list li > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mention-list li.is-active,
+.mention-list li:hover {
+  background: var(--surface-2);
+}
+
+/* ---------- links in texts (D-202) ---------- */
+
+.text-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.note-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  font-size: var(--font-sm);
+}
+
+.note-link svg {
+  flex-shrink: 0;
+}
+
+.note-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shared-in__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- attachments ---------- */
@@ -4434,4 +4547,201 @@ a.btn--primary {
   padding: var(--space-3);
   border: 1px solid var(--primary);
   border-radius: var(--radius-md);
+}
+
+/* Taking turns (D-208), leaving out a date (D-209), archive (D-211). */
+.recurrence__rotation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.recurrence__rotation .hint {
+  margin: 0;
+}
+
+.rotation__place {
+  font-weight: 600;
+}
+
+.detail__skip {
+  align-self: flex-start;
+}
+
+.archive-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.archive-note > span {
+  flex: 1 1 14rem;
+}
+
+.card-list--archived .card-list__title {
+  color: var(--text-muted);
+}
+
+/* ---------- templates, trash, week in review (D-216, D-217, D-219) ---------- */
+
+.card-list__meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-weight: 400;
+}
+
+li.card-list__item {
+  padding-block: var(--space-2);
+}
+
+li.card-list__item .card-list__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.template-plan {
+  list-style: none;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.template-plan li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.template-plan li + li {
+  border-top: 1px solid var(--border);
+}
+
+.template-plan span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.template-plan small {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.review-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.review-card__count {
+  margin-right: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-2xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-card .hint {
+  margin: 0;
+}
+
+.review-days {
+  display: flex;
+  align-items: end;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 28px;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.review-days__bar {
+  width: 16px;
+  margin: 2px 0 var(--space-1);
+  border-radius: 4px 4px 2px 2px;
+  background: var(--primary);
+}
+
+.review-days__bar.is-empty {
+  background: var(--border);
+}
+
+/* Narrow phones: the symbol says it, the name stays for screen readers. */
+@media (max-width: 420px) {
+  .card-list__action {
+    display: none;
+  }
+
+  /* The name gets a line of its own. */
+  .card-list__item--actions {
+    flex-wrap: wrap;
+  }
+
+  .card-list__item--actions .card-list__title {
+    flex: 1 1 100%;
+  }
+
+  .card-list__item--actions .btn {
+    margin-left: auto;
+  }
+}
+
+.toolbar__end {
+  margin-left: auto;
+}
+
+.field--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field--inline .hint {
+  margin: 0;
+}
+
+@container (max-width: 480px) {
+  .toolbar--start {
+    flex-wrap: nowrap;
+  }
+
+  .toolbar--start .toolbar__end span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

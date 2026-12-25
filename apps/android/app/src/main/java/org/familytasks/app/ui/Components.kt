@@ -92,6 +92,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.familytasks.app.core.PostponeTarget
+import org.familytasks.app.core.skipDate
 import org.familytasks.app.core.SubtaskStats
 import org.familytasks.app.core.Task
 import org.familytasks.app.core.describeDay
@@ -374,6 +375,12 @@ fun PostponeMenu(task: Task, today: String, open: Boolean, onDismiss: () -> Unit
             DropdownMenuItem(
                 text = { Text("$label  ·  ${describeDay(postponeDate(target, task.dueDate, today), today)}") },
                 onClick = { onDismiss(); onPostpone(target) },
+            )
+        }
+        if (!task.isDone) skipDate(task, today)?.let { next ->
+            DropdownMenuItem(
+                text = { Text("${tr("Termin überspringen")}  ·  ${describeDay(next, today)}") },
+                onClick = { onDismiss(); onPostpone(PostponeTarget.Skip) },
             )
         }
         HorizontalDivider()

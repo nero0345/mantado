@@ -9,7 +9,7 @@
 
 import { N_, language, translate, type Lang, type Params } from './i18n.ts';
 import { addDays, isCalendarDate, isLocalDateTime, isoWeekday, weekStart } from './dates.ts';
-import type { LocalDate, Task, Uuid } from './types.ts';
+import type { LocalDate, Task, TaskFields, Uuid } from './types.ts';
 
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -308,6 +308,60 @@ export function describeRecurrence(text: string | null | undefined, lang: Lang =
   return rule ? describeRule(rule, lang) : translate(lang, 'Wiederholt sich (unbekannte Regel)');
 }
 
+// ---------------------------------------------------------------- taking turns, leaving out
+
+/** The most people who can take turns (also in openapi.yaml). */
+export const MAX_ROTATION = 20;
+
+/**
+ * Whose turn it is after `current` (D-208): the next active person in the list, starting over at
+ * its end. With fewer than two people nobody takes turns and `current` keeps the task.
+ */
+export function nextInRotation(ids: readonly Uuid[] | null | undefined, current: Uuid | null, isActive: (id: Uuid) => boolean): Uuid | null {
+  if (!ids || ids.length < 2) return current;
+  const at = current === null ? -1 : ids.indexOf(current);
+  for (let i = 1; i <= ids.length; i++) {
+    const id = ids[(at + i + ids.length) % ids.length]!;
+    if (isActive(id)) return id;
+  }
+  return current;
+}
+
+/**
+ * The date after leaving out the current one (D-209), always after the due date and after today.
+ * null: not a series, or it has no further date.
+ */
+export function skipDate(task: Pick<Task, 'recurrence' | 'due_date' | 'parent_id'>, today: LocalDate): LocalDate | null {
+  const rule = task.parent_id === null ? parseRule(task.recurrence) : null;
+  if (!rule) return null;
+  // "Every 3 days after it was done" has no date to go by but the due date itself.
+  const from = rule.fromDone && task.due_date !== null && task.due_date > today ? task.due_date : today;
+  const next = nextDueDate(rule, task.due_date, from);
+  return next !== null && isCalendarDate(next) ? next : null;
+}
+
+/** What changes when the current date is left out: the task moves on, its subtasks start over. */
+export function planSkip(
+  task: Task,
+  children: readonly Task[],
+  today: LocalDate,
+): { task: Pick<TaskFields, 'due_date' | 'skip_count' | 'status'>; subtasks: { id: Uuid; fields: TaskFields }[] } | null {
+  const due = skipDate(task, today);
+  if (!due || task.status === 'done') return null;
+  const subtasks = children.flatMap((c) => {
+    if (c.deleted_at) return [];
+    const fields: TaskFields = {};
+    const moved = shiftDate(c.due_date, task.due_date, due);
+    if (moved !== c.due_date) fields.due_date = moved;
+    if (c.status !== 'open') Object.assign(fields, { status: 'open', done_at: null });
+    return Object.keys(fields).length > 0 ? [{ id: c.id, fields }] : [];
+  });
+  return {
+    task: { due_date: due, skip_count: (task.skip_count ?? 0) + 1, ...(task.status === 'in_progress' ? { status: 'open' as const } : {}) },
+    subtasks,
+  };
+}
+
 // ---------------------------------------------------------------- follow-up
 
 export interface FollowUpPlan {
@@ -319,7 +373,7 @@ export interface FollowUpPlan {
 /**
  * The follow-up of a task that was just done, or null (no rule, subtask, rule ended).
  * Everything else is copied from the task: title, description, topic, labels, time, duration,
- * place, priority, assignee, rule; subtasks come along open, reminders shifted by the same days.
+ * place, priority, assignee (or whose turn is next, D-208), rule; subtasks come along open, reminders shifted by the same days.
  */
 export function planFollowUp(
   task: { id: Uuid; recurrence: string | null; due_date: LocalDate | null; parent_id: Uuid | null; series_id: Uuid | null },
@@ -337,9 +391,18 @@ export function planFollowUp(
  * Local preview of the follow-up and its subtasks, as the server will create them (D-091, D-092).
  * `children` are the subtasks of the done task. null when there is no follow-up.
  */
-export function buildFollowUp(done: Task, children: Task[], today: LocalDate, nowIso: string): { task: Task; subtasks: Task[] } | null {
+export function buildFollowUp(
+  done: Task,
+  children: Task[],
+  today: LocalDate,
+  nowIso: string,
+  isActive: (id: Uuid) => boolean = () => true,
+): { task: Task; subtasks: Task[] } | null {
   const plan = planFollowUp(done, today);
   if (!plan) return null;
+  const assignee_id = nextInRotation(done.rotation_ids, done.assignee_id, isActive);
+  // Someone else's turn in a project I cannot see: the next task is not for me either (D-208).
+  if (done.access === 'assignee' && assignee_id !== done.assignee_id) return null;
   const task: Task = {
     ...done,
     id: plan.id,
@@ -347,7 +410,9 @@ export function buildFollowUp(done: Task, children: Task[], today: LocalDate, no
     status: 'open',
     done_at: null,
     series_id: plan.series_id,
+    assignee_id,
     postpone_count: 0,
+    skip_count: 0,
     created_at: nowIso,
     deleted_at: null,
     seq: 0,

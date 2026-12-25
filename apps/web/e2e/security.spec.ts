@@ -12,6 +12,7 @@ test('second factor: set up, then needed at the next sign-in', async ({ page, re
   const secret = (await page.locator('.secret-code').innerText()).replace(/\s/g, '');
   await page.getByLabel('Code aus der App').fill(totpCode(secret, currentStep(Date.now())));
   await page.getByRole('button', { name: 'Einschalten' }).click();
+  await expect(page.locator('.recovery-codes code')).toHaveCount(10);
   const recovery = await page.locator('.recovery-codes code').allInnerTexts();
   expect(recovery).toHaveLength(10);
 

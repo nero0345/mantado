@@ -20,6 +20,7 @@ import androidx.work.WorkManager
 import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +99,16 @@ class SyncManager(
         }
     }
 
+    /**
+     * Runs [block] when no sync is running and none can start: a late answer must not put the data
+     * of an account back after signing out (D-201).
+     */
+    suspend fun <T> withoutSync(block: suspend () -> T): T {
+        stopForeground()
+        debounce?.cancel()
+        return lock.withLock { block() }
+    }
+
     /** One sync plus message fetch. Returns false when offline or failed. */
     suspend fun syncNow(): Boolean = lock.withLock {
         val s = session.current ?: return false
@@ -136,6 +147,14 @@ class SyncManager(
             } else {
                 _status.value = _status.value.copy(state = SyncStatus.State.ERROR, error = e.message)
             }
+            false
+        } catch (e: CancellationException) {
+            _status.value = _status.value.copy(state = SyncStatus.State.IDLE)
+            throw e
+        } catch (e: Exception) {
+            // Whatever it was: the next sync tries again, the app goes on (D-207).
+            android.util.Log.e("Mantado", "sync failed", e)
+            _status.value = _status.value.copy(state = SyncStatus.State.ERROR, error = e.javaClass.simpleName)
             false
         } finally {
             reminders.replan()

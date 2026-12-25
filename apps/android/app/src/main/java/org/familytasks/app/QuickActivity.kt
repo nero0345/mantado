@@ -62,6 +62,7 @@ import org.familytasks.app.core.TaskStatus
 import org.familytasks.app.core.describeDue
 import org.familytasks.app.core.taskIdOfReminderKey
 import org.familytasks.app.notify.ReminderScheduler
+import org.familytasks.app.ui.AppLockGate
 import org.familytasks.app.ui.CardWaveHeader
 import org.familytasks.app.ui.LocalExtraColors
 import org.familytasks.app.ui.MantadoTheme
@@ -84,7 +85,17 @@ class QuickActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (app.session.current == null) return openApp(null)
         handle(intent)
-        setContent { MantadoTheme { QuickView(entries.collectAsState().value, ::finish, ::openApp) } }
+        setContent { MantadoTheme { AppLockGate { QuickView(entries.collectAsState().value, ::finish, ::openApp) } } }
+    }
+
+    override fun onStart() {
+        app.lock.onStart()
+        super.onStart()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        app.lock.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -114,7 +125,7 @@ class QuickActivity : ComponentActivity() {
 }
 
 /** What happened to a row; a handled row stays visible with a short note until the card closes. */
-private enum class Outcome { DONE, POSTPONED, SNOOZED }
+private enum class Outcome { DONE, POSTPONED, SKIPPED, SNOOZED }
 
 @Composable
 private fun QuickView(entries: List<Pair<String, String>>, close: () -> Unit, openDetails: (String?) -> Unit) {
@@ -163,7 +174,7 @@ private fun QuickView(entries: List<Pair<String, String>>, close: () -> Unit, op
                             after { app.repo.setStatus(task, TaskStatus.DONE) }
                         },
                         onPostpone = { target ->
-                            outcome[task.id] = Outcome.POSTPONED
+                            outcome[task.id] = if (target == org.familytasks.app.core.PostponeTarget.Skip) Outcome.SKIPPED else Outcome.POSTPONED
                             app.notifications.cancel(tag)
                             after { app.repo.postpone(task, target) }
                         },
@@ -197,6 +208,7 @@ private fun QuickRow(
     val note = when (done) {
         Outcome.DONE -> tr("Erledigt")
         Outcome.POSTPONED -> tr("Verschoben auf {date}", "date" to describeDue(task.dueDate, null, System.currentTimeMillis(), zone))
+        Outcome.SKIPPED -> tr("Übersprungen, nächster Termin: {date}", "date" to describeDue(task.dueDate, null, System.currentTimeMillis(), zone))
         Outcome.SNOOZED -> tr("Erinnert in {n} Std. wieder", "n" to ReminderScheduler.SNOOZE_MIN / 60)
         null -> listOf(if (overdue) tr("Überfällig") else null, describeDue(task.dueDate, task.dueTime, System.currentTimeMillis(), zone).ifEmpty { null }, task.location)
             .filterNotNull().joinToString(" · ")

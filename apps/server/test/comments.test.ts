@@ -169,6 +169,35 @@ describe('comments', () => {
     expect(second).toEqual(['https://push.example/anna', 'https://push.example/cleo']);
   });
 
+  it('tell someone that they were mentioned, if they can see the task (D-204)', async () => {
+    const { anna, ben, cleo } = await setup();
+    for (const u of [anna, ben, cleo]) await u.enablePush(`https://push.example/${u.username}`);
+    const topic = (await anna.req('POST', '/topics', { name: 'Haus', shared: true, member_ids: [ben.id] })).body;
+    const task = await createTask(anna, { title: 'Keller', topic_id: topic.id });
+    const benPhone = await ben.device('ben');
+    const annaPhone = await anna.device('anna');
+    const pushed = async () => {
+      server.advance(QUEUE_DELAY_MS);
+      await server.ctx.notifier.tick();
+      return server.push.take().map((p) => [p.endpoint.split('/').pop(), p.message.body]).sort();
+    };
+    await pushed();
+
+    // Ben has nothing to do with the task so far; Cleo is no member and learns nothing.
+    await comment(annaPhone, task.id, '@Ben, hast du den Schlüssel? @cleo und @anna nicht.');
+    expect(await pushed()).toEqual([['ben', 'anna hat dich erwähnt: „@Ben, hast du den Schlüssel? @cleo und @anna nicht.“']]);
+
+    // A comment by someone else within the delay does not take the place of the mention.
+    await comment(benPhone, task.id, '@anna ja');
+    await anna.req('PATCH', `/topics/${topic.id}`, { member_ids: [ben.id, cleo.id] });
+    const cleoPhone = await cleo.device('cleo');
+    await comment(cleoPhone, task.id, 'Ich auch');
+    expect(await pushed()).toEqual([
+      ['anna', 'ben hat dich erwähnt: „@anna ja“'],
+      ['ben', 'cleo: „Ich auch“'],
+    ]);
+  });
+
   it('are purged together with their task', async () => {
     const { anna } = await setup();
     const task = await createTask(anna, { title: 'Weg damit' });

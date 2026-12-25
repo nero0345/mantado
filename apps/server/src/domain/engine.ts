@@ -2,7 +2,8 @@
 //
 // Rules (concept: "Sync und Offline-First"):
 // * Per-field last-writer-wins by HLC. Different fields changed on two devices both survive.
-// * Deletion wins: once deleted_at is set, later edits are ignored (no resurrection).
+// * Deletion wins: once deleted_at is set, later edits are ignored (no resurrection). Only a
+//   deliberate restore() brings a record back (D-216), never a synced change.
 // * Unknown id = create. Ids of purged records can never be re-created.
 // * Every change is processed at most once (op_id), so retries are safe.
 // * Permissions are checked per field; forbidden fields are rejected, allowed ones applied.
@@ -16,6 +17,7 @@ import {
   isCalendarDate,
   isFollowUpId,
   isLocalDateTime,
+  nextInRotation,
   parseHlc,
   parseRule,
   planFollowUp,
@@ -31,8 +33,9 @@ import {
 } from '@family-tasks/shared';
 import { nextSeq, type Db, type Row } from '../db/database.ts';
 import { nextTaskSortKey, nextTopicSortKey } from './sortkeys.ts';
-import { queueCommentNotifications, queueTaskNotifications } from '../notify/changes.ts';
-import { recordTaskHistory } from './history.ts';
+import { queueCommentNotifications, queueRestoredNotification, queueTaskNotifications, queueTurnNotification } from '../notify/changes.ts';
+import { recordRestored, recordTaskHistory } from './history.ts';
+import { inTrash, restorableTask, sameDeletion, tasksOfDeletedTopic } from './trash.ts';
 import type { FieldValidators } from '../spec.ts';
 import type { AccessContext } from './access.ts';
 import {
@@ -45,6 +48,7 @@ import {
   saveReminder,
   saveTask,
   saveTopic,
+  isSkip,
   taskFromRow,
   type CommentState,
   type LabelState,
@@ -204,7 +208,7 @@ export class ChangeApplier {
         superseded.push(field);
         continue;
       }
-      (next as unknown as Fields)[field] = field === 'label_ids' ? this.knownLabels(value as string[]) : value;
+      (next as unknown as Fields)[field] = field === 'label_ids' ? this.knownLabels(value as string[]) : field === 'rotation_ids' ? this.knownUsers(value as string[]) : value;
       next.hlc[field] = hlc;
       applied.push(field);
     }
@@ -231,6 +235,7 @@ export class ChangeApplier {
       if (applied.includes('status') && existing.status !== 'done' && next.status === 'done') {
         this.createFollowUp(next, hlc, affected);
       }
+      if (isSkip(existing, next, applied)) this.shiftOthersReminders(existing, next, hlc, affected);
 
       const children = isSubtask ? [] : this.childrenOf(id);
       if (applied.includes('deleted_at')) {
@@ -302,8 +307,10 @@ export class ChangeApplier {
       creator_id: this.userId,
       assignee_id: assigneeId,
       recurrence,
+      rotation_ids: parentId ? [] : this.knownUsers((fields.rotation_ids as string[] | undefined) ?? []),
       series_id: recurrence ? id : null,
       postpone_count: 0,
+      skip_count: 0,
       sort_key: (fields.sort_key as string | undefined) || nextTaskSortKey(this.db, topicId, parentId),
       created_at: this.nowIso(),
       deleted_at: fields.deleted_at ? this.nowIso() : null,
@@ -340,6 +347,9 @@ export class ChangeApplier {
         return this.access.isActiveUser(String(value));
       case 'recurrence':
         return value === null || (!isSubtask && parseRule(String(value)) !== null);
+      case 'rotation_ids':
+      case 'skip_count':
+        return !isSubtask;
       case 'due_date':
         return value === null || isCalendarDate(String(value)); // D-129: no 2026-02-31
       default:
@@ -356,7 +366,7 @@ export class ChangeApplier {
       }
       next.hlc.done_at = hlc;
     }
-    if (applied.includes('due_date') && prev.due_date && next.due_date && next.due_date > prev.due_date) {
+    if (applied.includes('due_date') && prev.due_date && next.due_date && next.due_date > prev.due_date && !isSkip(prev, next, applied)) {
       next.postpone_count = prev.postpone_count + 1;
       next.hlc.postpone_count = hlc;
     }
@@ -387,18 +397,21 @@ export class ChangeApplier {
       status: 'open',
       done_at: null,
       series_id: plan.series_id,
+      assignee_id: nextInRotation(done.rotation_ids, done.assignee_id, (id) => this.access.isActiveUser(id)),
       postpone_count: 0,
+      skip_count: 0,
       sort_key: nextTaskSortKey(this.db, done.topic_id, null),
       created_at: this.nowIso(),
       deleted_at: null,
       hlc: stamp([
         'title', 'description', 'topic_id', 'label_ids', 'due_date', 'due_time', 'duration_min', 'location',
-        'priority', 'status', 'done_at', 'assignee_id', 'recurrence', 'series_id', 'sort_key',
+        'priority', 'status', 'done_at', 'assignee_id', 'recurrence', 'rotation_ids', 'series_id', 'sort_key',
       ]),
       seq: 0,
     };
     this.writeTask(task);
     for (const u of this.access.visibleUsersOfTask(task)) affected.add(u);
+    if (task.assignee_id !== done.assignee_id) queueTurnNotification(this.db, this.access, this.userId, task, this.deps.now());
 
     for (const child of this.childrenOf(done.id)) {
       const childId = followUpId(child.id);
@@ -428,9 +441,21 @@ export class ChangeApplier {
         task_id: task.id,
         user_id: row.user_id,
         items: shiftReminderItems(row.items, done.due_date, plan.due_date),
-        hlc: { items: hlc },
+        repeat_min: row.repeat_min,
+        hlc: { items: hlc, repeat_min: hlc },
         seq: nextSeq(this.db),
       });
+      affected.add(row.user_id);
+    }
+  }
+
+  /** A left out date (D-209): fixed reminder times of the others move along; the actor's device moves its own. */
+  private shiftOthersReminders(prev: TaskState, next: TaskState, hlc: string, affected: Set<string>): void {
+    const rows = this.db.prepare('SELECT * FROM task_reminders WHERE task_id = ? AND user_id != ?').all(next.id, this.userId) as Row[];
+    for (const row of rows.map(reminderFromRow)) {
+      const items = shiftReminderItems(row.items, prev.due_date, next.due_date!);
+      if (JSON.stringify(items) === JSON.stringify(row.items)) continue;
+      saveReminder(this.db, { ...row, items, hlc: { ...row.hlc, items: hlc }, seq: nextSeq(this.db) });
       affected.add(row.user_id);
     }
   }
@@ -449,6 +474,10 @@ export class ChangeApplier {
       (this.db.prepare(`SELECT id FROM labels WHERE id IN (${placeholders})`).all(...ids) as Row[]).map((r) => String(r.id)),
     );
     return ids.filter((id) => known.has(id));
+  }
+
+  private knownUsers(ids: string[]): string[] {
+    return ids.filter((id) => this.access.users.has(id));
   }
 
   private childrenOf(parentId: string): TaskState[] {
@@ -488,6 +517,63 @@ export class ChangeApplier {
     this.access.setTask(task);
   }
 
+  // ---------------------------------------------------------------- restoring (D-216)
+
+  /**
+   * Brings back a deleted task or project with everything the same act deleted. Returns the users
+   * whose devices should sync, or null if the user cannot restore it (unknown, not theirs, not
+   * deleted, gone for good). The new stamp makes older deletions still on their way lose.
+   */
+  restore(entity: 'task' | 'topic', id: string): Set<string> | null {
+    const affected = new Set<string>();
+    const hlc = this.deps.clock.now();
+    return (entity === 'task' ? this.restoreTask(id, hlc, affected) : this.restoreTopic(id, hlc, affected)) ? affected : null;
+  }
+
+  private restoreTask(id: string, hlc: string, affected: Set<string>): boolean {
+    const task = this.access.getTask(id);
+    if (!task || !restorableTask(this.db, this.access, task, this.userId)) return false;
+    const next: TaskState = { ...task, deleted_at: null, hlc: { ...task.hlc, deleted_at: hlc } };
+    const parent = task.parent_id ? this.access.getTask(task.parent_id) : null;
+    const topic = task.topic_id ? this.access.topics.get(task.topic_id) : undefined;
+    if (parent) {
+      next.topic_id = parent.topic_id; // the parent may have moved meanwhile
+    } else if (task.topic_id && (!topic || topic.deleted_at)) {
+      // Its project is gone: it comes back into the Inbox of whoever restores it.
+      next.topic_id = null;
+      next.hlc.topic_id = hlc;
+      next.creator_id = this.userId;
+    }
+    this.writeTask(next);
+    this.resendTaskExtras(id);
+    for (const child of parent ? [] : this.childrenOf(id)) {
+      if (!sameDeletion(task, child)) continue;
+      this.writeTask({ ...child, topic_id: next.topic_id, deleted_at: null, hlc: { ...child.hlc, deleted_at: hlc } });
+      this.resendTaskExtras(child.id);
+    }
+    for (const u of this.access.visibleUsersOfTask(next)) affected.add(u);
+    queueRestoredNotification(this.db, this.access, this.userId, next, this.deps.now());
+    if (!parent) recordRestored(this.db, this.userId, id, this.deps.now());
+    return true;
+  }
+
+  private restoreTopic(id: string, hlc: string, affected: Set<string>): boolean {
+    const topic = this.access.topics.get(id);
+    if (!topic || topic.owner_id !== this.userId || !inTrash(this.db, topic.deleted_at)) return false;
+    const tasks = tasksOfDeletedTopic(this.db, id, topic.hlc.deleted_at);
+    const next: TopicState = { ...topic, deleted_at: null, hlc: { ...topic.hlc, deleted_at: hlc }, seq: nextSeq(this.db) };
+    saveTopic(this.db, next);
+    this.access.setTopic(next);
+    for (const u of this.access.visibleUsersOfTopic(next)) affected.add(u);
+    // Everyone who sees a task in the Inbox now also sees it in the project: nothing to revoke.
+    for (const t of tasks) {
+      this.writeTask({ ...t, topic_id: id, deleted_at: null, hlc: { ...t.hlc, topic_id: hlc, ...(t.deleted_at ? { deleted_at: hlc } : {}) } });
+      this.resendTaskExtras(t.id);
+    }
+    for (const t of tasks) for (const u of this.access.visibleUsersOfTask(this.access.getTask(t.id)!)) affected.add(u);
+    return true;
+  }
+
   // ---------------------------------------------------------------- topics
 
   private applyTopic(id: string, fields: Fields, hlc: string, affected: Set<string>): Omit<ChangeResult, 'op_id'> {
@@ -507,6 +593,8 @@ export class ChangeApplier {
         shopping: (fields.shopping as boolean | undefined) ?? false,
         shopping_sections: (fields.shopping_sections as Record<string, string> | undefined) ?? {},
         shopping_sorted: (fields.shopping_sorted as boolean | undefined) ?? true,
+        shopping_known: (fields.shopping_known as string[] | undefined) ?? [],
+        archived: (fields.archived as boolean | undefined) ?? false,
         sort_key: (fields.sort_key as string | undefined) || nextTopicSortKey(this.db),
         created_at: this.nowIso(),
         deleted_at: fields.deleted_at ? this.nowIso() : null,
@@ -753,7 +841,7 @@ export class ChangeApplier {
     if (!task || !this.access.taskAccess(task, this.userId)) throw new Rejection('not_found', 'task not found');
     if (task.deleted_at) throw new Rejection('deleted', 'task is deleted');
     const existing = loadReminder(this.db, taskId, this.userId);
-    const next: ReminderState = existing ?? { task_id: taskId, user_id: this.userId, items: null, hlc: {}, seq: 0 };
+    const next: ReminderState = existing ?? { task_id: taskId, user_id: this.userId, items: null, repeat_min: null, hlc: {}, seq: 0 };
     const applied: string[] = [];
     const superseded: string[] = [];
     if ('items' in fields) {
@@ -767,6 +855,15 @@ export class ChangeApplier {
         next.items = (fields.items as ReminderState['items']) ?? null;
         next.hlc = { ...next.hlc, items: hlc };
         applied.push('items');
+      }
+    }
+    if ('repeat_min' in fields) {
+      const current = next.hlc.repeat_min;
+      if (current !== undefined && current >= hlc) superseded.push('repeat_min');
+      else {
+        next.repeat_min = (fields.repeat_min as number | null | undefined) ?? null;
+        next.hlc = { ...next.hlc, repeat_min: hlc };
+        applied.push('repeat_min');
       }
     }
     if (applied.length > 0 || !existing) {

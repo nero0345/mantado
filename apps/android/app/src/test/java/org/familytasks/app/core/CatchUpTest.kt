@@ -51,4 +51,15 @@ class CatchUpTest {
         assertEquals(at("17:50"), fireAtOfReminderKey(recent))
         assertNull(fireAtOfReminderKey("task:x"))
     }
+
+    @Test
+    fun repeatsFollowTheLastReminderUnderItsTag() {
+        val items = listOf(ReminderItem.Offset(60), ReminderItem.Offset(0))
+        val planned = remindersForTask(task("a", "18:00"), items, "me", prefs, zone, repeatMin = 30)
+        assertEquals(listOf(at("17:00"), at("18:00"), at("18:30"), at("19:00")), planned.take(4).map { it.fireAt })
+        assertEquals(listOf(false, false, true, true), planned.take(4).map { it.isRepeat })
+        assertEquals(setOf(reminderKey("a", at("18:00"))), planned.drop(1).map { it.tag }.toSet())
+        assertEquals(at("18:00") + REPEAT_FOR_MS, planned.last().fireAt)
+        assertEquals(2, remindersForTask(task("a", "18:00"), items, "me", prefs, zone, repeatMin = 0).size)
+    }
 }

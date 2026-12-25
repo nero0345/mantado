@@ -92,8 +92,8 @@ fun TasksScreen(vm: AppViewModel, data: AppData, me: String, state: MutableState
     var filtering by remember { mutableStateOf(false) }
     var showAllDone by remember { mutableStateOf(false) }
     val visible = data.topicsById.keys
-    val result = remember(data.tasks, search, visible, me, data.today) { searchTasks(data.tasks, search, visible, me, data.today) }
-    val inboxCount = remember(data.tasks, visible, me) { countInbox(data.tasks, visible, me) }
+    val result = remember(data.activeTasks, data.comments, search, visible, me, data.today) { searchTasks(data.activeTasks, search, visible, me, data.today, data.comments) }
+    val inboxCount = remember(data.activeTasks, visible, me) { countInbox(data.activeTasks, visible, me) }
     val stats = remember(data.tasks) { subtaskStats(data.tasks) }
     val done = if (showAllDone) result.done else result.done.take(DONE_VISIBLE)
 
@@ -213,7 +213,7 @@ private fun ActiveFilters(s: TaskSearch, data: AppData, me: String, onChange: (T
 private fun FilterSheet(s: TaskSearch, data: AppData, me: String, onChange: (TaskSearch) -> Unit, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var picking by remember { mutableStateOf<String?>(null) }
-    val topics = data.topics.filter { it.deletedAt == null }.sortedBy { it.sortKey }
+    val topics = data.activeTopics
     val others = data.users.filter { it.id != me }.sortedBy { it.displayName.lowercase() }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {

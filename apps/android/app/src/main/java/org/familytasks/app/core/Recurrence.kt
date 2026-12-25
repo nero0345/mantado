@@ -246,6 +246,31 @@ fun describeRecurrence(text: String?, lang: Lang = I18n.lang): String? {
     return parseRule(text)?.let { describeRule(it, lang) } ?: I18n.translate(lang, "Wiederholt sich (unbekannte Regel)")
 }
 
+// ---------------------------------------------------------------- taking turns, leaving out
+
+/** The most people who can take turns. */
+const val MAX_ROTATION = 20
+
+/**
+ * Whose turn it is after [current] (D-208): the next active person in the list, starting over at
+ * its end. With fewer than two people nobody takes turns and [current] keeps the task.
+ */
+fun nextInRotation(ids: List<String>, current: String?, isActive: (String) -> Boolean): String? {
+    if (ids.size < 2) return current
+    val at = ids.indexOf(current)
+    for (i in 1..ids.size) ids[(at + i + ids.size) % ids.size].let { if (isActive(it)) return it }
+    return current
+}
+
+/** The date after leaving out the current one (D-209); null: not a series, or it has no further date. */
+fun skipDate(task: Task, today: String): String? {
+    if (task.parentId != null) return null
+    val rule = parseRule(task.recurrence) ?: return null
+    // "Every 3 days after it was done" has no date to go by but the due date itself.
+    val from = if (rule.fromDone && task.dueDate != null && task.dueDate > today) task.dueDate else today
+    return nextDueDate(rule, task.dueDate, from)
+}
+
 // ---------------------------------------------------------------- follow-up
 
 data class FollowUpPlan(val id: String, val dueDate: String, val seriesId: String)
@@ -273,11 +298,14 @@ fun shiftReminderItems(items: List<ReminderItem>?, from: String?, to: String): L
 }
 
 /** Local preview of the follow-up and its subtasks, as the server creates them (D-092). */
-fun buildFollowUp(done: Task, children: List<Task>, today: String, nowIso: String): Pair<Task, List<Task>>? {
+fun buildFollowUp(done: Task, children: List<Task>, today: String, nowIso: String, isActive: (String) -> Boolean = { true }): Pair<Task, List<Task>>? {
     val plan = planFollowUp(done, today) ?: return null
+    val assignee = nextInRotation(done.rotationIds, done.assigneeId, isActive)
+    // Someone else's turn in a project I cannot see: the next task is not for me either (D-208).
+    if (done.access == "assignee" && assignee != done.assigneeId) return null
     val task = done.copy(
         id = plan.id, dueDate = plan.dueDate, status = TaskStatus.OPEN, doneAt = null, seriesId = plan.seriesId,
-        postponeCount = 0, createdAt = nowIso, deletedAt = null, seq = 0,
+        assigneeId = assignee, postponeCount = 0, skipCount = 0, createdAt = nowIso, deletedAt = null, seq = 0,
     )
     val subtasks = children.filter { it.deletedAt == null }.map {
         it.copy(

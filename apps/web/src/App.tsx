@@ -3,13 +3,14 @@ import { Redirect, Route, Switch } from 'wouter';
 import { AppShell } from './components/AppShell.tsx';
 import { AndroidAppOffer } from './components/AndroidAppOffer.tsx';
 import { InviteWhileSignedIn } from './components/InviteWhileSignedIn.tsx';
+import { SharedIn } from './components/SharedIn.tsx';
 import { Toasts } from './components/common.tsx';
 import { problemMessage } from './lib/format.ts';
 import { useSession } from './lib/hooks.ts';
 import { startNotifications } from './lib/notifications.ts';
 import { sync } from './lib/sync.ts';
 import { openTask, showToast } from './lib/ui-state.ts';
-import { CalendarPage, CalendarRedirect, HelpPage, loadPages, SettingsPage, SettingsSubPage, TopicPage, TopicsPage } from './lib/pages.ts';
+import { CalendarPage, CalendarRedirect, HelpPage, loadPages, ReviewPage, SettingsPage, SettingsSubPage, TemplatesPage, TopicPage, TopicsPage, TrashPage } from './lib/pages.ts';
 import { TasksPage } from './pages/TasksPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { StartPage } from './pages/StartPage.tsx';
@@ -67,6 +68,9 @@ export function App() {
             <Route path="/topics/:id">{(params) => <TopicPage id={params.id} />}</Route>
             <Route path="/settings" component={SettingsPage} />
             <Route path="/settings/:section">{(params) => <SettingsSubPage section={params.section} />}</Route>
+            <Route path="/templates" component={TemplatesPage} />
+            <Route path="/trash" component={TrashPage} />
+            <Route path="/review" component={ReviewPage} />
             <Route path="/help" component={HelpPage} />
             <Route>
               <div className="page">
@@ -78,6 +82,7 @@ export function App() {
       </AppShell>
       <AndroidAppOffer />
       <InviteWhileSignedIn />
+      <SharedIn />
       <Toasts />
     </>
   );

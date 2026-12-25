@@ -117,7 +117,7 @@ export async function taskRoutes(app: FastifyInstance, ctx: AppContext) {
   app.get<{ Params: { id: string } }>('/tasks/:id/history', { schema: { params: idParams } }, async (request) => {
     const { user, device } = request.auth!;
     readTask(ctx, user.id, request.params.id);
-    const entries = taskHistory(ctx.db, new AccessContext(ctx.db), request.params.id, isLang(device.language) ? device.language : 'de', ctx.now(), ctx.config.timezone);
+    const entries = taskHistory(ctx.db, new AccessContext(ctx.db), user.id, request.params.id, isLang(device.language) ? device.language : 'de', ctx.now(), ctx.config.timezone);
     return { entries };
   });
 

@@ -10,7 +10,16 @@ data class ReminderPrefs(val defaultReminderMin: Int?, val alldayReminderTime: S
 
 fun reminderPrefsOf(me: Me) = ReminderPrefs(me.defaultReminderMin, me.alldayReminderTime, me.alldayReminderDaysBefore)
 
-data class PlannedReminder(val key: String, val taskId: String, val fireAt: Long)
+/** Choices for repeating a reminder until the task is done (D-218), in minutes. */
+val REPEAT_OPTIONS = listOf(10, 15, 30, 60)
+
+/** Nobody reacted for half a day: it stops. */
+const val REPEAT_FOR_MS = 12 * 60 * 60_000L
+
+/** [tag]: the notification's tag, for a repeat (D-218) the key of the reminder it repeats, else [key]. */
+data class PlannedReminder(val key: String, val taskId: String, val fireAt: Long, val tag: String = key) {
+    val isRepeat: Boolean get() = tag != key
+}
 
 fun reminderKey(taskId: String, fireAt: Long) = "reminder:$taskId:$fireAt"
 
@@ -19,7 +28,8 @@ private val REMINDER_KEY = Regex("^reminder:([^:]+):\\d+$")
 /** Task id of a reminder key or notification tag, null for other tags. */
 fun taskIdOfReminderKey(key: String): String? = REMINDER_KEY.matchEntire(key)?.groupValues?.get(1)
 
-fun remindersForTask(task: Task, items: List<ReminderItem>?, me: String, prefs: ReminderPrefs, timeZone: String): List<PlannedReminder> {
+/** [repeatMin]: after the last reminder again every so many minutes, for at most [REPEAT_FOR_MS] (D-218). */
+fun remindersForTask(task: Task, items: List<ReminderItem>?, me: String, prefs: ReminderPrefs, timeZone: String, repeatMin: Int? = null): List<PlannedReminder> {
     if (!isListable(task) || task.isDone) return emptyList()
     val times = sortedSetOf<Long>()
     // Dates are synced from other devices: one that does not parse only loses its own reminder (D-129).
@@ -41,7 +51,15 @@ fun remindersForTask(task: Task, items: List<ReminderItem>?, me: String, prefs: 
             is ReminderItem.Offset -> if (due != null) times += due - item.offsetMin * 60_000L
         }
     }
-    return times.map { PlannedReminder(reminderKey(task.id, it), task.id, it) }
+    val planned = times.map { PlannedReminder(reminderKey(task.id, it), task.id, it) }
+    val last = planned.lastOrNull()
+    // Below five minutes only a broken record asks for it.
+    if (last == null || repeatMin == null || repeatMin < 5) return planned
+    val step = repeatMin * 60_000L
+    return planned + (1..(REPEAT_FOR_MS / step)).map { n ->
+        val at = last.fireAt + n * step
+        PlannedReminder(reminderKey(task.id, at), task.id, at, last.tag)
+    }
 }
 
 /** Reminders firing in (from, to]. */
@@ -53,8 +71,9 @@ fun remindersBetween(
     timeZone: String,
     from: Long,
     to: Long,
+    repeats: Map<String, Int?> = emptyMap(),
 ): List<PlannedReminder> =
-    tasks.flatMap { runCatching { remindersForTask(it, itemsByTask[it.id], me, prefs, timeZone) }.getOrDefault(emptyList()) }
+    tasks.flatMap { runCatching { remindersForTask(it, itemsByTask[it.id], me, prefs, timeZone, repeats[it.id]) }.getOrDefault(emptyList()) }
         .filter { it.fireAt in (from + 1)..to }
         .sortedBy { it.fireAt }
 
@@ -65,7 +84,7 @@ const val CATCH_UP_MS = 30 * 60_000L
  * Reminders whose time passed in the last [CATCH_UP_MS] without being shown on this device (D-177):
  * the phone learned about the task only after the reminder time (another device created it while
  * this one slept), or the system dropped or delayed the alarm. [handled] holds the keys already
- * shown, skipped or dismissed here.
+ * shown, skipped or dismissed here. Repeats (D-218) are not caught up, the next one is near.
  */
 fun missedReminders(
     tasks: Iterable<Task>,

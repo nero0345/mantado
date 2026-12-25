@@ -33,6 +33,9 @@ import org.familytasks.app.core.PushMessages
 import org.familytasks.app.core.SyncRequest
 import org.familytasks.app.core.SyncResponse
 import org.familytasks.app.core.SyncUser
+import org.familytasks.app.core.Template
+import org.familytasks.app.core.TemplateInput
+import org.familytasks.app.core.TrashEntry
 import org.familytasks.app.core.WireJson
 import org.familytasks.wearlink.tr
 
@@ -58,7 +61,21 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
 
     suspend fun request(method: String, path: String, body: String? = null, auth: Boolean = true): String = withContext(Dispatchers.IO) {
         val requestBody = body?.toRequestBody(JSON_TYPE) ?: if (method == "GET" || method == "DELETE") null else "".toRequestBody(null)
-        execute(method, path, requestBody, auth).use { it.body.string() }
+        execute(method, path, requestBody, auth).text()
+    }
+
+    /** The connection can also break while the answer is being read. */
+    private fun Response.text(): String = try {
+        use { it.body.string() }
+    } catch (e: IOException) {
+        throw NetworkException(e)
+    }
+
+    /** A hotel or guest Wi-Fi answers with its sign-in page instead of the server: like no connection. */
+    private inline fun <reified T> decode(text: String): T = try {
+        WireJson.decodeFromString<T>(text)
+    } catch (_: IllegalArgumentException) {
+        throw NetworkException(IOException("answer is not from a Mantado server"))
     }
 
     /** Sends the request; returns the open response on 2xx, otherwise throws ApiException. */
@@ -92,8 +109,8 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
                 .addFormDataPart("id", id)
                 .addFormDataPart("file", fileName, file.asRequestBody(mimeType.toMediaTypeOrNull()))
                 .build()
-            val text = execute("POST", "/tasks/$taskId/attachments", body).use { it.body.string() }
-            WireJson.decodeFromString(text)
+            val text = execute("POST", "/tasks/$taskId/attachments", body).text()
+            decode(text)
         }
 
     /** New profile photo (D-167); the server crops it to a square. */
@@ -102,11 +119,11 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
             val body = MultipartBody.Builder().setType(MultipartBody.FORM)
                 .addFormDataPart("file", "avatar", file.asRequestBody(mimeType.toMediaTypeOrNull()))
                 .build()
-            val text = execute("PUT", "/me/avatar", body).use { it.body.string() }
-            WireJson.decodeFromString(text)
+            val text = execute("PUT", "/me/avatar", body).text()
+            decode(text)
         }
 
-    suspend fun deleteAvatar(): Me = WireJson.decodeFromString(request("DELETE", "/me/avatar"))
+    suspend fun deleteAvatar(): Me = decode(request("DELETE", "/me/avatar"))
 
     suspend fun deleteAttachment(id: String) {
         request("DELETE", "/attachments/$id")
@@ -150,7 +167,7 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
             put("platform", "android")
             code?.let { put("code", it) }
         }
-        return WireJson.decodeFromString(request("POST", "/auth/login", body.toString(), auth = false))
+        return decode(request("POST", "/auth/login", body.toString(), auth = false))
     }
 
     /** Creates the account of an invited person and logs this device in (no token needed). */
@@ -163,41 +180,41 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
             put("device_name", deviceName)
             put("platform", "android")
         }
-        return WireJson.decodeFromString(request("POST", "/auth/invite/accept", body.toString(), auth = false))
+        return decode(request("POST", "/auth/invite/accept", body.toString(), auth = false))
     }
 
     suspend fun logout() {
         request("POST", "/auth/logout")
     }
 
-    suspend fun me(): Me = WireJson.decodeFromString(request("GET", "/me"))
+    suspend fun me(): Me = decode(request("GET", "/me"))
 
-    suspend fun updateMe(patch: JsonObject): Me = WireJson.decodeFromString(request("PATCH", "/me", patch.toString()))
+    suspend fun updateMe(patch: JsonObject): Me = decode(request("PATCH", "/me", patch.toString()))
 
-    suspend fun devices(): List<Device> = WireJson.decodeFromString(request("GET", "/devices"))
+    suspend fun devices(): List<Device> = decode(request("GET", "/devices"))
 
     suspend fun updateDevice(id: String, patch: JsonObject): Device =
-        WireJson.decodeFromString(request("PATCH", "/devices/$id", patch.toString()))
+        decode(request("PATCH", "/devices/$id", patch.toString()))
 
     /** No push service: this device fetches its messages (D-059). */
     suspend fun registerPoll(id: String): Device =
-        WireJson.decodeFromString(request("PUT", "/devices/$id/push", """{"kind":"poll"}"""))
+        decode(request("PUT", "/devices/$id/push", """{"kind":"poll"}"""))
 
     /** What happened to a task (D-165), newest first, as text in this device's language. */
-    suspend fun taskHistory(id: String): TaskHistory = WireJson.decodeFromString(request("GET", "/tasks/$id/history"))
+    suspend fun taskHistory(id: String): TaskHistory = decode(request("GET", "/tasks/$id/history"))
 
     suspend fun testPush(id: String) {
         request("POST", "/devices/$id/push/test")
     }
 
-    suspend fun attachmentUsage(): AttachmentUsage = WireJson.decodeFromString(request("GET", "/attachments/usage"))
+    suspend fun attachmentUsage(): AttachmentUsage = decode(request("GET", "/attachments/usage"))
 
     /** The version the server runs (GET /health); null if it does not say. */
     suspend fun serverVersion(): String? =
         (WireJson.parseToJsonElement(request("GET", "/health", auth = false)) as? kotlinx.serialization.json.JsonObject)
             ?.get("version")?.let { it as? kotlinx.serialization.json.JsonPrimitive }?.takeIf { it.isString }?.content
 
-    suspend fun messages(after: Long): PushMessages = WireJson.decodeFromString(request("GET", "/push/messages?after=$after"))
+    suspend fun messages(after: Long): PushMessages = decode(request("GET", "/push/messages?after=$after"))
 
     suspend fun changePassword(current: String, new: String) {
         val body = buildJsonObject {
@@ -208,15 +225,34 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
         request("POST", "/me/password", body.toString())
     }
 
+    // "Zuletzt gelöscht" (D-216)
+
+    suspend fun trash(): List<TrashEntry> = decode(request("GET", "/trash"))
+
+    suspend fun restoreFromTrash(entry: TrashEntry) {
+        request("POST", "/trash/restore", buildJsonObject { put("entity", entry.entity); put("id", entry.id) }.toString())
+    }
+
+    // Templates (D-217)
+
+    suspend fun templates(): List<Template> = decode(request("GET", "/templates"))
+
+    suspend fun putTemplate(id: String, template: TemplateInput): Template =
+        decode(request("PUT", "/templates/$id", WireJson.encodeToString(TemplateInput.serializer(), template)))
+
+    suspend fun deleteTemplate(id: String) {
+        request("DELETE", "/templates/$id")
+    }
+
     // Second factor (D-193)
 
-    suspend fun twoFactor(): TwoFactorStatus = WireJson.decodeFromString(request("GET", "/me/2fa"))
+    suspend fun twoFactor(): TwoFactorStatus = decode(request("GET", "/me/2fa"))
 
     suspend fun setupTwoFactor(password: String): TwoFactorSetup =
-        WireJson.decodeFromString(request("POST", "/me/2fa/setup", buildJsonObject { put("password", password) }.toString()))
+        decode(request("POST", "/me/2fa/setup", buildJsonObject { put("password", password) }.toString()))
 
     suspend fun enableTwoFactor(code: String): TwoFactorEnabled =
-        WireJson.decodeFromString(request("POST", "/me/2fa/enable", buildJsonObject { put("code", code) }.toString()))
+        decode(request("POST", "/me/2fa/enable", buildJsonObject { put("code", code) }.toString()))
 
     suspend fun disableTwoFactor(password: String, code: String) {
         request("POST", "/me/2fa/disable", buildJsonObject { put("password", password); put("code", code) }.toString())
@@ -224,18 +260,18 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
 
     // Access keys for other programs (D-192); [revokeDevice] withdraws one
 
-    suspend fun accessKeys(): List<AccessKey> = WireJson.decodeFromString(request("GET", "/me/keys"))
+    suspend fun accessKeys(): List<AccessKey> = decode(request("GET", "/me/keys"))
 
     /** The answer is the only place with the key itself ([AccessKey.token]). */
     suspend fun createAccessKey(name: String, password: String, readOnly: Boolean): AccessKey =
-        WireJson.decodeFromString(request("POST", "/me/keys", buildJsonObject { put("name", name); put("password", password); put("read_only", readOnly) }.toString()))
+        decode(request("POST", "/me/keys", buildJsonObject { put("name", name); put("password", password); put("read_only", readOnly) }.toString()))
 
     /** When the server was last backed up (D-191, admins). */
-    suspend fun backupStatus(): BackupStatus = WireJson.decodeFromString(request("GET", "/backup"))
+    suspend fun backupStatus(): BackupStatus = decode(request("GET", "/backup"))
 
     /** "Alles löschen" (D-178, admins): tasks, projects and shopping lists of everyone. */
     suspend fun wipe(password: String): org.familytasks.app.core.WipeResult =
-        WireJson.decodeFromString(request("POST", "/wipe", buildJsonObject { put("password", password) }.toString()))
+        decode(request("POST", "/wipe", buildJsonObject { put("password", password) }.toString()))
 
     suspend fun revokeDevice(id: String) {
         request("POST", "/devices/$id/revoke")
@@ -243,7 +279,7 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
 
     // ---------------------------------------------------------------- admin
 
-    suspend fun users(): List<SyncUser> = WireJson.decodeFromString(request("GET", "/users"))
+    suspend fun users(): List<SyncUser> = decode(request("GET", "/users"))
 
     suspend fun createUser(username: String, displayName: String, password: String): SyncUser {
         val body = buildJsonObject {
@@ -251,23 +287,28 @@ class Api(private val baseUrl: () -> String?, private val token: () -> String?, 
             put("display_name", displayName)
             put("password", password)
         }
-        return WireJson.decodeFromString(request("POST", "/users", body.toString()))
+        return decode(request("POST", "/users", body.toString()))
     }
 
     suspend fun updateUser(id: String, patch: JsonObject): SyncUser =
-        WireJson.decodeFromString(request("PATCH", "/users/$id", patch.toString()))
+        decode(request("PATCH", "/users/$id", patch.toString()))
 
-    suspend fun createInvite(): Invite = WireJson.decodeFromString(request("POST", "/invites", "{}"))
+    /** Sets a new password for someone who forgot theirs; [ownPassword] confirms it (D-201). */
+    suspend fun resetPassword(id: String, newPassword: String, ownPassword: String) {
+        request("POST", "/users/$id/password", buildJsonObject { put("new_password", newPassword); put("current_password", ownPassword) }.toString())
+    }
+
+    suspend fun createInvite(): Invite = decode(request("POST", "/invites", "{}"))
 
     /** Invitations still open (admin only), oldest first. */
-    suspend fun invites(): List<OpenInvite> = WireJson.decodeFromString(request("GET", "/invites"))
+    suspend fun invites(): List<OpenInvite> = decode(request("GET", "/invites"))
 
     suspend fun deleteInvite(id: String) {
         request("DELETE", "/invites/$id")
     }
 
     suspend fun sync(body: SyncRequest): SyncResponse =
-        WireJson.decodeFromString(request("POST", "/sync", WireJson.encodeToString(SyncRequest.serializer(), body)))
+        decode(request("POST", "/sync", WireJson.encodeToString(SyncRequest.serializer(), body)))
 }
 
 @kotlinx.serialization.Serializable

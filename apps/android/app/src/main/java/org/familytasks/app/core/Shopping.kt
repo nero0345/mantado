@@ -122,6 +122,41 @@ object Shopping {
 
     // ------------------------------------------------------------ departments
 
+    private const val MAX_KNOWN = 300
+    private const val MAX_KNOWN_LENGTH = 100
+    private const val MAX_SUGGESTIONS = 4
+
+    /** The remembered items after [titles] leave the list (newest first, without quantity, each name once) (D-210). */
+    fun remember(known: List<String>, titles: List<String>): List<String> {
+        val seen = mutableSetOf<String>()
+        return (titles + known).mapNotNull { title ->
+            val name = parse(title).name
+            val key = key(name)
+            name.takeIf { key.isNotEmpty() && name.length <= MAX_KNOWN_LENGTH && seen.add(key) }
+        }.take(MAX_KNOWN)
+    }
+
+    /**
+     * What to offer while [text] is typed (D-210): names the list had before and that are not open
+     * now, as complete titles with the quantity typed so far.
+     */
+    fun suggest(text: String, open: List<String>, done: List<String>, known: List<String>): List<String> {
+        val typed = parse(text)
+        val wanted = key(typed.name)
+        if (wanted.isEmpty()) return emptyList()
+        val taken = open.map(::key).toSet()
+        val names = remember(known, done).map { it to key(it) }.filter { (_, key) -> key != wanted && key !in taken }
+        val first = names.filter { it.second.startsWith(wanted) }
+        val later = names.filter { (_, key) -> !key.startsWith(wanted) && key.split(' ', '-').any { it.startsWith(wanted) } }
+        return (first + later).take(MAX_SUGGESTIONS).map { (name) -> format(typed.copy(name = name)) }
+    }
+
+    /** The open item that is meant by [text], if there is one: adding it again raises its count. */
+    fun openItem(text: String, open: List<String>): String? {
+        val key = key(text)
+        return if (key.isEmpty()) null else open.firstOrNull { key(it) == key }
+    }
+
     private data class Word(val word: String, val section: String, val multi: Boolean)
 
     private val words: List<Word> by lazy { raw.sections.flatMap { s -> s.words.map { Word(it.lowercase(), s.id, ' ' in it) } } }

@@ -11,6 +11,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import java.io.File
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import java.util.UUID
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -57,35 +59,52 @@ class AttachmentStore(
 
     // ------------------------------------------------------------------ queue
 
-    /** Copies the picked files (photos scaled down) and queues them for upload. */
-    suspend fun add(taskId: String, uris: List<Uri>) = withContext(Dispatchers.IO) {
+    /**
+     * Copies the picked files (photos scaled down) and queues them for upload. Returns how many
+     * could not be added: too large, no longer there, not allowed, or no space left.
+     */
+    suspend fun add(taskId: String, uris: List<Uri>): Int = withContext(Dispatchers.IO) {
         uploadsDir.mkdirs()
         val now = System.currentTimeMillis()
+        var failed = 0
         uris.forEachIndexed { i, uri ->
             val id = UUID.randomUUID().toString()
             val target = File(uploadsDir, id)
-            var name = displayName(uri)
-            var mime = mimeType(uri, name)
-            if (mime in SCALABLE) {
-                val scaled = runCatching { shrink(uri, mime, target) }.getOrElse { target.delete(); false }
-                if (scaled) {
-                    name = name.substringBeforeLast('.') + ".jpg"
-                    mime = "image/jpeg"
-                }
+            try {
+                if (!addOne(taskId, id, uri, target, now + i)) throw IOException("not added")
+            } catch (e: CancellationException) {
+                target.delete()
+                throw e
+            } catch (e: Exception) {
+                // The other app answers for the file, with whatever exception it likes.
+                android.util.Log.w("Mantado", "attachment not added: ${e.javaClass.simpleName}")
+                target.delete()
+                failed++
             }
-            if (!target.exists()) {
-                val copied = context.contentResolver.openInputStream(uri)?.use { input ->
-                    target.outputStream().use { copyAtMost(input, it, MAX_COPY_BYTES) }
-                } ?: return@forEachIndexed
-                // Larger than any server accepts: not worth filling the phone with it (D-131).
-                if (!copied) {
-                    target.delete()
-                    return@forEachIndexed
-                }
-            }
-            dao.putPendingFile(PendingFileRow(id, taskId, FileKind.UPLOAD, name, mime, target.length(), target.absolutePath, now + i, null))
         }
         onQueued()
+        failed
+    }
+
+    private suspend fun addOne(taskId: String, id: String, uri: Uri, target: File, createdAt: Long): Boolean {
+        var name = displayName(uri)
+        var mime = mimeType(uri, name)
+        if (mime in SCALABLE) {
+            val scaled = runCatching { shrink(uri, mime, target) }.getOrElse { target.delete(); false }
+            if (scaled) {
+                name = name.substringBeforeLast('.') + ".jpg"
+                mime = "image/jpeg"
+            }
+        }
+        if (!target.exists()) {
+            // Larger than any server accepts: not worth filling the phone with it (D-131).
+            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { copyAtMost(input, it, MAX_COPY_BYTES) }
+            }
+            if (copied != true) return false
+        }
+        dao.putPendingFile(PendingFileRow(id, taskId, FileKind.UPLOAD, name, mime, target.length(), target.absolutePath, createdAt, null))
+        return true
     }
 
     suspend fun remove(id: String, taskId: String) {
@@ -296,3 +315,7 @@ internal fun copyAtMost(input: java.io.InputStream, output: java.io.OutputStream
 
 /** Upper bound for one local copy; the server limit (MAX_ATTACHMENT_MB, 25 by default) is lower. */
 internal const val MAX_COPY_BYTES = 200L * 1024 * 1024
+
+/** What to tell someone when [failed] files could not be added. */
+fun notAddedText(failed: Int): String =
+    if (failed == 1) tr("Eine Datei ließ sich nicht hinzufügen.") else tr("{n} Dateien ließen sich nicht hinzufügen.", "n" to failed)

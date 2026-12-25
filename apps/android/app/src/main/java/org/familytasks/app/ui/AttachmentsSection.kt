@@ -3,6 +3,8 @@ package org.familytasks.app.ui
 // "Anhänge" in the task detail: list with thumbnails, add files or take a photo, open in a viewer
 // app, share, delete. Works offline through AttachmentStore's queue.
 
+import kotlinx.coroutines.launch
+import org.familytasks.app.data.notAddedText
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -97,14 +99,20 @@ fun AttachmentsSection(vm: AppViewModel, data: AppData, me: String, task: Task, 
     var confirm by remember { mutableStateOf<Attachment?>(null) }
     var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // The copy goes on when the screen is left, so not in the scope of the screen.
+    fun add(uris: List<Uri>, then: () -> Unit = {}) = vm.app.scope.launch {
+        val failed = files.add(task.id, uris)
+        then()
+        if (failed > 0) withContext(Dispatchers.Main) { Toast.makeText(vm.app, notAddedText(failed), Toast.LENGTH_LONG).show() }
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) vm.launch { files.add(task.id, uris) }
+        if (uris.isNotEmpty()) add(uris)
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val photo = photoPath?.let(::File)
         photoPath = null
         if (photo == null) return@rememberLauncherForActivityResult
-        if (ok && photo.length() > 0) vm.launch { files.add(task.id, listOf(uriFor(context, photo))); photo.delete() } else photo.delete()
+        if (ok && photo.length() > 0) add(listOf(uriFor(context, photo))) { photo.delete() } else photo.delete()
     }
 
     fun show(file: File, name: String, mime: String, share: Boolean) {

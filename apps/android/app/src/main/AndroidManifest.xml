@@ -17,6 +17,9 @@
     <!-- Updates from the own server install inside the app (D-156). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- App lock (D-205). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- "Foto aufnehmen" hands off to the camera app, speech to the speech input; no permissions needed. -->
     <queries>
         <intent>
@@ -91,6 +94,18 @@
             android:excludeFromRecents="true"
             android:noHistory="true" />
 
+        <!-- Which list the shopping widget shows (D-213). Exported: the launcher opens it when the widget is placed. -->
+        <activity
+            android:name=".widget.ShoppingWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Mantado.Quick"
+            android:taskAffinity="org.mantado.app.widget"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- "Teilen → Mantado" (D-120): text, links and files from other apps into the inbox. -->
         <activity
             android:name=".ShareActivity"
@@ -158,6 +173,17 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/count_widget_info" />
+        </receiver>
+
+        <!-- A shopping list to tick off (D-213). -->
+        <receiver
+            android:name=".widget.ShoppingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_shopping">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/shopping_widget_info" />
         </receiver>
 
         <!-- Result of installing an update from the settings (D-156). -->

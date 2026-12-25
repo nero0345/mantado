@@ -9,9 +9,12 @@ import { App } from './App.tsx';
 import { initTheme } from './lib/theme.ts';
 
 import { isDesktop } from './lib/platform.ts';
+import { followOtherTabs } from './lib/session.ts';
+import { reloadWhenSaved } from './lib/unsaved.ts';
 
 // Before the first render, so a chosen light or dark scheme does not flash (D-114).
 initTheme();
+followOtherTabs(() => location.reload());
 
 // Service worker for the browser: offline app shell and push. The desktop app has its files
 // locally and shows notifications natively (D-087), so it has none.
@@ -26,7 +29,7 @@ if ('serviceWorker' in navigator && !isDesktop()) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return;
     reloading = true;
-    location.reload();
+    reloadWhenSaved(() => location.reload());
   });
 }
 

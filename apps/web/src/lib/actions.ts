@@ -3,6 +3,8 @@ import {
   addDays,
   buildFollowUp,
   mergeShoppingItem,
+  planSkip,
+  rememberItems,
   withSectionOverride,
   shiftReminderItems,
   postponeDate,
@@ -32,9 +34,10 @@ export async function createTask(input: TaskFields & { title: string }): Promise
   const me = user.id;
   // Profile setting (D-097): new tasks belong to their creator unless a caller chose someone.
   const assignee = !input.parent_id && user.assign_new_tasks_to_me ? me : null;
+  // After its siblings, or after all tasks; the index gives the last one without reading them all.
   const siblings = input.parent_id
     ? await db.tasks.where('parent_id').equals(input.parent_id).toArray()
-    : await db.tasks.toArray();
+    : await db.tasks.orderBy('sort_key').reverse().limit(1).toArray();
   const task: Task = {
     id: uuid(),
     description: null,
@@ -70,11 +73,29 @@ export async function createTask(input: TaskFields & { title: string }): Promise
   return task;
 }
 
+/**
+ * A copy of a task with its subtasks and my own reminders, open again (D-203). Comments, attachments
+ * and the history stay with the original.
+ */
+export async function duplicateTask(task: Task): Promise<Task> {
+  const children = (await db.tasks.where('parent_id').equals(task.id).toArray()).filter((c) => !c.deleted_at);
+  const { title, description, topic_id, label_ids, due_date, due_time, duration_min, location, priority, recurrence, rotation_ids } = task;
+  // The server refuses a new task for a disabled account, and the copy would be lost.
+  const assignee = task.assignee_id === null ? undefined : await db.users.get(task.assignee_id);
+  const assignee_id = assignee && !assignee.disabled ? assignee.id : null;
+  const copy = await createTask({ title, description, topic_id, label_ids, due_date, due_time, duration_min, location, priority, assignee_id, recurrence, ...(rotation_ids?.length ? { rotation_ids } : {}) });
+  for (const c of children.sort((a, b) => (a.sort_key < b.sort_key ? -1 : 1))) await createTask({ title: c.title, description: c.description, parent_id: copy.id });
+  const reminders = await db.reminders.get(task.id);
+  if (reminders?.items || reminders?.repeat_min) await setReminders(copy.id, { items: reminders.items, ...(reminders.repeat_min ? { repeat_min: reminders.repeat_min } : {}) });
+  return copy;
+}
+
 export async function updateTask(id: string, fields: TaskFields): Promise<void> {
   const existing = await db.tasks.get(id);
   if (!existing) return;
   // Optimistic copy of what the server derives, so the UI is right immediately.
-  if (fields.due_date && existing.due_date && fields.due_date > existing.due_date) {
+  const skipping = fields.skip_count !== undefined && fields.skip_count > (existing.skip_count ?? 0);
+  if (!skipping && fields.due_date && existing.due_date && fields.due_date > existing.due_date) {
     await db.tasks.update(id, { postpone_count: existing.postpone_count + 1 });
   }
   await sync.client.update('task', id, fields);
@@ -91,7 +112,8 @@ export async function updateTask(id: string, fields: TaskFields): Promise<void> 
  */
 async function previewFollowUp(done: Task): Promise<void> {
   const children = await db.tasks.where('parent_id').equals(done.id).toArray();
-  const next = buildFollowUp(done, children, toLocalDate(new Date()), nowIso());
+  const disabled = new Set((await db.users.toArray()).filter((u) => u.disabled).map((u) => u.id));
+  const next = buildFollowUp(done, children, toLocalDate(new Date()), nowIso(), (id) => !disabled.has(id));
   if (!next) return;
   if (!(await sync.client.putProvisional('task', next.task))) return;
   for (const sub of next.subtasks) await sync.client.putProvisional('task', sub);
@@ -100,6 +122,7 @@ async function previewFollowUp(done: Task): Promise<void> {
     await sync.client.putProvisional('reminder', {
       id: next.task.id,
       items: shiftReminderItems(reminder.items, done.due_date, next.task.due_date!),
+      repeat_min: reminder.repeat_min ?? null,
       seq: 0,
     });
   }
@@ -129,11 +152,47 @@ export function postpone(task: Task, target: PostponeTarget): Promise<void> {
   return updateTask(task.id, { due_date: postponeDate(target, task.due_date, toLocalDate(new Date())) });
 }
 
-/** My own reminders for a task: null = my defaults, [] = none. */
-export async function setReminders(taskId: string, items: ReminderItem[] | null): Promise<void> {
+/**
+ * Leaves out the current date of a series (D-209): it moves to the next one without counting as
+ * done or postponed, its subtasks start over, and my fixed reminder times move along. Returns the
+ * new date and the way back, or null if there is no further date.
+ */
+export async function skipTask(id: string): Promise<{ date: string; undo: () => Promise<void> } | null> {
+  const task = await db.tasks.get(id);
+  if (!task) return null;
+  const children = await db.tasks.where('parent_id').equals(id).toArray();
+  const plan = planSkip(task, children, toLocalDate(new Date()));
+  if (!plan) return null;
+  const date = plan.task.due_date!;
+  const reminder = await db.reminders.get(id);
+  const shifted = shiftReminderItems(reminder?.items ?? null, task.due_date, date);
+  const moveReminders = JSON.stringify(shifted) !== JSON.stringify(reminder?.items ?? null);
+
+  await updateTask(id, plan.task);
+  for (const s of plan.subtasks) await updateTask(s.id, s.fields);
+  if (moveReminders) await setReminders(id, { items: shifted });
+  return {
+    date,
+    undo: async () => {
+      await updateTask(id, { due_date: task.due_date, skip_count: task.skip_count ?? 0, ...(plan.task.status ? { status: task.status } : {}) });
+      const before = new Map(children.map((c) => [c.id, c]));
+      for (const s of plan.subtasks) {
+        const { due_date, status, done_at } = before.get(s.id)!;
+        await updateTask(s.id, { ...('due_date' in s.fields ? { due_date } : {}), ...('status' in s.fields ? { status, done_at } : {}) });
+      }
+      if (moveReminders) await setReminders(id, { items: reminder!.items });
+    },
+  };
+}
+
+/**
+ * My own reminders for a task: items null = my defaults, [] = none; repeat_min = again every so many
+ * minutes until done (D-218), null = once.
+ */
+export async function setReminders(taskId: string, fields: { items?: ReminderItem[] | null; repeat_min?: number | null }): Promise<void> {
   const existing = await db.reminders.get(taskId);
-  if (existing) await sync.client.update('reminder', taskId, { items });
-  else await sync.client.create('reminder', { id: taskId, items, seq: 0 });
+  if (existing) await sync.client.update('reminder', taskId, fields);
+  else await sync.client.create('reminder', { id: taskId, items: null, ...fields, seq: 0 });
   sync.schedule();
 }
 
@@ -274,6 +333,14 @@ export async function addShoppingItem(topicId: string, title: string, hidden: Re
   }
   await createTask({ topic_id: topicId, title });
   return null;
+}
+
+/** Items leave a shopping list: their names stay as suggestions for the next time (D-210). */
+export async function rememberShoppingItems(topicId: string, titles: string[]): Promise<void> {
+  const topic = await db.topics.get(topicId);
+  if (!topic) return;
+  const known = rememberItems(topic.shopping_known, titles);
+  if (JSON.stringify(known) !== JSON.stringify(topic.shopping_known ?? [])) await updateTopic(topicId, { shopping_known: known });
 }
 
 /** Puts an item into another department of its list, for this and every later item of that name; null = automatic. */

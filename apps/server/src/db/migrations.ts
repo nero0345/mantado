@@ -403,4 +403,37 @@ export const migrations: Migration[] = [
       ALTER TABLE devices ADD COLUMN key_read_only INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    id: 16,
+    name: 'taking turns, left out dates, archive, known items',
+    sql: /* sql */ `
+      -- Who takes turns with a recurring task (D-208): JSON array of user ids, in order.
+      ALTER TABLE tasks ADD COLUMN rotation_ids TEXT NOT NULL DEFAULT '[]';
+      -- How often a date of the series was left out (D-209).
+      ALTER TABLE tasks ADD COLUMN skip_count INTEGER NOT NULL DEFAULT 0;
+      -- Items a shopping list had before, newest first (D-210): JSON array of names.
+      ALTER TABLE topics ADD COLUMN shopping_known TEXT NOT NULL DEFAULT '[]';
+      -- Put away by its owner (D-211).
+      ALTER TABLE topics ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
+  {
+    id: 17,
+    name: 'repeated reminders, templates',
+    sql: /* sql */ `
+      -- After the last reminder again every so many minutes until the task is done (D-218); NULL = once.
+      ALTER TABLE task_reminders ADD COLUMN repeat_min INTEGER;
+      -- Tasks to create again later (D-217). items is JSON (TemplateItem[]). Not synced.
+      CREATE TABLE templates (
+        id         TEXT PRIMARY KEY,
+        owner_id   TEXT NOT NULL,
+        name       TEXT NOT NULL,
+        shared     INTEGER NOT NULL DEFAULT 0,
+        topic_id   TEXT,
+        items      TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX templates_owner ON templates (owner_id);
+    `,
+  },
 ];

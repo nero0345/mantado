@@ -7,6 +7,8 @@
 // * items []: no reminder for this task.
 // * explicit items always apply, also for tasks I delegated: { offset_min } before the
 //   task time (only for tasks with a time), { at } at a fixed local date and time.
+// * repeat_min (D-218): after the last of these reminders it comes again every so many minutes
+//   until the task is done, for at most REPEAT_FOR_MS. The repeats replace the one before (same tag).
 // Done, deleted and subtasks never remind. Times are wall-clock times in the household zone.
 import { addDays, epochToZoned, isCalendarDate, isLocalDateTime, zonedTimeToEpoch } from './dates.ts';
 import type { Me, ReminderItem, Task, Uuid } from './types.ts';
@@ -36,9 +38,16 @@ export function reminderPrefsOf(
   };
 }
 
+/** Choices for repeating a reminder until the task is done (D-218), in minutes. */
+export const REPEAT_OPTIONS = [10, 15, 30, 60];
+/** Nobody reacted for half a day: it stops. */
+export const REPEAT_FOR_MS = 12 * 60 * 60_000;
+
 export interface PlannedReminder {
-  /** Stable id of this reminder occurrence; also the notification tag on every device. */
+  /** Stable id of this reminder occurrence. */
   key: string;
+  /** Notification tag on every device: the key, for a repeat (D-218) the key of the reminder it repeats. */
+  tag: string;
   task_id: Uuid;
   fire_at: number;
 }
@@ -59,6 +68,7 @@ export function remindersForTask(
   me: Uuid,
   prefs: ReminderPrefs,
   timeZone: string,
+  repeatMin: number | null | undefined = null,
 ): PlannedReminder[] {
   if (!isListable(task) || task.status === 'done') return [];
   const times = new Set<number>();
@@ -86,10 +96,25 @@ export function remindersForTask(
       }
     }
   }
-  return [...times]
+  const planned = [...times]
     .filter((t) => Number.isFinite(t))
     .sort((a, b) => a - b)
-    .map((fire_at) => ({ key: reminderKey(task.id, fire_at), task_id: task.id, fire_at }));
+    .map((fire_at): PlannedReminder => ({ key: reminderKey(task.id, fire_at), tag: reminderKey(task.id, fire_at), task_id: task.id, fire_at }));
+  const last = planned[planned.length - 1];
+  // Below five minutes only a broken record asks for it.
+  if (last && repeatMin != null && repeatMin >= 5) {
+    for (let at = repeatMin * 60_000; at <= REPEAT_FOR_MS; at += repeatMin * 60_000) {
+      planned.push({ key: reminderKey(task.id, last.fire_at + at), tag: last.tag, task_id: task.id, fire_at: last.fire_at + at });
+    }
+  }
+  return planned;
+}
+
+/** Of several reminders with the same tag only the latest: the earlier ones would be replaced at once (D-218). */
+export function latestPerTag(planned: readonly PlannedReminder[]): PlannedReminder[] {
+  const latest = new Map<string, PlannedReminder>();
+  for (const r of planned) if (r.fire_at >= (latest.get(r.tag)?.fire_at ?? -Infinity)) latest.set(r.tag, r);
+  return planned.filter((r) => latest.get(r.tag) === r);
 }
 
 /** Reminders firing in (from, to]. */
@@ -101,12 +126,13 @@ export function remindersBetween(
   timeZone: string,
   from: number,
   to: number,
+  repeats: ReadonlyMap<Uuid, number | null | undefined> = new Map(),
 ): PlannedReminder[] {
   const result: PlannedReminder[] = [];
   for (const task of tasks) {
     let planned: PlannedReminder[];
     try {
-      planned = remindersForTask(task, itemsByTask.get(task.id), me, prefs, timeZone);
+      planned = remindersForTask(task, itemsByTask.get(task.id), me, prefs, timeZone, repeats.get(task.id));
     } catch {
       continue; // one broken record must not stop the reminders of all others (D-130)
     }

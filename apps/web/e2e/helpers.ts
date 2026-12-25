@@ -13,23 +13,23 @@ export interface TestAccount {
   username: string;
   password: string;
   /** Calls the API as this user, past the browser. */
-  api<T>(method: 'GET' | 'POST', path: string, data?: unknown): Promise<T>;
+  api<T>(method: 'GET' | 'POST' | 'PATCH', path: string, data?: unknown): Promise<T>;
 }
 
 /** A fresh account for one test. */
-export async function account(request: APIRequestContext): Promise<TestAccount> {
+export async function account(request: APIRequestContext, name = 'Test'): Promise<TestAccount> {
   admin ??= await token(request, 'admin', 'e2e-admin-password');
   const username = `u${crypto.randomUUID().slice(0, 12)}`;
   const created = await request.post('/api/v1/users', {
     headers: { Authorization: `Bearer ${admin}` },
-    data: { username, display_name: 'Test', password: PASSWORD },
+    data: { username, display_name: name, password: PASSWORD },
   });
   expect(created.status()).toBe(201);
   const own = await token(request, username, PASSWORD);
   return {
     username,
     password: PASSWORD,
-    async api<T>(method: 'GET' | 'POST', path: string, data?: unknown) {
+    async api<T>(method: 'GET' | 'POST' | 'PATCH', path: string, data?: unknown) {
       const res = await request.fetch(`/api/v1${path}`, { method, data, headers: { Authorization: `Bearer ${own}` } });
       expect(res.ok(), `${method} ${path}`).toBe(true);
       return (await res.json()) as T;

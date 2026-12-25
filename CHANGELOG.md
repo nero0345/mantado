@@ -2,6 +2,32 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## Unreleased
+
+- **Security:** granting admin rights, re-enabling an admin, creating an admin invitation and resetting a password now need the admin's own password. Two people using the same invitation link at the same moment no longer both get an account. The history no longer names a project the reader cannot see (D-201).
+- **Security:** signing in as someone else in a second browser tab no longer mixes two accounts. On Android, signing out during a sync no longer brings the old data back, and another app can no longer crash Mantado with a made-up task (D-201).
+- Links in comments and descriptions can be tapped, and a task's location opens in the maps app (D-202).
+- Duplicate a task with its subtasks and your reminders (D-203).
+- Mention people in comments with @. They get a notice even if they have nothing else to do with the task, as long as they can see it (D-204).
+- Android: app lock with fingerprint, face or the screen lock, under More › App lock (D-205).
+- Web: once installed through Chrome or Edge, Mantado appears in the share menu for texts, links, images and PDFs (D-206).
+- Recurring tasks can take turns: pick the people in their order, and whoever is next gets the task and a notice (D-208).
+- Skip a date of a recurring task without ticking it off or counting it as postponed (D-209).
+- Shopping lists suggest what was on them before while you type, and tell you when an item is already there (D-210).
+- Archive finished projects: they leave all lists and stop reminding, but stay under Projects › Archive (D-211).
+- The search also finds comments (D-212).
+- Android: a home screen widget with a shopping list to tick off (D-213).
+- Recently deleted: tasks and your own projects can be brought back for 30 days, with subtasks, comments and attachments, under Tasks › Recently deleted (D-216).
+- Templates: save a task or a project, and start it again for another date. Dates keep their distance to each other (D-217).
+- Reminders that repeat every 10 to 60 minutes until the task is done or postponed (D-218).
+- Week in review: what got done, what was left over and what keeps being postponed. No comparison between people (D-219).
+- The server sends its answers compressed. The web app keeps tasks in memory, and the Android app only reads again what changed, so long lists react faster (D-214, D-215).
+- Admins can set a new password for someone who forgot theirs, under Manage users (web and Android). The help already said so, but the button was missing (D-207).
+- Android: text typed into title, location or note is saved even if you leave the task right away, and a sync no longer overwrites it. A broken connection or the sign-in page of a guest Wi-Fi no longer crashes the app or stops syncing. Files that cannot be read are reported instead of crashing the app (D-207).
+- Web: recovery codes and new access keys show even if the connection drops right after. Date and time fields save only finished values. Signing out warns about files not uploaded yet. The reload after an update waits for unsaved text (D-207).
+- Signing out also removes the profile photos from the device (D-207).
+- Web and Android: shared texts of more than 4000 characters are shortened instead of being refused by the server.
+
 ## 0.11.3
 
 - Web: the help page loads separately from the rest of the app, as the other pages do (D-200).

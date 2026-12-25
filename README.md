@@ -45,16 +45,19 @@ The interface is available in German and English.
 ## Features
 
 - Tasks with subtasks, notes, due date and time, labels, comments and attachments
-- Projects, private or shared with selected people, as a list or as a Kanban board
-- Shopping lists: type item after item, tap to tick off
+- Projects, private or shared with selected people, as a list or as a Kanban board, with an archive for finished ones
+- Shopping lists: type item after item with suggestions from earlier trips, tap to tick off
 - Inbox for quick capture, a "Today / Tomorrow" start page and a calendar
-- Recurring tasks (daily, weekly on chosen days, monthly, yearly, counted from the due date or from completion)
-- Reminders with sensible defaults per person, quiet hours and weekdays
-- Postponing with a counter, so you can see what keeps getting pushed back
+- Recurring tasks (daily, weekly on chosen days, monthly, yearly, counted from the due date or from completion), taking turns if you like, with dates you can skip
+- Templates for whatever always goes the same way, with dates at the right distance
+- Reminders with sensible defaults per person, quiet hours and weekdays, repeating until done if you like
+- Postponing with a counter, so you can see what keeps getting pushed back, and a week in review without a ranking
+- Bring back deleted tasks and projects for 30 days
 - Assigning tasks to others, with a "Mine / Delegated" view
+- Mentioning people in comments with @
 - Invitation links instead of open registration
 - Ten color schemes, light and dark
-- Android extras: home screen widgets, quick settings tile, share to Mantado, voice input
+- Android extras: home screen widgets, quick settings tile, share to Mantado, voice input, app lock
 - Wear OS app: tick off today's tasks, dictate new ones, a tile for the watch face
 
 ## Platforms

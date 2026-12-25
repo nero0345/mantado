@@ -4,19 +4,21 @@ import { useLocation } from 'wouter';
 import { CalendarDays, Check, Folder, Inbox, Trash2, X } from 'lucide-react';
 import { addDays, nextWeekStart, t } from '@family-tasks/shared';
 import { bulkDelete, bulkUpdate, mayChange } from '../lib/bulk.ts';
-import { useTasks, useToday, useTopics } from '../lib/hooks.ts';
+import { useTasks, useToday, useActiveTopics } from '../lib/hooks.ts';
 import { clearSelection, useSelection } from '../lib/selection.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { Popover } from './Popover.tsx';
 import { TopicMark } from './TopicIcon.tsx';
+import { isCompleteDate } from './TimeField.tsx';
 
 export function BulkBar() {
   const ids = useSelection();
   const all = useTasks();
-  const topics = useTopics();
+  const topics = useActiveTopics();
   const today = useToday();
   const [location] = useLocation();
   const [menu, setMenu] = useState<'date' | 'topic' | null>(null);
+  const [custom, setCustom] = useState('');
   const dateBtn = useRef<HTMLButtonElement>(null);
   const topicBtn = useRef<HTMLButtonElement>(null);
   const tasks = useMemo(() => all.filter((task) => ids.has(task.id)), [all, ids]);
@@ -105,10 +107,20 @@ export function BulkBar() {
               <span className="popover__label">{label}</span>
             </button>
           ))}
-          <label className="popover__item popover__item--start">
-            <span className="popover__label">{t('Am …')}</span>
-            <input type="date" className="input input--date" onChange={(e) => e.target.value && setDate(e.target.value)} />
-          </label>
+          <div className="popover__item popover__item--date">
+            <span>{t('Am …')}</span>
+            <input
+              type="date"
+              aria-label={t('Anderes Datum')}
+              className="input"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && isCompleteDate(custom) && setDate(custom)}
+            />
+            <button type="button" className="btn btn--primary btn--sm" disabled={!isCompleteDate(custom)} onClick={() => setDate(custom)}>
+              OK
+            </button>
+          </div>
         </Popover>
       )}
       {menu === 'topic' && (

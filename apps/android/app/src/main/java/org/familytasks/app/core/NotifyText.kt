@@ -30,12 +30,13 @@ fun describeDue(dueDate: String?, dueTime: String?, now: Long, timeZone: String,
     return if (dueTime != null) "$day, $dueTime" else day
 }
 
-fun reminderMessage(task: Task, key: String, fireAt: Long, timeZone: String, lang: Lang = I18n.lang): NotificationMessage {
+/** [tag] is PlannedReminder.tag; [repeat]: not the first time (D-218). */
+fun reminderMessage(task: Task, tag: String, fireAt: Long, timeZone: String, lang: Lang = I18n.lang, repeat: Boolean = false): NotificationMessage {
     val due = describeDue(task.dueDate, task.dueTime, fireAt, timeZone, lang)
     val body = listOf(due.ifEmpty { I18n.translate(lang, "Erinnerung") }, task.location).filter { !it.isNullOrEmpty() }.joinToString(" · ")
     return NotificationMessage(
         type = "reminder",
-        tag = key,
+        tag = tag,
         title = task.title,
         body = body,
         taskId = task.id,
@@ -44,5 +45,6 @@ fun reminderMessage(task: Task, key: String, fireAt: Long, timeZone: String, lan
         url = "/?task=${task.id}",
         actions = true,
         timestamp = fireAt,
+        repeat = repeat,
     )
 }

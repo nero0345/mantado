@@ -1,9 +1,9 @@
 // Ctrl+K (D-161): one field to jump to a page, a project or a task, or to create a task.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { CalendarDays, CircleHelp, Folder, Keyboard, ListTodo, Plus, Search, Settings, Sun, SquareCheck } from 'lucide-react';
+import { CalendarDays, ChartColumn, CircleHelp, Folder, Keyboard, LayoutTemplate, ListTodo, Plus, Search, Settings, Sun, SquareCheck, Trash2 } from 'lucide-react';
 import { DEFAULT_TASK_SEARCH, searchTasks, t } from '@family-tasks/shared';
-import { useSession, useTasks, useToday, useTopics } from '../lib/hooks.ts';
+import { useActiveTasks, useActiveTopics, useSearchComments, useSession, useToday } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
 import { createTask } from '../lib/actions.ts';
 import { showToast } from '../lib/ui-state.ts';
@@ -15,6 +15,9 @@ const PAGE_ICONS: Record<string, typeof Sun> = {
   tasks: ListTodo,
   calendar: CalendarDays,
   topics: Folder,
+  templates: LayoutTemplate,
+  review: ChartColumn,
+  trash: Trash2,
   settings: Settings,
   help: CircleHelp,
   keys: Keyboard,
@@ -26,8 +29,9 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
   const [, navigate] = useLocation();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const tasks = useTasks();
-  const topics = useTopics();
+  const tasks = useActiveTasks();
+  const topics = useActiveTopics();
+  const comments = useSearchComments(query.trim() !== '');
   const today = useToday();
   const me = useSession()?.user.id ?? '';
 
@@ -42,6 +46,9 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
       { kind: 'page' as const, id: 'tasks', label: t('Aufgaben'), href: '/tasks' },
       { kind: 'page' as const, id: 'calendar', label: t('Kalender'), href: '/calendar' },
       { kind: 'page' as const, id: 'topics', label: t('Projekte'), href: '/topics' },
+      { kind: 'page' as const, id: 'templates', label: t('Vorlagen'), href: '/templates' },
+      { kind: 'page' as const, id: 'review', label: t('Wochenrückblick'), href: '/review' },
+      { kind: 'page' as const, id: 'trash', label: t('Zuletzt gelöscht'), href: '/trash' },
       { kind: 'page' as const, id: 'settings', label: t('Einstellungen'), href: '/settings' },
       { kind: 'page' as const, id: 'help', label: t('Hilfe'), href: '/help' },
       { kind: 'page' as const, id: 'keys', label: t('Tastenkürzel'), href: '' },
@@ -49,7 +56,7 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
     const topicItems = topics.map((topic) => ({ kind: 'topic' as const, id: topic.id, label: topic.name, href: `/topics/${topic.id}`, color: topic.color, icon: topic.icon }));
     const topicName = new Map(topics.map((topic) => [topic.id, topic.name]));
     const found = query.trim()
-      ? searchTasks(tasks, { ...DEFAULT_TASK_SEARCH, preset: 'all', text: query }, new Set(topicName.keys()), me, today)
+      ? searchTasks(tasks, { ...DEFAULT_TASK_SEARCH, preset: 'all', text: query }, new Set(topicName.keys()), me, today, comments)
       : { open: [], done: [] };
     const taskItems = [...found.open, ...found.done].map((task) => ({
       kind: 'task' as const,
@@ -59,7 +66,7 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
       done: task.status === 'done',
     }));
     return paletteItems(query, pages, topicItems, taskItems, (title) => t('Neue Aufgabe „{title}“', { title }));
-  }, [query, tasks, topics, me, today]);
+  }, [query, tasks, topics, comments, me, today]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {

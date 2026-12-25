@@ -1,21 +1,25 @@
 import { Link } from 'wouter';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, Check, Lock, Trash2, X } from 'lucide-react';
-import { SHOPPING_SECTIONS, guessSection, isSectionId, language, sectionName, shoppingKey, subtasksOf, type Task, type TaskFields, t } from '@family-tasks/shared';
+import { ArrowLeft, Check, Copy, LayoutTemplate, Lock, SkipForward, Trash2, X } from 'lucide-react';
+import { SHOPPING_SECTIONS, guessSection, isSectionId, language, sectionName, shoppingKey, skipDate, subtasksOf, toLocalDate, type Task, type TaskFields, t } from '@family-tasks/shared';
 import { db } from '../lib/db.ts';
-import { createTask, deleteTask, setShoppingSection, setStatus, updateTask } from '../lib/actions.ts';
+import { createTask, deleteTask, duplicateTask, setShoppingSection, setStatus, updateTask } from '../lib/actions.ts';
 import { tick } from '../lib/tick.ts';
 import { deleteWithUndo } from '../lib/undo-delete.ts';
 import { priorityLabels, statusLabel, formatTimestamp, userName, shownColor } from '../lib/format.ts';
 import { useLabels, useMaps, useSession, useTasks, useTopics, useUsers } from '../lib/hooks.ts';
-import { openTask } from '../lib/ui-state.ts';
+import { openTask, showToast } from '../lib/ui-state.ts';
 import { Segmented } from './common.tsx';
+import { SaveTemplate } from './SaveTemplate.tsx';
 import { ReminderEditor } from './ReminderEditor.tsx';
+import { skipWithUndo } from './PostponeMenu.tsx';
 import { RecurrenceEditor } from './RecurrenceEditor.tsx';
 import { Attachments } from './Attachments.tsx';
 import { Comments } from './Comments.tsx';
 import { History } from './History.tsx';
+import { NoteLinks, PlaceLink } from './RichText.tsx';
+import { TimeField } from './TimeField.tsx';
 import { FlatWaveBand } from './PageHeader.tsx';
 import { HELP_LINKS } from '@family-tasks/shared';
 import { HelpHint } from './Help.tsx';
@@ -45,7 +49,13 @@ function CommitInput({
   id?: string;
 }) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  // A new saved value (from a sync) shows, unless something else is being typed (D-207).
+  const known = useRef(value);
+  useEffect(() => {
+    const before = known.current;
+    known.current = value;
+    setDraft((d) => (d === before ? value : d));
+  }, [value]);
   const area = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = area.current;
@@ -56,12 +66,15 @@ function CommitInput({
   const commit = () => {
     const next = draft.trim();
     if (required && !next) return setDraft(value);
+    setDraft(next);
     if (next !== value) onCommit(next);
   };
+  const unsaved = draft.trim() !== value.trim() || undefined;
   if (grow) {
     return (
       <textarea
         {...rest}
+        data-unsaved={unsaved}
         ref={area}
         className={`input input--grow ${rest.className ?? ''}`}
         value={draft}
@@ -83,6 +96,7 @@ function CommitInput({
     return (
       <textarea
         {...rest}
+        data-unsaved={unsaved}
         className={`input input--area ${rest.className ?? ''}`}
         value={draft}
         disabled={disabled}
@@ -95,6 +109,7 @@ function CommitInput({
   return (
     <input
       {...rest}
+      data-unsaved={unsaved}
       className={`input ${rest.className ?? ''}`}
       value={draft}
       disabled={disabled}
@@ -118,6 +133,8 @@ export function TaskDetail({ id }: { id: string }) {
   const users = useUsers();
   const subtasks = useMemo(() => subtasksOf(tasks, id), [tasks, id]);
   const [newSub, setNewSub] = useState('');
+  const duplicating = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -176,6 +193,31 @@ export function TaskDetail({ id }: { id: string }) {
           </Link>
         )}
         <span className="spacer" />
+        {full && !isSub && (
+          <button
+            className="icon-btn"
+            aria-label={t('Aufgabe duplizieren')}
+            title={t('Aufgabe duplizieren')}
+            onClick={() => {
+              // A double click makes one copy.
+              if (duplicating.current) return;
+              duplicating.current = true;
+              void duplicateTask(task)
+                .then((copy) => {
+                  openTask(copy.id);
+                  showToast(t('Kopie angelegt. Du siehst jetzt die Kopie.'));
+                })
+                .finally(() => (duplicating.current = false));
+            }}
+          >
+            <Copy size={20} />
+          </button>
+        )}
+        {full && !isSub && (
+          <button className="icon-btn" aria-label={t('Als Vorlage speichern')} title={t('Als Vorlage speichern')} onClick={() => setSaving(true)}>
+            <LayoutTemplate size={20} />
+          </button>
+        )}
         {full && (
           <button
             className="icon-btn icon-btn--danger"
@@ -193,6 +235,8 @@ export function TaskDetail({ id }: { id: string }) {
           <X size={20} />
         </button>
       </div>
+
+      {saving && <SaveTemplate name={task.title} tasks={[task]} topicId={topic ? topic.id : null} onClose={() => setSaving(false)} />}
 
       <div className="detail__body">
         <div className="detail__title-row">
@@ -255,22 +299,11 @@ export function TaskDetail({ id }: { id: string }) {
         <div className="field-grid">
           <label className="field">
             <span className="field__label">{t('Datum')}</span>
-            <input
-              type="date"
-              className="input"
-              value={task.due_date ?? ''}
-              onChange={(e) => set({ due_date: e.target.value || null, ...(e.target.value ? {} : { due_time: null }) })}
-            />
+            <TimeField type="date" value={task.due_date} onCommit={(v) => set({ due_date: v, ...(v ? {} : { due_time: null }) })} />
           </label>
           <label className="field">
             <span className="field__label">{t('Uhrzeit')}</span>
-            <input
-              type="time"
-              className="input"
-              value={task.due_time ?? ''}
-              disabled={!task.due_date}
-              onChange={(e) => set({ due_time: e.target.value || null })}
-            />
+            <TimeField value={task.due_time} disabled={!task.due_date} onCommit={(v) => set({ due_time: v })} />
           </label>
           <label className="field">
             <span className="field__label">{t('Dauer (Min.)')}</span>
@@ -285,10 +318,11 @@ export function TaskDetail({ id }: { id: string }) {
               onChange={(e) => set({ duration_min: e.target.value ? Math.max(1, Number(e.target.value)) : null })}
             />
           </label>
-          <label className="field">
+          <div className="field">
             <span className="field__label">{t('Ort')}</span>
-            <CommitInput value={task.location ?? ''} onCommit={(v) => set({ location: v || null })} disabled={!full} maxLength={500} />
-          </label>
+            <CommitInput value={task.location ?? ''} onCommit={(v) => set({ location: v || null })} disabled={!full} maxLength={500} aria-label={t('Ort')} />
+            {task.location && <PlaceLink place={task.location} />}
+          </div>
         </div>
 
         {/* Postponing here is just changing the date above; the server counts it (D-098). */}
@@ -296,7 +330,12 @@ export function TaskDetail({ id }: { id: string }) {
           <p className="hint">{task.postpone_count === 1 ? t('Bisher einmal verschoben') : t('Bisher {n}-mal verschoben', { n: task.postpone_count })}</p>
         )}
 
-        {!isSub && (task.recurrence || full) && <RecurrenceEditor task={task} disabled={!full} onChange={set} />}
+        {!isSub && (task.recurrence || full) && <RecurrenceEditor task={task} disabled={!full} me={me} onChange={set} />}
+        {task.status !== 'done' && skipDate(task, toLocalDate(new Date())) && (
+          <button type="button" className="btn btn--secondary btn--sm detail__skip" onClick={() => void skipWithUndo(task)}>
+            <SkipForward size={16} /> {t('Termin überspringen')}
+          </button>
+        )}
 
         {!isSub && <ReminderEditor task={task} me={session!.user} />}
 
@@ -324,9 +363,10 @@ export function TaskDetail({ id }: { id: string }) {
               >
                 {(task.creator_id === me || task.topic_id === null) && <option value="">{t('Inbox')}</option>}
                 {topicHidden && <option value={task.topic_id!}>{t('Projekt von {name}', { name: creatorName })}</option>}
-                {topics.map((topic) => (
+                {topics.filter((topic) => !topic.archived || topic.id === task.topic_id).map((topic) => (
                   <option key={topic.id} value={topic.id}>
                     {topic.name}
+                    {topic.archived ? ` (${t('Archiv')})` : ''}
                     {topic.shared ? ` (${t('geteilt')})` : ''}
                   </option>
                 ))}
@@ -382,7 +422,7 @@ export function TaskDetail({ id }: { id: string }) {
           </div>
         )}
 
-        <label className="field">
+        <div className="field">
           <span className="field__label">{t('Beschreibung')}</span>
           <CommitInput
             multiline
@@ -391,8 +431,10 @@ export function TaskDetail({ id }: { id: string }) {
             disabled={!full}
             maxLength={4000}
             placeholder={t('Kurze Notiz')}
+            aria-label={t('Beschreibung')}
           />
-        </label>
+          {task.description && <NoteLinks text={task.description} />}
+        </div>
 
         {!isSub && (
           <div className="field">
@@ -417,6 +459,7 @@ export function TaskDetail({ id }: { id: string }) {
               <input
                 className="input"
                 value={newSub}
+                data-unsaved={newSub ? true : undefined}
                 onChange={(e) => setNewSub(e.target.value)}
                 placeholder={t('Unteraufgabe hinzufügen')}
                 aria-label={t('Unteraufgabe hinzufügen')}
@@ -428,7 +471,7 @@ export function TaskDetail({ id }: { id: string }) {
 
         <Attachments task={task} me={me} full={full} users={maps.users} />
 
-        <Comments taskId={task.id} me={me} users={maps.users} />
+        <Comments task={task} root={parent} topic={topic} me={me} users={maps.users} />
 
         {/* Only where others work on it too: in a shared project, or given by or to someone else (D-165). */}
         {(topicHidden ||

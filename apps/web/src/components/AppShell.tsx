@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter';
 import { CalendarDays, CircleHelp, CloudOff, Folder, ListTodo, RefreshCw, Search, Settings, Sun, TriangleAlert, Users } from 'lucide-react';
 import { countInbox, t } from '@family-tasks/shared';
 import { useMemo } from 'react';
-import { useSession, useSyncStatus, useTasks, useTopics } from '../lib/hooks.ts';
+import { useSession, useSyncStatus, useActiveTasks, useActiveTopics } from '../lib/hooks.ts';
 import { sync } from '../lib/sync.ts';
 import { useSelectedTaskId } from '../lib/ui-state.ts';
 import { Logo } from './Logo.tsx';
@@ -63,8 +63,8 @@ export function SyncIndicator() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const session = useSession();
-  const tasks = useTasks();
-  const topics = useTopics();
+  const tasks = useActiveTasks();
+  const topics = useActiveTopics();
   const selected = useSelectedTaskId();
   const [location] = useLocation();
   const me = session?.user.id ?? '';

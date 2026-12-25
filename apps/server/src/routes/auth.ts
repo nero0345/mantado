@@ -1,12 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import type { Platform } from '@family-tasks/shared';
 import type { AppContext } from '../context.ts';
-import { getDummyHash, sha256, verifyPassword } from '../auth/crypto.ts';
+import { getDummyHash, hashPassword, sha256, verifyPassword } from '../auth/crypto.ts';
 import {
   createDevice,
-  createUser,
   deviceToWire,
   findUserByUsername,
+  insertUser,
   revokeDevice,
   rotateDeviceToken,
 } from '../auth/service.ts';
@@ -68,21 +68,17 @@ export async function authRoutes(app: FastifyInstance, ctx: AppContext) {
         .prepare('SELECT * FROM invites WHERE code_hash = ? AND used_at IS NULL AND expires_at > ?')
         .get(sha256(body.code.trim()), new Date(now()).toISOString()) as { id: string; role: 'admin' | 'user' } | undefined;
       if (!invite) throw notFound('invite code invalid or expired');
-      const user = await createUser(
-        db,
-        { username: body.username, display_name: body.display_name, password: body.password, role: invite.role },
-        now,
-      );
-      const result = transaction(db, () => {
+      const passwordHash = await hashPassword(body.password);
+      // Account and redemption in one transaction (D-201): several requests with the same code may
+      // get this far while hashing, and only one of them may leave an account behind.
+      const { user, ...result } = transaction(db, () => {
+        const user = insertUser(db, { username: body.username, display_name: body.display_name, role: invite.role }, passwordHash, now);
         const used = db
           .prepare('UPDATE invites SET used_at = ?, used_by = ? WHERE id = ? AND used_at IS NULL')
           .run(new Date(now()).toISOString(), user.id, invite.id);
-        if (Number(used.changes) !== 1) {
-          // Lost a race with another redemption of the same code.
-          db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
-          throw new HttpError(409, 'conflict', 'invite already used');
-        }
-        return createDevice(db, user.id, body.device_name, body.platform, now);
+        // Lost a race with another redemption, or the invite was withdrawn meanwhile: no account either.
+        if (Number(used.changes) !== 1) throw new HttpError(409, 'conflict', 'invite already used');
+        return { user, ...createDevice(db, user.id, body.device_name, body.platform, now) };
       });
       return reply.status(201).send({ token: result.token, user: userToMe(user, ctx.config.timezone), device: deviceToWire(result.device, result.device.id) });
     },

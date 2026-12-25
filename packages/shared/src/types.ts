@@ -41,8 +41,12 @@ export interface Task {
   creator_id: Uuid;
   assignee_id: Uuid | null;
   recurrence: string | null;
+  /** Recurring tasks: who takes turns, in this order (D-208); fewer than two = nobody does. Optional: older servers do not send it. */
+  rotation_ids?: Uuid[];
   series_id: Uuid | null;
   postpone_count: number;
+  /** Dates of a series that were left out (D-209). Optional: older servers do not send it. */
+  skip_count?: number;
   sort_key: string;
   created_at: Timestamp;
   deleted_at: Timestamp | null;
@@ -66,6 +70,10 @@ export interface Topic {
   shopping_sections: Record<string, string>;
   /** Grouped by department (default); false keeps the order items were added (D-159). */
   shopping_sorted: boolean;
+  /** Items the list had before, newest first, for suggestions (D-210). Optional: older servers do not send it. */
+  shopping_known?: string[];
+  /** Put away by its owner: hidden everywhere but in the archive (D-211). Optional: older servers do not send it. */
+  archived?: boolean;
   sort_key: string;
   created_at: Timestamp;
   deleted_at: Timestamp | null;
@@ -236,7 +244,59 @@ export interface Reminder {
   id: Uuid;
   /** null = my defaults, [] = no reminder. */
   items: ReminderItem[] | null;
+  /** After the last reminder, remind again every so many minutes until the task is done (D-218); null = once. Optional: older servers do not send it. */
+  repeat_min?: number | null;
   seq: number;
+}
+
+/** Subtask of a template (D-217). */
+export interface TemplateSubtask {
+  title: string;
+  description: string | null;
+  /** Days from the day the template is about, 0 = that day, -3 = three days before; null = no date. */
+  day: number | null;
+}
+
+/** Task of a template (D-217). */
+export interface TemplateItem extends TemplateSubtask {
+  due_time: LocalTime | null;
+  location: string | null;
+  priority: number;
+  label_ids: Uuid[];
+  assignee_id: Uuid | null;
+  subtasks: TemplateSubtask[];
+}
+
+/** Tasks to create again later (D-217). Not part of the sync: the apps fetch and keep a copy. */
+export interface Template {
+  id: Uuid;
+  /** Only the owner changes or deletes it. */
+  owner_id: Uuid;
+  name: string;
+  /** Everyone on the server may use it. */
+  shared: boolean;
+  /** Project the tasks go to unless another one is chosen; null = Inbox, or not visible to me. */
+  topic_id: Uuid | null;
+  items: TemplateItem[];
+  updated_at: Timestamp;
+}
+
+export type TemplateInput = Pick<Template, 'name' | 'shared' | 'topic_id' | 'items'>;
+
+/** Something deleted that can still be brought back (D-216). */
+export interface TrashEntry {
+  entity: 'task' | 'topic';
+  id: Uuid;
+  title: string;
+  deleted_at: Timestamp;
+  /** Gone for good at the first cleanup after this. */
+  expires_at: Timestamp;
+  /** Project of a task, task of a subtask; null = none. */
+  context: string | null;
+  /** Subtasks or tasks that come back with it. */
+  count: number;
+  /** Shopping list instead of project. */
+  shopping: boolean;
 }
 
 /**
@@ -289,13 +349,15 @@ export type TaskFields = Partial<
     | 'done_at'
     | 'assignee_id'
     | 'recurrence'
+    | 'rotation_ids'
+    | 'skip_count'
     | 'sort_key'
     | 'deleted_at'
   >
 >;
-export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'icon' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'shopping_sorted' | 'sort_key' | 'deleted_at'>>;
+export type TopicFields = Partial<Pick<Topic, 'name' | 'color' | 'icon' | 'shared' | 'member_ids' | 'shopping' | 'shopping_sections' | 'shopping_sorted' | 'shopping_known' | 'archived' | 'sort_key' | 'deleted_at'>>;
 export type LabelFields = Partial<Pick<Label, 'name' | 'color' | 'deleted_at'>>;
-export type ReminderFields = Partial<Pick<Reminder, 'items'>>;
+export type ReminderFields = Partial<Pick<Reminder, 'items' | 'repeat_min'>>;
 export type CommentFields = Partial<Pick<Comment, 'task_id' | 'body' | 'deleted_at'>>;
 
 export interface EntityFieldsMap {

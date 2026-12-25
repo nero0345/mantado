@@ -5,4 +5,6 @@
     <string name="widget_count">Open tasks</string>
     <string name="widget_count_description">How much is still open today. When all is done, the manta glides through.</string>
     <string name="widget_count_preview_label">2 of 5 done</string>
+    <string name="widget_shopping">Shopping list</string>
+    <string name="widget_shopping_description">A shopping list to tick off</string>
 </resources>

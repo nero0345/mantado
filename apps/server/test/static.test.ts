@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.ts';
@@ -45,6 +46,23 @@ describe('web client delivery', () => {
   it('serves files that were added after startup (rebuild without restart)', async () => {
     fs.writeFileSync(path.join(dir, 'assets', 'app-2.js'), 'console.log(2)');
     expect((await app.inject({ method: 'GET', url: '/assets/app-2.js' })).statusCode).toBe(200);
+  });
+
+  it('compresses what is large enough and leaves the rest alone (D-214)', async () => {
+    const code = `console.log(${JSON.stringify('mantado '.repeat(1000))})`;
+    fs.writeFileSync(path.join(dir, 'assets', 'big.js'), code);
+    const get = (url: string, encoding?: string) => app.inject({ method: 'GET', url, headers: encoding ? { 'accept-encoding': encoding } : {} });
+    const br = await get('/assets/big.js', 'gzip, deflate, br');
+    expect(br.headers['content-encoding']).toBe('br');
+    expect(String(br.headers.vary).toLowerCase()).toContain('accept-encoding');
+    expect(zlib.brotliDecompressSync(br.rawPayload).toString()).toBe(code);
+    const gzip = await get('/assets/big.js', 'gzip');
+    expect(gzip.headers['content-encoding']).toBe('gzip');
+    expect(zlib.gunzipSync(gzip.rawPayload).toString()).toBe(code);
+    const plain = await get('/assets/big.js');
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.body).toBe(code);
+    expect((await get('/assets/app-1.js', 'gzip')).headers['content-encoding']).toBeUndefined();
   });
 
   it('sends security headers without forcing HTTPS upgrades (LAN access over HTTP)', async () => {

@@ -6,6 +6,12 @@ data class StartView(val overdue: List<Task>, val today: List<Task>, val tomorro
 
 enum class StartScope { MINE, DELEGATED }
 
+/** Without the tasks of archived projects (D-211), which only show in the project itself. */
+fun withoutArchived(tasks: List<Task>, topics: Iterable<Topic>): List<Task> {
+    val archived = topics.filter { it.archived && it.deletedAt == null }.map { it.id }.toSet()
+    return if (archived.isEmpty()) tasks else tasks.filter { it.topicId !in archived }
+}
+
 /** Top-level, not deleted. */
 fun isListable(task: Task): Boolean = task.parentId == null && task.deletedAt == null
 

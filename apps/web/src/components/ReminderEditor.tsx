@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { X } from 'lucide-react';
-import { describeDue, epochToZoned, isDelegatedByMe, isRelevantForMe, reminderPrefsOf, remindersForTask, type Me, type ReminderItem, type Task, t } from '@family-tasks/shared';
+import { describeDue, epochToZoned, REPEAT_OPTIONS, isDelegatedByMe, isRelevantForMe, reminderPrefsOf, remindersForTask, type Me, type ReminderItem, type Task, t } from '@family-tasks/shared';
 import { setReminders } from '../lib/actions.ts';
 import { db } from '../lib/db.ts';
 import { householdTimeZone } from '../lib/notifications.ts';
@@ -52,6 +52,7 @@ function defaultText(task: Task, me: Me): string {
 export function ReminderEditor({ task, me }: { task: Task; me: Me }) {
   const record = useLiveQuery(() => db.reminders.get(task.id), [task.id]);
   const items = record?.items ?? null;
+  const repeat = record?.repeat_min ?? null;
   const mode: Mode = items === null ? 'default' : items.length === 0 ? 'none' : 'custom';
   const [customOpen, setCustomOpen] = useState(false);
   const [at, setAt] = useState('');
@@ -66,7 +67,7 @@ export function ReminderEditor({ task, me }: { task: Task; me: Me }) {
     return describeDue({ due_date: z.date, due_time: z.time }, now, tz);
   }, [task, items, me, tz]);
 
-  const write = (value: ReminderItem[] | null) => void setReminders(task.id, value);
+  const write = (value: ReminderItem[] | null) => void setReminders(task.id, { items: value });
   const offsets = (items ?? []).filter((i): i is { offset_min: number } => 'offset_min' in i).map((i) => i.offset_min);
   const fixed = (items ?? []).filter((i): i is { at: string } => 'at' in i);
 
@@ -141,6 +142,19 @@ export function ReminderEditor({ task, me }: { task: Task; me: Me }) {
             </button>
           </div>
         </div>
+      )}
+      {mode !== 'none' && (
+        <label className="field field--inline">
+          <span className="hint">{t('Wiederholen, bis erledigt')}</span>
+          <select className="input input--inline input--compact" value={repeat ?? ''} onChange={(e) => void setReminders(task.id, { repeat_min: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">{t('Nein')}</option>
+            {[...new Set([...REPEAT_OPTIONS, ...(repeat ? [repeat] : [])])].map((min) => (
+              <option key={min} value={min}>
+                {t('alle {n} Minuten', { n: min })}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       {next && <p className="hint">{t('Nächste Erinnerung: {time} Uhr', { time: next })}</p>}
     </div>

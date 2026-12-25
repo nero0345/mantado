@@ -295,13 +295,7 @@ function ReminderDefaults() {
         </label>
         <label className="field">
           <span className="field__label">{t('um')}</span>
-          <input
-            type="time"
-            className="input"
-            disabled={allDayOff}
-            value={prefs.allday_reminder_time ?? ''}
-            onChange={(e) => e.target.value && void save({ allday_reminder_time: e.target.value })}
-          />
+          <TimeField required disabled={allDayOff} value={prefs.allday_reminder_time} onCommit={(v) => v && void save({ allday_reminder_time: v })} />
         </label>
       </div>
     </div>
@@ -336,7 +330,7 @@ function DailySummary() {
         <div className="form-row notify-fields">
           <label className="field">
             <span className="field__label">{t('um')}</span>
-            <input type="time" className="input" value={time} onChange={(e) => e.target.value && void save(e.target.value)} />
+            <TimeField required value={time} onCommit={(v) => v && void save(v)} />
           </label>
         </div>
       )}

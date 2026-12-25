@@ -6,6 +6,52 @@
       "title": { "de": "Tipps", "en": "Tips" },
       "items": [
         {
+          "id": "tip-templates",
+          "title": { "de": "Immer dieselben Aufgaben?", "en": "Always the same tasks?" },
+          "body": {
+            "de": "Was sich wiederholt, aber keinen festen Rhythmus hat, etwa „Urlaub packen“, speicherst du mit „Als Vorlage speichern“ und startest es später für ein neues Datum.",
+            "en": "Things that come back without a fixed rhythm, such as “Pack for the holiday”, can be kept with “Save as template” and started for a new date later."
+          },
+          "more": "templates"
+        },
+        {
+          "id": "tip-repeat",
+          "title": { "de": "Damit nichts untergeht", "en": "So nothing slips by" },
+          "body": {
+            "de": "Eine Erinnerung kann sich melden, bis die Aufgabe erledigt ist: In den Details unter „Meine Erinnerung“ bei „Wiederholen, bis erledigt“ einen Abstand wählen.",
+            "en": "A reminder can keep coming until the task is done: in the details under “My reminder”, choose an interval at “Repeat until done”."
+          },
+          "more": "repeat-reminder"
+        },
+        {
+          "id": "tip-rotation",
+          "title": { "de": "Wer ist diesmal dran?", "en": "Whose turn is it?" },
+          "body": {
+            "de": "Wiederkehrende Aufgaben können reihum gehen: In den Details unter „Reihum zuweisen“ die Personen antippen, dann bekommt nach dem Abhaken die nächste die Aufgabe.",
+            "en": "Repeating tasks can rotate: tap the people under “Take turns” in the details, and after ticking off, the next one gets the task."
+          },
+          "more": "rotation"
+        },
+        {
+          "id": "tip-skip",
+          "title": { "de": "Diesmal nicht", "en": "Not this time" },
+          "body": {
+            "de": "Fällt ein Termin einer Serie aus, tippe auf „Termin überspringen“. Die Aufgabe springt weiter, ohne als erledigt oder verschoben zu zählen.",
+            "en": "If a date of a series is dropped, tap “Skip this date”. The task moves on without counting as done or postponed."
+          },
+          "more": "recurrence"
+        },
+        {
+          "id": "tip-shopping-widget",
+          "title": { "de": "Einkaufsliste auf dem Startbildschirm", "en": "Shopping list on the home screen" },
+          "body": {
+            "de": "Das Widget „Einkaufsliste“ zeigt deine Liste, ohne die App zu öffnen. Ein Tipp auf einen Eintrag hakt ihn ab.",
+            "en": "The “Shopping list” widget shows your list without opening the app. Tap an item to tick it off."
+          },
+          "platforms": ["android"],
+          "more": "widgets"
+        },
+        {
           "id": "tip-quick-add",
           "title": { "de": "Datum gleich mittippen", "en": "Type the date along" },
           "body": {
@@ -63,6 +109,15 @@
           },
           "platforms": ["web", "desktop"],
           "more": "shortcuts"
+        },
+        {
+          "id": "tip-mention",
+          "title": { "de": "Jemanden ansprechen", "en": "Address someone" },
+          "body": {
+            "de": "Tipp in einem Kommentar @ und wähle eine Person aus. Sie bekommt einen Hinweis, auch wenn sie mit der Aufgabe sonst nichts zu tun hat.",
+            "en": "Type @ in a comment and pick a person. They get a notice even if they have nothing else to do with the task."
+          },
+          "more": "mention"
         },
         {
           "id": "tip-app-icon",
@@ -153,11 +208,75 @@
           }
         },
         {
+          "id": "archive",
+          "title": { "de": "Projekte archivieren", "en": "Archive projects" },
+          "body": {
+            "de": "Ein fertiges Projekt musst du nicht löschen. Öffne „Projekt bearbeiten“ und tippe auf „Archivieren“. Es verschwindet mit seinen Aufgaben aus Start, Kalender, Aufgaben, Suche und Widgets, und niemand wird mehr daran erinnert.\n\nUnter „Projekte“ steht es ganz unten im Archiv. Dort kannst du es ansehen und zurückholen. Archivieren kann nur, wem das Projekt gehört, und es gilt für alle Mitglieder. Wer nur eine einzelne Aufgabe daraus bekommen hat, ohne Mitglied zu sein, behält sie.",
+            "en": "There is no need to delete a finished project. Open “Edit project” and tap “Archive”. It disappears along with its tasks from Home, calendar, Tasks, search and widgets, and nobody is reminded of them any more.\n\nUnder “Projects” it sits at the very bottom in the archive. You can look at it there and bring it back. Only the project's owner can archive it, and it applies to all members. Anyone who was given a single task from it without being a member keeps that task."
+          }
+        },
+        {
+          "id": "shopping-suggest",
+          "title": { "de": "Vorschläge auf der Einkaufsliste", "en": "Suggestions on the shopping list" },
+          "body": {
+            "de": "Beim Tippen schlägt Mantado vor, was schon einmal auf dieser Liste stand: „Mi“ bringt zum Beispiel „Milch“, „2 Mi“ gleich „2× Milch“. Ein Tipp setzt den Eintrag auf die Liste.\n\nGemerkt wird ein Name, wenn du „Erledigte entfernen“ benutzt, für jede Liste getrennt und für alle Mitglieder. Steht etwas noch offen auf der Liste, sagt Mantado das. Legst du es trotzdem an, erhöht sich die Anzahl.",
+            "en": "While you type, Mantado suggests what was on this list before: “Mi” brings up “Milk”, for example, and “2 Mi” gives “2× Milk” right away. One tap puts the item on the list.\n\nA name is remembered when you use “Remove done items”, separately for each list and for all its members. If something is still open on the list, Mantado says so. If you add it anyway, the count goes up."
+          }
+        },
+        {
           "id": "delegate",
           "title": { "de": "Aufgaben an andere geben", "en": "Give tasks to others" },
           "body": {
             "de": "In den Details einer Aufgabe wählst du unter „Zuständig“, wer sie erledigen soll. Die Person sieht sie dann unter „Meine“ und wird daran erinnert, auch wenn sie das Projekt selbst nicht sehen kann. Du findest die Aufgabe unter „Delegiert“.\n\nWer zuständig ist, kann Status, Datum, Uhrzeit und Unteraufgaben ändern. Hinweise auf Änderungen bekommt nur, wer die Aufgabe erledigen soll.\n\nIn den Einstellungen legst du unter „Neue Aufgaben zuweisen“ fest, an wen neue Aufgaben gehen, wenn du nichts anderes wählst.",
             "en": "In a task's details you choose under \"Assignee\" who is to do it. That person then sees it under \"Mine\" and gets reminded, even without seeing the project itself. You find the task under \"Delegated\".\n\nThe assignee can change status, date, time and subtasks. Only the person who is to do a task gets notices about changes.\n\nIn the settings, \"Assign new tasks\" sets who new tasks go to unless you pick someone else."
+          }
+        },
+        {
+          "id": "mention",
+          "title": { "de": "Kommentare und @-Erwähnungen", "en": "Comments and @ mentions" },
+          "body": {
+            "de": "Einen Hinweis auf einen neuen Kommentar bekommen die Zuständigen, wer die Aufgabe angelegt hat und wer schon kommentiert hat. Alle anderen erreichst du mit @: Tipp @ und die ersten Buchstaben des Namens und wähle die Person aus. Vorgeschlagen wird nur, wer die Aufgabe sehen kann.\n\nEine Erwähnung, die du erst beim Bearbeiten eines Kommentars ergänzt, löst keinen Hinweis aus.",
+            "en": "The assignee, whoever created the task and everyone who has already commented get a notice about a new comment. You reach everyone else with @: type @ and the first letters of the name and pick the person. Only people who can see the task are suggested.\n\nA mention you add while editing a comment sends no notice."
+          }
+        },
+        {
+          "id": "links",
+          "title": { "de": "Links und Orte öffnen", "en": "Open links and places" },
+          "body": {
+            "de": "Internetadressen in Kommentaren kannst du antippen. Stehen welche in der Beschreibung einer Aufgabe, erscheinen sie darunter noch einmal zum Antippen.\n\nHat eine Aufgabe einen Ort, öffnet „In Karten öffnen“ ihn in der Karten-App des Handys, am Computer bei OpenStreetMap. Der Ort geht erst mit diesem Tipp an die Karten-App. Steht im Feld ein Link, etwa zu einer Videokonferenz, öffnet sich dieser.",
+            "en": "You can tap web addresses in comments. If a task's description contains any, they appear once more below it for tapping.\n\nIf a task has a location, “Open in maps” opens it in the phone's maps app, on the computer on OpenStreetMap. The location only goes to the maps app with that tap. If the field contains a link, for example to a video call, that link opens."
+          }
+        },
+        {
+          "id": "duplicate",
+          "title": { "de": "Eine Aufgabe duplizieren", "en": "Duplicate a task" },
+          "body": {
+            "de": "In den Details legt „Aufgabe duplizieren“ eine Kopie an und öffnet sie. Übernommen werden alle Angaben, die Unteraufgaben (wieder offen) und deine Erinnerungen. Kommentare, Anhänge und Verlauf bleiben beim Original.",
+            "en": "In the details, “Duplicate task” creates a copy and opens it. It takes over all fields, the subtasks (open again) and your reminders. Comments, attachments and history stay with the original."
+          }
+        },
+        {
+          "id": "templates",
+          "title": { "de": "Vorlagen", "en": "Templates" },
+          "body": {
+            "de": "Manches läuft immer gleich ab, nur an einem anderen Tag: Koffer packen, Kindergeburtstag, Winterreifen. Tippe in einer Aufgabe oder in einem Projekt auf „Als Vorlage speichern“. In die Vorlage kommen Titel, Notizen, Unteraufgaben, Labels, Priorität und Zuständige. Serien, Erinnerungen, Kommentare und Anhänge bleiben draußen.\n\nTermine merkt sich die Vorlage als Abstand zum letzten Datum. Ist der Geburtstag am Samstag und der Kuchen am Freitag dran, dann liegt der Kuchen auch beim nächsten Mal einen Tag davor.\n\nUnter Projekte › Vorlagen startest du sie: Tag wählen, Ziel wählen, fertig. Was dann schon in der Vergangenheit läge, landet auf heute. Dort benennst du eigene Vorlagen auch um, nimmst Aufgaben heraus oder löschst sie. Freigegebene Vorlagen dürfen alle auf dem Server starten, ändern kann sie nur, wem sie gehören.",
+            "en": "Some things always go the same way, just on another day: packing, a birthday party, winter tyres. Tap “Save as template” in a task or a project. The template takes titles, notes, subtasks, labels, priority and assignees. Series, reminders, comments and attachments stay out.\n\nDates are kept as the distance to the last date. If the party is on Saturday and the cake is due on Friday, the cake is a day earlier next time, too.\n\nStart a template under Projects › Templates: choose a day, choose where it goes, done. Whatever would already be in the past lands on today. There you also rename your templates, take tasks out or delete them. Everyone on the server may start a shared template, only its owner can change it."
+          }
+        },
+        {
+          "id": "trash",
+          "title": { "de": "Gelöschtes zurückholen", "en": "Bring back what was deleted" },
+          "body": {
+            "de": "Direkt nach dem Löschen hilft „Rückgängig“ unten am Bildschirm. Später findest du Aufgaben und Projekte unter Aufgaben › „Zuletzt gelöscht“. „Zurückholen“ bringt sie mit ihren Unteraufgaben, Kommentaren und Anhängen zurück, ein Projekt auch mit den Aufgaben, die seitdem niemand verschoben hat.\n\nNormalerweise hebt der Server Gelöschtes 30 Tage auf. Du siehst dort Aufgaben, die du selbst löschen dürftest, und deine eigenen Projekte. Abgehakte Einträge von Einkaufslisten fehlen, damit die Liste übersichtlich bleibt.\n\nDas braucht eine Verbindung zum Server. In der Android-App ohne Server bleibt nur „Rückgängig“.",
+            "en": "Right after deleting, “Undo” at the bottom of the screen helps. Later you find tasks and projects under Tasks › “Recently deleted”. “Bring back” returns them with their subtasks, comments and attachments, a project also with the tasks nobody has moved since.\n\nThe server normally keeps deleted things for 30 days. You see tasks you would be allowed to delete, and your own projects. Ticked-off shopping items are left out to keep the list short.\n\nThis needs a connection to the server. In the Android app without a server there is only “Undo”."
+          }
+        },
+        {
+          "id": "review",
+          "title": { "de": "Wochenrückblick", "en": "Week in review" },
+          "body": {
+            "de": "Auf „Heute“ öffnet das Balkensymbol oben den Wochenrückblick. Er zeigt, wie viel an welchem Tag erledigt wurde, was liegen geblieben ist und was schon dreimal oder öfter verschoben wurde. Mit den Pfeilen blätterst du in frühere Wochen.\n\n„Meine“ zeigt nur, was du selbst zu tun hast, „Alle“ alles, was du sehen darfst. Wer wie viel geschafft hat, wird nirgends verglichen. Gerechnet wird auf deinem Gerät. Einträge von Einkaufslisten zählen nicht mit.",
+            "en": "On “Today”, the bar symbol at the top opens the week in review. It shows how much was done on which day, what was left over and what has been postponed three times or more. The arrows take you to earlier weeks.\n\n“Mine” shows only what is yours to do, “All” everything you may see. Nobody is compared with anybody. It is worked out on your device. Shopping list items do not count."
           }
         },
         {
@@ -172,8 +291,16 @@
           "id": "recurrence",
           "title": { "de": "Wiederkehrende Aufgaben", "en": "Repeating tasks" },
           "body": {
-            "de": "In den Details unter „Wiederholung“: täglich, wöchentlich an bestimmten Wochentagen, monatlich (an einem Tag im Monat, am zweiten Dienstag, am letzten Tag …) oder jährlich, jeweils auch „alle 2“, „alle 3“ und so weiter. Auf Wunsch endet die Serie an einem Datum.\n\nNormalerweise zählt Mantado vom Fälligkeitsdatum weiter: Der Müll bleibt am Dienstag, auch wenn er einmal erst am Mittwoch rausging. Mit „ab dem Tag des Erledigens zählen“ zählt es vom Abhaken an, gut für Dinge wie „alle 4 Wochen die Pflanzen düngen“.\n\nBeim Abhaken springt die Aufgabe auf den nächsten Termin. Unter der Auswahl steht, wann das ist.",
-            "en": "In the details under \"Repeat\": daily, weekly on chosen weekdays, monthly (on a day of the month, on the second Tuesday, on the last day …) or yearly, each also \"every 2\", \"every 3\" and so on. If you like, the series ends on a date.\n\nNormally Mantado counts on from the due date: the bins stay on Tuesday even if they once went out on Wednesday. With \"count from the day it is done\" it counts from the tick instead, good for things like \"feed the plants every 4 weeks\".\n\nWhen ticked off, the task jumps to its next date. The line under the choice says when that is."
+            "de": "In den Details unter „Wiederholung“: täglich, wöchentlich an bestimmten Wochentagen, monatlich (an einem Tag im Monat, am zweiten Dienstag, am letzten Tag …) oder jährlich, jeweils auch „alle 2“, „alle 3“ und so weiter. Auf Wunsch endet die Serie an einem Datum.\n\nNormalerweise zählt Mantado vom Fälligkeitsdatum weiter: Der Müll bleibt am Dienstag, auch wenn er einmal erst am Mittwoch rausging. Mit „ab dem Tag des Erledigens zählen“ zählt es vom Abhaken an, gut für Dinge wie „alle 4 Wochen die Pflanzen düngen“.\n\nBeim Abhaken springt die Aufgabe auf den nächsten Termin. Unter der Auswahl steht, wann das ist.\n\nFällt ein Termin aus, etwa im Urlaub, tippe auf „Termin überspringen“ in den Details oder beim Verschieben. Die Aufgabe springt auf den nächsten Termin, gilt aber weder als erledigt noch als verschoben.",
+            "en": "In the details under \"Repeat\": daily, weekly on chosen weekdays, monthly (on a day of the month, on the second Tuesday, on the last day …) or yearly, each also \"every 2\", \"every 3\" and so on. If you like, the series ends on a date.\n\nNormally Mantado counts on from the due date: the bins stay on Tuesday even if they once went out on Wednesday. With \"count from the day it is done\" it counts from the tick instead, good for things like \"feed the plants every 4 weeks\".\n\nWhen ticked off, the task jumps to its next date. The line under the choice says when that is.\n\nIf a date is dropped, during a holiday for example, tap \"Skip this date\" in the details or in the postpone menu. The task jumps to its next date but counts neither as done nor as postponed."
+          }
+        },
+        {
+          "id": "rotation",
+          "title": { "de": "Reihum: Wer ist dran?", "en": "Taking turns" },
+          "body": {
+            "de": "Bei wiederkehrenden Aufgaben kann Mantado die Zuständigen abwechseln, zum Beispiel beim Müll oder beim Bad. Tippe dazu in den Details unter „Reihum zuweisen“ die Personen in der Reihenfolge an, in der sie dran sind.\n\nNach dem Abhaken bekommt die nächste Person die Aufgabe und eine Benachrichtigung, dass sie an der Reihe ist. Es zählt, wem die Aufgabe gehört, nicht wer sie abgehakt hat. Willst du jemanden vorziehen, ändere einfach „Zuständig“; danach geht es von dort weiter. Deaktivierte Konten werden übergangen.",
+            "en": "For repeating tasks Mantado can rotate who is responsible, for example for the bins or the bathroom. In the details under “Take turns”, tap the people in the order in which it is their turn.\n\nAfter the task is ticked off, the next person gets it along with a notification that it is their turn. What counts is whose task it was, not who ticked it off. To move someone ahead, simply change “Assignee”; it continues from there. Disabled accounts are passed over."
           }
         },
         {
@@ -188,8 +315,8 @@
           "id": "search",
           "title": { "de": "Suchen und filtern", "en": "Search and filter" },
           "body": {
-            "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort und Unteraufgaben; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer und werden in den Einstellungen verwaltet.",
-            "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location and subtasks; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for all users and are managed in the settings."
+            "de": "Unter „Aufgaben“ stehen Schnellfilter (Inbox, Alle, Überfällig, Mir zugewiesen, In Arbeit, Erledigt) und das Suchfeld. Gesucht wird in Titel, Notiz, Ort, Unteraufgaben und Kommentaren; mehrere Wörter müssen alle vorkommen. Dazu lässt sich nach Projekt, Label, Zuständigen und Datum filtern.\n\nLabels markieren Aufgaben quer über alle Projekte, zum Beispiel „Einkauf“ oder „Telefonat“. Sie gelten für alle Nutzer und werden in den Einstellungen verwaltet.",
+            "en": "Under \"Tasks\" you find quick filters (Inbox, All, Overdue, Assigned to me, In progress, Done) and the search field. It searches title, note, location, subtasks and comments; with several words, all of them must appear. You can also filter by project, label, assignee and date.\n\nLabels mark tasks across all projects, for example \"Shopping\" or \"Phone call\". They are the same for all users and are managed in the settings."
           }
         },
         {
@@ -255,11 +382,20 @@
           "platforms": ["android"]
         },
         {
+          "id": "app-lock",
+          "title": { "de": "App-Sperre", "en": "App lock" },
+          "body": {
+            "de": "Unter Mehr → App-Sperre stellst du ein, dass Mantado beim Öffnen nach Fingerabdruck, Gesicht oder der Displaysperre fragt. Die App sperrt sich, wenn du länger als eine Minute weg warst. In der Übersicht der letzten Apps ist ihr Inhalt dann nicht zu sehen.\n\nWidgets, Benachrichtigungen und die Uhr zeigen Aufgaben weiterhin an. Wer das nicht möchte, entfernt das Widget und blendet Benachrichtigungen auf dem Sperrbildschirm in den Android-Einstellungen aus.",
+            "en": "Under More → App lock you make Mantado ask for fingerprint, face or the screen lock when it is opened. The app locks after you have been away for more than a minute. Its content is then hidden in the overview of recent apps.\n\nWidgets, notifications and the watch still show tasks. If you do not want that, remove the widget and hide notifications on the lock screen in the Android settings."
+          },
+          "platforms": ["android"]
+        },
+        {
           "id": "widgets",
           "title": { "de": "Widgets und Kachel", "en": "Widgets and tile" },
           "body": {
-            "de": "Lange auf den Startbildschirm drücken, „Widgets“ wählen und bei Mantado eines aufziehen:\n\n- „Heute“ zeigt Überfälliges und Heutiges. Der Kreis hakt ab, der Titel öffnet, Mikrofon und Plus legen eine Aufgabe an.\n- „Offene Aufgaben“ ist klein: ein Ring mit der Zahl der offenen Aufgaben, der sich beim Abhaken füllt.\n\nDie Kachel „Neue Aufgabe“ legst du über das Stiftsymbol der Schnelleinstellungen an.",
-            "en": "Long-press the home screen, choose \"Widgets\" and drag one of Mantado's out:\n\n- \"Today\" shows what is overdue and due today. The circle ticks off, the title opens, microphone and plus add a task.\n- \"Open tasks\" is small: a ring with the number of open tasks that fills as you tick them off.\n\nAdd the \"New task\" tile through the pencil icon of the quick settings."
+            "de": "Lange auf den Startbildschirm drücken, „Widgets“ wählen und bei Mantado eines aufziehen:\n\n- „Heute“ zeigt Überfälliges und Heutiges. Der Kreis hakt ab, der Titel öffnet, Mikrofon und Plus legen eine Aufgabe an.\n- „Offene Aufgaben“ ist klein: ein Ring mit der Zahl der offenen Aufgaben, der sich beim Abhaken füllt.\n- „Einkaufsliste“ zeigt eine Liste, die du beim Aufziehen auswählst. Ein Tipp auf einen Eintrag hakt ihn ab, das Plus legt etwas dazu. Eine andere Liste wählst du, indem du lange auf das Widget drückst und es neu einrichtest.\n\nDie Kachel „Neue Aufgabe“ legst du über das Stiftsymbol der Schnelleinstellungen an.",
+            "en": "Long-press the home screen, choose \"Widgets\" and drag one of Mantado's out:\n\n- \"Today\" shows what is overdue and due today. The circle ticks off, the title opens, microphone and plus add a task.\n- \"Open tasks\" is small: a ring with the number of open tasks that fills as you tick them off.\n- \"Shopping list\" shows one list, which you choose when you add it. Tap an item to tick it off, the plus adds one. To choose another list, long-press the widget and set it up again.\n\nAdd the \"New task\" tile through the pencil icon of the quick settings."
           },
           "platforms": ["android"]
         },
@@ -278,6 +414,15 @@
           "body": {
             "de": "Über HTTPS lässt sich Mantado wie eine App installieren. Es öffnet sich dann in einem eigenen Fenster, startet schneller und funktioniert offline.\n\n- Chrome und Edge: das Installationssymbol in der Adressleiste oder Menü → „Mantado installieren“.\n- Safari auf iPhone und iPad: Teilen-Knopf → „Zum Home-Bildschirm“.\n- Safari auf dem Mac: Ablage → „Zum Dock hinzufügen“.\n- Firefox am Computer kann Web-Apps nicht installieren, Mantado läuft dort als normaler Tab.",
             "en": "Over HTTPS Mantado can be installed like an app. It then opens in its own window, starts faster and works offline.\n\n- Chrome and Edge: the install icon in the address bar or menu → \"Install Mantado\".\n- Safari on iPhone and iPad: share button → \"Add to Home Screen\".\n- Safari on the Mac: File → \"Add to Dock\".\n- Firefox on the computer cannot install web apps; Mantado runs there as a normal tab."
+          },
+          "platforms": ["web"]
+        },
+        {
+          "id": "share-web",
+          "title": { "de": "Aus anderen Apps teilen", "en": "Share from other apps" },
+          "body": {
+            "de": "Ist Mantado über Chrome oder Edge als App installiert, steht es im Teilen-Menü des Geräts. Texte, Links, Bilder und PDF-Dateien öffnen sich in Mantado als Vorschlag für eine neue Aufgabe. Sie entsteht erst, wenn du auf „Speichern“ tippst, und landet in der Inbox.\n\nSafari und Firefox bieten Web-Apps im Teilen-Menü nicht an. War Mantado schon installiert, kann es einen Tag dauern, bis der Eintrag erscheint.",
+            "en": "If Mantado is installed as an app through Chrome or Edge, it appears in the device's share menu. Texts, links, images and PDF files open in Mantado as a suggestion for a new task. It is only created when you tap “Save”, and goes into the Inbox.\n\nSafari and Firefox do not offer web apps in the share menu. If Mantado was already installed, it can take a day until the entry appears."
           },
           "platforms": ["web"]
         },
@@ -310,6 +455,14 @@
           "body": {
             "de": "Unter „Meine Standard-Erinnerungen“ in den Einstellungen legst du fest, wann du an Aufgaben erinnert wirst. Neue Konten bekommen 15 Minuten vor Aufgaben mit Uhrzeit und bei ganztägigen Aufgaben den Vortag um 12 Uhr. In jeder Aufgabe lässt sich das ändern.\n\nEine Erinnerung bietet „Erledigt“ und „Morgen“ an. Ist eine Aufgabe auf einem Gerät erledigt oder verschoben, verschwindet die Erinnerung auf den anderen.",
             "en": "Under \"My default reminders\" in the settings you set when you are reminded of tasks. New accounts get 15 minutes before tasks with a time and, for all-day tasks, the day before at noon. Every task can change that.\n\nA reminder offers \"Done\" and \"Tomorrow\". Once a task is done or postponed on one device, the reminder disappears on the others."
+          }
+        },
+        {
+          "id": "repeat-reminder",
+          "title": { "de": "Erinnern, bis es erledigt ist", "en": "Remind until it is done" },
+          "body": {
+            "de": "Für Dinge, die nicht untergehen dürfen, etwa Tabletten: Stelle in den Details unter „Meine Erinnerung“ bei „Wiederholen, bis erledigt“ einen Abstand zwischen 10 und 60 Minuten ein. Nach der letzten Erinnerung meldet sich Mantado dann immer wieder, bis die Aufgabe erledigt oder verschoben ist, höchstens zwölf Stunden lang.\n\nIn der Ruhezeit bleibt es still. Nach „1 Std. später“ meldet sich Mantado auf diesem Gerät eine Stunde lang nicht. Die Uhr allein, ohne Handy in der Nähe, erinnert nur einmal.",
+            "en": "For things that must not slip by, such as pills: in the details under “My reminder”, set an interval between 10 and 60 minutes at “Repeat until done”. After the last reminder Mantado then keeps coming back until the task is done or postponed, for twelve hours at most.\n\nIt stays silent during quiet hours. After “1 hr later” Mantado leaves you alone on this device for an hour. The watch on its own, without the phone nearby, reminds only once."
           }
         },
         {

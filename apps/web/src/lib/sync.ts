@@ -4,6 +4,7 @@ import { SyncClient, type ChangeResult, type SyncRequest, type SyncResponse } fr
 import { api, ApiRequestError, NetworkError } from './api.ts';
 import { apiUrl } from './platform.ts';
 import { processFiles } from './attachments.ts';
+import { readShared, storeShared } from './shared-in.ts';
 import { db, storage } from './db.ts';
 import { getSession, nodeId } from './session.ts';
 
@@ -133,7 +134,10 @@ class SyncManager {
    */
   async claimFor(userId: string): Promise<void> {
     const owner = (await db.meta.get(OWNER_KEY))?.value;
+    // Shared with the app while nobody was signed in (D-206): it waits for whoever signs in now.
+    const shared = owner === undefined ? await readShared() : null;
     if (owner !== userId) await this.reset();
+    if (shared) await storeShared(shared);
     await db.meta.put({ key: OWNER_KEY, value: userId });
   }
 

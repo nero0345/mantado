@@ -90,7 +90,7 @@ export async function appRoutes(app: FastifyInstance, ctx: AppContext) {
       return current().release;
     });
 
-    app.get(`/apps/${platform}/download`, { config: { public: true } }, async (_request, reply) => {
+    app.get(`/apps/${platform}/download`, { config: { public: true }, compress: false }, async (_request, reply) => {
       const { file, release } = current();
       return reply
         .header('Content-Type', 'application/vnd.android.package-archive')

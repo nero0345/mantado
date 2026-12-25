@@ -38,6 +38,7 @@ Ein Push-Dienst von Google ist nicht beteiligt.
 
 - **Widget „Heute“:** zeigt, was überfällig und heute fällig ist. Tipp auf den Kreis hakt ab, Tipp auf den Titel öffnet, das Plus legt eine Aufgabe an. Ist nichts mehr offen, döst dort der Manta.
 - **Widget „Offene Aufgaben“:** klein, ab 1×1, im Blau der App. Ein Ring füllt sich mit dem, was heute erledigt ist, in der Mitte steht die Zahl der offenen Aufgaben, daneben „2 von 5 geschafft“ und, wenn nötig, „1 überfällig“. Ist alles geschafft, schließt sich der Ring und dein Manta gleitet hindurch. Antippen öffnet „Heute“.
+- **Widget „Einkaufsliste“:** zeigt die offenen Einträge einer Liste. Welche, fragt Mantado beim Platzieren, mit langem Druck auf das Widget lässt es sich ändern. Tipp auf einen Eintrag hakt ab, das Plus öffnet die Liste mit dem Cursor im Feld.
 - **Kachel „Neue Aufgabe“** in den Schnelleinstellungen: öffnet von überall die Schnellerfassung.
 - **Verknüpfungen:** langes Drücken auf das App-Symbol zeigt „Neue Aufgabe“ und „Heute“.
 - **Teilen an Mantado:** Texte, Links, Fotos und Dateien aus anderen Apps werden eine Aufgabe in der Inbox, Dateien hängen daran.

@@ -23,6 +23,12 @@ async function load(id: string, version: string): Promise<string | null> {
   return URL.createObjectURL(await res.blob());
 }
 
+/** Signing out: the faces belong to the account, too (D-207). */
+export async function clearAvatars(): Promise<void> {
+  urls.clear();
+  if (typeof caches !== 'undefined') await caches.delete(CACHE).catch(() => false);
+}
+
 /** Blob URL of the photo, or null while loading, without a photo or when it cannot be fetched. */
 export function avatarUrl(id: string, version: string): Promise<string | null> {
   const key = `${id}:${version}`;

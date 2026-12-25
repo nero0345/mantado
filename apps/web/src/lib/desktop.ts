@@ -70,6 +70,11 @@ export async function setDesktopLanguage(lang: Lang): Promise<void> {
   await invoke('set_language', { lang });
 }
 
+/** Opens a link in the default browser; the window of the app stays where it is (D-202). */
+export async function openInBrowser(url: string): Promise<void> {
+  await invoke('open_link', { url });
+}
+
 const AUTOSTART_KEY = 'mantado.autostart.init';
 
 /** First start: start with the computer, as the concept asks. The setting can switch it off. */

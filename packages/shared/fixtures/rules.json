@@ -979,6 +979,38 @@
       ]
     },
     "search": {
+      "comments": [
+        {
+          "id": "c1",
+          "task_id": "10000000-0000-4000-8000-000000000001",
+          "body": "Schlüssel liegt beim Nachbarn",
+          "deleted_at": null,
+          "author_id": "00000000-0000-4000-8000-00000000000a",
+          "created_at": "2026-11-19T10:00:00.000Z",
+          "edited_at": null,
+          "seq": 1
+        },
+        {
+          "id": "c2",
+          "task_id": "10000000-0000-4000-8000-000000000019",
+          "body": "Schlüssel für den Keller",
+          "deleted_at": null,
+          "author_id": "00000000-0000-4000-8000-00000000000a",
+          "created_at": "2026-11-19T10:00:00.000Z",
+          "edited_at": null,
+          "seq": 1
+        },
+        {
+          "id": "c3",
+          "task_id": "10000000-0000-4000-8000-000000000002",
+          "body": "Schlüssel gelöscht",
+          "deleted_at": "2026-11-20T10:00:00.000Z",
+          "author_id": "00000000-0000-4000-8000-00000000000a",
+          "created_at": "2026-11-19T10:00:00.000Z",
+          "edited_at": null,
+          "seq": 1
+        }
+      ],
       "tasks": [
         {
           "id": "10000000-0000-4000-8000-000000000001",
@@ -1812,6 +1844,38 @@
           },
           "open": [
             "10000000-0000-4000-8000-000000000026"
+          ],
+          "done": []
+        },
+        {
+          "search": {
+            "preset": "all",
+            "text": "schlussel",
+            "topic": null,
+            "label": null,
+            "assignee": null,
+            "due": "any",
+            "from": null,
+            "to": null
+          },
+          "open": [
+            "10000000-0000-4000-8000-000000000001"
+          ],
+          "done": []
+        },
+        {
+          "search": {
+            "preset": "all",
+            "text": "nachbar",
+            "topic": null,
+            "label": null,
+            "assignee": null,
+            "due": "any",
+            "from": null,
+            "to": null
+          },
+          "open": [
+            "10000000-0000-4000-8000-000000000001"
           ],
           "done": []
         },
@@ -2906,14 +2970,39 @@
           "seq": 101,
           "access": "full"
         },
-        "items": null,
+        "items": [
+          {
+            "offset_min": 60
+          },
+          {
+            "offset_min": 0
+          }
+        ],
         "prefs": {
           "default_reminder_min": 15,
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": 60,
         "result": [
-          1795250700000
+          1795248000000,
+          1795251600000,
+          1795255200000,
+          1795258800000,
+          1795262400000,
+          1795266000000,
+          1795269600000,
+          1795273200000,
+          1795276800000,
+          1795280400000,
+          1795284000000,
+          1795287600000,
+          1795291200000,
+          1795294800000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000101:1795248000000",
+          "reminder:10000000-0000-4000-8000-000000000101:1795251600000"
         ]
       },
       {
@@ -2924,8 +3013,8 @@
           "topic_id": null,
           "parent_id": null,
           "label_ids": [],
-          "due_date": "2026-11-21",
-          "due_time": null,
+          "due_date": "2026-10-24",
+          "due_time": "22:00",
           "duration_min": null,
           "location": null,
           "priority": 0,
@@ -2948,50 +3037,42 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": 30,
         "result": [
-          1795172400000
+          1792871100000,
+          1792872900000,
+          1792874700000,
+          1792876500000,
+          1792878300000,
+          1792880100000,
+          1792881900000,
+          1792883700000,
+          1792885500000,
+          1792887300000,
+          1792889100000,
+          1792890900000,
+          1792892700000,
+          1792894500000,
+          1792896300000,
+          1792898100000,
+          1792899900000,
+          1792901700000,
+          1792903500000,
+          1792905300000,
+          1792907100000,
+          1792908900000,
+          1792910700000,
+          1792912500000,
+          1792914300000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000102:1792871100000"
         ]
       },
       {
         "task": {
           "id": "10000000-0000-4000-8000-000000000103",
           "title": "Task 103",
-          "description": null,
-          "topic_id": null,
-          "parent_id": null,
-          "label_ids": [],
-          "due_date": "2026-11-21",
-          "due_time": null,
-          "duration_min": null,
-          "location": null,
-          "priority": 0,
-          "status": "open",
-          "done_at": null,
-          "creator_id": "00000000-0000-4000-8000-00000000000a",
-          "assignee_id": null,
-          "recurrence": null,
-          "series_id": null,
-          "postpone_count": 0,
-          "sort_key": "a3",
-          "created_at": "2026-11-01T00:00:43.000Z",
-          "deleted_at": null,
-          "seq": 103,
-          "access": "full"
-        },
-        "items": null,
-        "prefs": {
-          "default_reminder_min": 15,
-          "allday_reminder_time": "08:00",
-          "allday_reminder_days_before": 0
-        },
-        "result": [
-          1795244400000
-        ]
-      },
-      {
-        "task": {
-          "id": "10000000-0000-4000-8000-000000000104",
-          "title": "Task 104",
           "description": null,
           "topic_id": null,
           "parent_id": null,
@@ -3008,6 +3089,42 @@
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
+          "sort_key": "a3",
+          "created_at": "2026-11-01T00:00:43.000Z",
+          "deleted_at": null,
+          "seq": 103,
+          "access": "full"
+        },
+        "items": [],
+        "prefs": {
+          "default_reminder_min": 15,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": 30,
+        "result": [],
+        "tags": []
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000104",
+          "title": "Task 104",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "done",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
           "sort_key": "a4",
           "created_at": "2026-11-01T00:00:44.000Z",
           "deleted_at": null,
@@ -3016,11 +3133,13 @@
         },
         "items": null,
         "prefs": {
-          "default_reminder_min": null,
+          "default_reminder_min": 15,
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
-        "result": []
+        "repeat": 30,
+        "result": [],
+        "tags": []
       },
       {
         "task": {
@@ -3038,7 +3157,7 @@
           "status": "open",
           "done_at": null,
           "creator_id": "00000000-0000-4000-8000-00000000000a",
-          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "assignee_id": null,
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
@@ -3054,7 +3173,13 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
-        "result": []
+        "repeat": 1,
+        "result": [
+          1795250700000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000105:1795250700000"
+        ]
       },
       {
         "task": {
@@ -3071,8 +3196,8 @@
           "priority": 0,
           "status": "open",
           "done_at": null,
-          "creator_id": "00000000-0000-4000-8000-00000000000b",
-          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
@@ -3088,7 +3213,13 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
-        "result": []
+        "repeat": null,
+        "result": [
+          1795250700000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000106:1795250700000"
+        ]
       },
       {
         "task": {
@@ -3099,14 +3230,14 @@
           "parent_id": null,
           "label_ids": [],
           "due_date": "2026-11-21",
-          "due_time": "10:00",
+          "due_time": null,
           "duration_min": null,
           "location": null,
           "priority": 0,
           "status": "open",
           "done_at": null,
           "creator_id": "00000000-0000-4000-8000-00000000000a",
-          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "assignee_id": null,
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
@@ -3116,18 +3247,18 @@
           "seq": 107,
           "access": "full"
         },
-        "items": [
-          {
-            "offset_min": 60
-          }
-        ],
+        "items": null,
         "prefs": {
           "default_reminder_min": 15,
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": null,
         "result": [
-          1795248000000
+          1795172400000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000107:1795172400000"
         ]
       },
       {
@@ -3139,7 +3270,7 @@
           "parent_id": null,
           "label_ids": [],
           "due_date": "2026-11-21",
-          "due_time": "10:00",
+          "due_time": null,
           "duration_min": null,
           "location": null,
           "priority": 0,
@@ -3156,13 +3287,19 @@
           "seq": 108,
           "access": "full"
         },
-        "items": [],
+        "items": null,
         "prefs": {
           "default_reminder_min": 15,
-          "allday_reminder_time": "12:00",
-          "allday_reminder_days_before": 1
+          "allday_reminder_time": "08:00",
+          "allday_reminder_days_before": 0
         },
-        "result": []
+        "repeat": null,
+        "result": [
+          1795244400000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000108:1795244400000"
+        ]
       },
       {
         "task": {
@@ -3190,6 +3327,194 @@
           "seq": 109,
           "access": "full"
         },
+        "items": null,
+        "prefs": {
+          "default_reminder_min": null,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": null,
+        "result": [],
+        "tags": []
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000110",
+          "title": "Task 110",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a0",
+          "created_at": "2026-11-01T00:00:50.000Z",
+          "deleted_at": null,
+          "seq": 110,
+          "access": "full"
+        },
+        "items": null,
+        "prefs": {
+          "default_reminder_min": 15,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": null,
+        "result": [],
+        "tags": []
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000111",
+          "title": "Task 111",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000b",
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a1",
+          "created_at": "2026-11-01T00:00:51.000Z",
+          "deleted_at": null,
+          "seq": 111,
+          "access": "full"
+        },
+        "items": null,
+        "prefs": {
+          "default_reminder_min": 15,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": null,
+        "result": [],
+        "tags": []
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000112",
+          "title": "Task 112",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a2",
+          "created_at": "2026-11-01T00:00:52.000Z",
+          "deleted_at": null,
+          "seq": 112,
+          "access": "full"
+        },
+        "items": [
+          {
+            "offset_min": 60
+          }
+        ],
+        "prefs": {
+          "default_reminder_min": 15,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": null,
+        "result": [
+          1795248000000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000112:1795248000000"
+        ]
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000113",
+          "title": "Task 113",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a3",
+          "created_at": "2026-11-01T00:00:53.000Z",
+          "deleted_at": null,
+          "seq": 113,
+          "access": "full"
+        },
+        "items": [],
+        "prefs": {
+          "default_reminder_min": 15,
+          "allday_reminder_time": "12:00",
+          "allday_reminder_days_before": 1
+        },
+        "repeat": null,
+        "result": [],
+        "tags": []
+      },
+      {
+        "task": {
+          "id": "10000000-0000-4000-8000-000000000114",
+          "title": "Task 114",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-21",
+          "due_time": "10:00",
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a4",
+          "created_at": "2026-11-01T00:00:54.000Z",
+          "deleted_at": null,
+          "seq": 114,
+          "access": "full"
+        },
         "items": [
           {
             "offset_min": 0
@@ -3209,16 +3534,22 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": null,
         "result": [
           1795165200000,
           1795195800000,
           1795251600000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000114:1795165200000",
+          "reminder:10000000-0000-4000-8000-000000000114:1795195800000",
+          "reminder:10000000-0000-4000-8000-000000000114:1795251600000"
         ]
       },
       {
         "task": {
-          "id": "10000000-0000-4000-8000-000000000110",
-          "title": "Task 110",
+          "id": "10000000-0000-4000-8000-000000000115",
+          "title": "Task 115",
           "description": null,
           "topic_id": null,
           "parent_id": null,
@@ -3235,10 +3566,10 @@
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
-          "sort_key": "a0",
-          "created_at": "2026-11-01T00:00:50.000Z",
+          "sort_key": "a5",
+          "created_at": "2026-11-01T00:00:55.000Z",
           "deleted_at": null,
-          "seq": 110,
+          "seq": 115,
           "access": "full"
         },
         "items": [
@@ -3254,14 +3585,18 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": null,
         "result": [
           1795240800000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000115:1795240800000"
         ]
       },
       {
         "task": {
-          "id": "10000000-0000-4000-8000-000000000111",
-          "title": "Task 111",
+          "id": "10000000-0000-4000-8000-000000000116",
+          "title": "Task 116",
           "description": null,
           "topic_id": null,
           "parent_id": null,
@@ -3278,10 +3613,10 @@
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
-          "sort_key": "a1",
-          "created_at": "2026-11-01T00:00:51.000Z",
+          "sort_key": "a6",
+          "created_at": "2026-11-01T00:00:56.000Z",
           "deleted_at": null,
-          "seq": 111,
+          "seq": 116,
           "access": "full"
         },
         "items": null,
@@ -3290,12 +3625,14 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
-        "result": []
+        "repeat": null,
+        "result": [],
+        "tags": []
       },
       {
         "task": {
-          "id": "10000000-0000-4000-8000-000000000112",
-          "title": "Task 112",
+          "id": "10000000-0000-4000-8000-000000000117",
+          "title": "Task 117",
           "description": null,
           "topic_id": null,
           "parent_id": null,
@@ -3312,10 +3649,10 @@
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
-          "sort_key": "a2",
-          "created_at": "2026-11-01T00:00:52.000Z",
+          "sort_key": "a7",
+          "created_at": "2026-11-01T00:00:57.000Z",
           "deleted_at": null,
-          "seq": 112,
+          "seq": 117,
           "access": "full"
         },
         "items": [
@@ -3328,14 +3665,18 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": null,
         "result": [
           1774743300000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000117:1774743300000"
         ]
       },
       {
         "task": {
-          "id": "10000000-0000-4000-8000-000000000113",
-          "title": "Task 113",
+          "id": "10000000-0000-4000-8000-000000000118",
+          "title": "Task 118",
           "description": null,
           "topic_id": null,
           "parent_id": null,
@@ -3352,10 +3693,10 @@
           "recurrence": null,
           "series_id": null,
           "postpone_count": 0,
-          "sort_key": "a3",
-          "created_at": "2026-11-01T00:00:53.000Z",
+          "sort_key": "a8",
+          "created_at": "2026-11-01T00:00:58.000Z",
           "deleted_at": null,
-          "seq": 113,
+          "seq": 118,
           "access": "full"
         },
         "items": [
@@ -3368,8 +3709,12 @@
           "allday_reminder_time": "12:00",
           "allday_reminder_days_before": 1
         },
+        "repeat": null,
         "result": [
           1796112000000
+        ],
+        "tags": [
+          "reminder:10000000-0000-4000-8000-000000000118:1796112000000"
         ]
       }
     ],
@@ -5720,6 +6065,147 @@
         "date": "2028-02-29",
         "result": "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29"
       }
+    ],
+    "rotation": [
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "a",
+        "inactive": [],
+        "result": "b"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "c",
+        "inactive": [],
+        "result": "a"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "a",
+        "inactive": [
+          "b"
+        ],
+        "result": "c"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "x",
+        "inactive": [],
+        "result": "a"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": null,
+        "inactive": [
+          "a"
+        ],
+        "result": "b"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "b",
+        "inactive": [
+          "a",
+          "c"
+        ],
+        "result": "b"
+      },
+      {
+        "ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "current": "b",
+        "inactive": [
+          "a",
+          "b",
+          "c"
+        ],
+        "result": "b"
+      },
+      {
+        "ids": [
+          "a"
+        ],
+        "current": "b",
+        "inactive": [],
+        "result": "b"
+      },
+      {
+        "ids": [],
+        "current": "b",
+        "inactive": [],
+        "result": "b"
+      }
+    ],
+    "skip": [
+      {
+        "recurrence": "FREQ=WEEKLY;BYDAY=MO",
+        "due_date": "2026-11-23",
+        "today": "2026-11-21",
+        "result": "2026-11-30"
+      },
+      {
+        "recurrence": "FREQ=WEEKLY;BYDAY=MO",
+        "due_date": "2026-11-09",
+        "today": "2026-11-21",
+        "result": "2026-11-23"
+      },
+      {
+        "recurrence": "FREQ=DAILY;INTERVAL=3;X-FROM=DONE",
+        "due_date": "2026-11-21",
+        "today": "2026-11-21",
+        "result": "2026-11-24"
+      },
+      {
+        "recurrence": "FREQ=DAILY;INTERVAL=3;X-FROM=DONE",
+        "due_date": "2026-11-25",
+        "today": "2026-11-21",
+        "result": "2026-11-28"
+      },
+      {
+        "recurrence": "FREQ=DAILY;UNTIL=20261122",
+        "due_date": "2026-11-22",
+        "today": "2026-11-21",
+        "result": null
+      },
+      {
+        "recurrence": "FREQ=MONTHLY;BYMONTHDAY=-1",
+        "due_date": "2026-11-30",
+        "today": "2026-11-21",
+        "result": "2026-12-31"
+      },
+      {
+        "recurrence": null,
+        "due_date": "2026-11-22",
+        "today": "2026-11-21",
+        "result": null
+      }
     ]
   },
   "shopping": {
@@ -6387,6 +6873,108 @@
         },
         "section_of": "frozen",
         "unknown_kept": "dairy"
+      }
+    ],
+    "known": [
+      "Hafermilch",
+      "Bio Milch",
+      "Mehl",
+      "Milchreis",
+      "Käse",
+      "Mineralwasser",
+      "Mais",
+      "Marmelade"
+    ],
+    "suggest": [
+      {
+        "text": "mi",
+        "result": [
+          "Minze",
+          "Milchreis",
+          "Mineralwasser",
+          "Bio Milch"
+        ],
+        "open": null
+      },
+      {
+        "text": "2 Mi",
+        "result": [
+          "2× Minze",
+          "2× Milchreis",
+          "2× Mineralwasser",
+          "2× Bio Milch"
+        ],
+        "open": null
+      },
+      {
+        "text": "500 g Me",
+        "result": [
+          "500 g mehl"
+        ],
+        "open": null
+      },
+      {
+        "text": "Milch",
+        "result": [
+          "Milchreis",
+          "Bio Milch"
+        ],
+        "open": "Milch"
+      },
+      {
+        "text": "KÄ",
+        "result": [
+          "Käse"
+        ],
+        "open": null
+      },
+      {
+        "text": "m",
+        "result": [
+          "Minze",
+          "mehl",
+          "Milchreis",
+          "Mineralwasser"
+        ],
+        "open": null
+      },
+      {
+        "text": "x",
+        "result": [],
+        "open": null
+      },
+      {
+        "text": " ",
+        "result": [],
+        "open": null
+      },
+      {
+        "text": "wasser",
+        "result": [],
+        "open": null
+      }
+    ],
+    "remember": [
+      {
+        "known": [
+          "Milch",
+          "Brot"
+        ],
+        "titles": [
+          "2× brot",
+          "500 g Mehl",
+          "!!"
+        ],
+        "result": [
+          "brot",
+          "Mehl",
+          "Milch"
+        ]
+      },
+      {
+        "known": [],
+        "titles": [],
+        "result": []
       }
     ]
   },
@@ -15033,6 +15621,3023 @@
         "name": "Allerlei",
         "shopping": true,
         "icon": "cart"
+      }
+    ]
+  },
+  "richText": {
+    "users": [
+      {
+        "id": "anna",
+        "username": "anna",
+        "display_name": "Anna"
+      },
+      {
+        "id": "annam",
+        "username": "am",
+        "display_name": "Anna Müller"
+      },
+      {
+        "id": "ben",
+        "username": "ben.k",
+        "display_name": "Ben"
+      },
+      {
+        "id": "ben2",
+        "username": "ben2",
+        "display_name": "Ben"
+      },
+      {
+        "id": "oemer",
+        "username": "oe-mer",
+        "display_name": "Ömer"
+      }
+    ],
+    "texts": [
+      {
+        "text": "",
+        "parts": [],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "nichts Besonderes",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "nichts Besonderes"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "https://example.org",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://example.org",
+            "href": "https://example.org"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org",
+            "href": "https://example.org"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "Siehe https://example.org/a?b=1&c=2#d.",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "Siehe "
+          },
+          {
+            "kind": "link",
+            "text": "https://example.org/a?b=1&c=2#d",
+            "href": "https://example.org/a?b=1&c=2#d"
+          },
+          {
+            "kind": "text",
+            "text": "."
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/a?b=1&c=2#d",
+            "href": "https://example.org/a?b=1&c=2#d"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "www.example.org, bitte!",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "www.example.org",
+            "href": "https://www.example.org"
+          },
+          {
+            "kind": "text",
+            "text": ", bitte!"
+          }
+        ],
+        "links": [
+          {
+            "text": "www.example.org",
+            "href": "https://www.example.org"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "(https://de.wikipedia.org/wiki/Manta_(Rochen))",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "("
+          },
+          {
+            "kind": "link",
+            "text": "https://de.wikipedia.org/wiki/Manta_(Rochen)",
+            "href": "https://de.wikipedia.org/wiki/Manta_(Rochen)"
+          },
+          {
+            "kind": "text",
+            "text": ")"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://de.wikipedia.org/wiki/Manta_(Rochen)",
+            "href": "https://de.wikipedia.org/wiki/Manta_(Rochen)"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "(siehe https://example.org/x)",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "(siehe "
+          },
+          {
+            "kind": "link",
+            "text": "https://example.org/x",
+            "href": "https://example.org/x"
+          },
+          {
+            "kind": "text",
+            "text": ")"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/x",
+            "href": "https://example.org/x"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "HTTP://EXAMPLE.ORG",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "HTTP://EXAMPLE.ORG",
+            "href": "HTTP://EXAMPLE.ORG"
+          }
+        ],
+        "links": [
+          {
+            "text": "HTTP://EXAMPLE.ORG",
+            "href": "HTTP://EXAMPLE.ORG"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "javascript:alert(1) mailto:a@b.de ftp://x.de",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "javascript:alert(1) mailto:a@b.de ftp://x.de"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "http:// leer",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "http:// leer"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "xhttps://example.org",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "xhttps://example.org"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "https://müller.de/straße „https://example.org“",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://müller.de/straße",
+            "href": "https://müller.de/straße"
+          },
+          {
+            "kind": "text",
+            "text": " „"
+          },
+          {
+            "kind": "link",
+            "text": "https://example.org",
+            "href": "https://example.org"
+          },
+          {
+            "kind": "text",
+            "text": "“"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://müller.de/straße",
+            "href": "https://müller.de/straße"
+          },
+          {
+            "text": "https://example.org",
+            "href": "https://example.org"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "<https://example.org/a>",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "<"
+          },
+          {
+            "kind": "link",
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          },
+          {
+            "kind": "text",
+            "text": ">"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "https://a.de https://b.de\nhttps://a.de",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://a.de",
+            "href": "https://a.de"
+          },
+          {
+            "kind": "text",
+            "text": " "
+          },
+          {
+            "kind": "link",
+            "text": "https://b.de",
+            "href": "https://b.de"
+          },
+          {
+            "kind": "text",
+            "text": "\n"
+          },
+          {
+            "kind": "link",
+            "text": "https://a.de",
+            "href": "https://a.de"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://a.de",
+            "href": "https://a.de"
+          },
+          {
+            "text": "https://b.de",
+            "href": "https://b.de"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "https://example.org/‮gpj.exe",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://example.org/",
+            "href": "https://example.org/"
+          },
+          {
+            "kind": "text",
+            "text": "‮gpj.exe"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/",
+            "href": "https://example.org/"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "https://example.org/@anna",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://example.org/@anna",
+            "href": "https://example.org/@anna"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/@anna",
+            "href": "https://example.org/@anna"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "[Text](https://example.org/a)",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "[Text]("
+          },
+          {
+            "kind": "link",
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          },
+          {
+            "kind": "text",
+            "text": ")"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "https://example.org/a…",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          },
+          {
+            "kind": "text",
+            "text": "…"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://example.org/a",
+            "href": "https://example.org/a"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "https://user@example.org:8080/x_y-z~",
+        "parts": [
+          {
+            "kind": "link",
+            "text": "https://user@example.org:8080/x_y-z~",
+            "href": "https://user@example.org:8080/x_y-z~"
+          }
+        ],
+        "links": [
+          {
+            "text": "https://user@example.org:8080/x_y-z~",
+            "href": "https://user@example.org:8080/x_y-z~"
+          }
+        ],
+        "mentioned": []
+      },
+      {
+        "text": "@Anna kannst du?",
+        "parts": [
+          {
+            "kind": "mention",
+            "text": "@Anna",
+            "user_ids": [
+              "anna"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": " kannst du?"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "anna"
+        ]
+      },
+      {
+        "text": "Hallo @anna, @BEN.K und @am!",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "Hallo "
+          },
+          {
+            "kind": "mention",
+            "text": "@anna",
+            "user_ids": [
+              "anna"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": ", "
+          },
+          {
+            "kind": "mention",
+            "text": "@BEN.K",
+            "user_ids": [
+              "ben"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": " und "
+          },
+          {
+            "kind": "mention",
+            "text": "@am",
+            "user_ids": [
+              "annam"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "!"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "anna",
+          "ben",
+          "annam"
+        ]
+      },
+      {
+        "text": "@Anna Müller macht das",
+        "parts": [
+          {
+            "kind": "mention",
+            "text": "@Anna Müller",
+            "user_ids": [
+              "annam"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": " macht das"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "annam"
+        ]
+      },
+      {
+        "text": "@Annabell",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "@Annabell"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "mail@anna.de",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "mail@anna.de"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "@Ben",
+        "parts": [
+          {
+            "kind": "mention",
+            "text": "@Ben",
+            "user_ids": [
+              "ben",
+              "ben2"
+            ]
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "ben",
+          "ben2"
+        ]
+      },
+      {
+        "text": "@ben2.",
+        "parts": [
+          {
+            "kind": "mention",
+            "text": "@ben2",
+            "user_ids": [
+              "ben2"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "."
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "ben2"
+        ]
+      },
+      {
+        "text": "@ömer: ja",
+        "parts": [
+          {
+            "kind": "mention",
+            "text": "@ömer",
+            "user_ids": [
+              "oemer"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": ": ja"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "oemer"
+        ]
+      },
+      {
+        "text": "(@Anna)",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "("
+          },
+          {
+            "kind": "mention",
+            "text": "@Anna",
+            "user_ids": [
+              "anna"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": ")"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "anna"
+        ]
+      },
+      {
+        "text": "@@anna",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "@"
+          },
+          {
+            "kind": "mention",
+            "text": "@anna",
+            "user_ids": [
+              "anna"
+            ]
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "anna"
+        ]
+      },
+      {
+        "text": "@",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "@"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "@Anna_x",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "@Anna_x"
+          }
+        ],
+        "links": [],
+        "mentioned": []
+      },
+      {
+        "text": "a @oe-mer b @Unbekannt",
+        "parts": [
+          {
+            "kind": "text",
+            "text": "a "
+          },
+          {
+            "kind": "mention",
+            "text": "@oe-mer",
+            "user_ids": [
+              "oemer"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": " b @Unbekannt"
+          }
+        ],
+        "links": [],
+        "mentioned": [
+          "oemer"
+        ]
+      }
+    ],
+    "names": [
+      {
+        "id": "anna",
+        "name": "Anna"
+      },
+      {
+        "id": "annam",
+        "name": "Anna Müller"
+      },
+      {
+        "id": "ben",
+        "name": "ben.k"
+      },
+      {
+        "id": "ben2",
+        "name": "ben2"
+      },
+      {
+        "id": "oemer",
+        "name": "Ömer"
+      }
+    ],
+    "suggestions": [
+      {
+        "text": "@",
+        "caret": 1,
+        "result": {
+          "start": 0,
+          "users": [
+            "anna",
+            "annam",
+            "ben",
+            "ben2",
+            "oemer"
+          ]
+        }
+      },
+      {
+        "text": "@an",
+        "caret": 3,
+        "result": {
+          "start": 0,
+          "users": [
+            "anna",
+            "annam"
+          ]
+        }
+      },
+      {
+        "text": "Hallo @mü",
+        "caret": 9,
+        "result": {
+          "start": 6,
+          "users": [
+            "annam"
+          ]
+        }
+      },
+      {
+        "text": "Hallo @be und",
+        "caret": 9,
+        "result": {
+          "start": 6,
+          "users": [
+            "ben",
+            "ben2"
+          ]
+        }
+      },
+      {
+        "text": "@anna ",
+        "caret": 6,
+        "result": null
+      },
+      {
+        "text": "@anna m",
+        "caret": 7,
+        "result": {
+          "start": 0,
+          "users": [
+            "annam"
+          ]
+        }
+      },
+      {
+        "text": "a@an",
+        "caret": 4,
+        "result": null
+      },
+      {
+        "text": "@xyz",
+        "caret": 4,
+        "result": null
+      },
+      {
+        "text": "ohne",
+        "caret": 4,
+        "result": null
+      },
+      {
+        "text": "@a\nb",
+        "caret": 4,
+        "result": null
+      },
+      {
+        "text": "",
+        "caret": 0,
+        "result": null
+      },
+      {
+        "text": "@OEM",
+        "caret": 4,
+        "result": null
+      },
+      {
+        "text": "@öm",
+        "caret": 3,
+        "result": {
+          "start": 0,
+          "users": [
+            "oemer"
+          ]
+        }
+      }
+    ]
+  },
+  "sharedText": [
+    {
+      "subject": null,
+      "text": null,
+      "result": {
+        "title": "",
+        "description": null
+      }
+    },
+    {
+      "subject": "Rezept",
+      "text": "https://example.org/rezept",
+      "result": {
+        "title": "Rezept",
+        "description": "https://example.org/rezept"
+      }
+    },
+    {
+      "subject": "Gleich",
+      "text": "Gleich",
+      "result": {
+        "title": "Gleich",
+        "description": null
+      }
+    },
+    {
+      "subject": null,
+      "text": "Milch kaufen",
+      "result": {
+        "title": "Milch kaufen",
+        "description": null
+      }
+    },
+    {
+      "subject": null,
+      "text": "\n  Erste Zeile \r\nZweite Zeile",
+      "result": {
+        "title": "Erste Zeile",
+        "description": "Erste Zeile \r\nZweite Zeile"
+      }
+    },
+    {
+      "subject": null,
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "result": {
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "subject": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "text": null,
+      "result": {
+        "title": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…",
+        "description": null
+      }
+    },
+    {
+      "subject": "Lang",
+      "text": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "result": {
+        "title": "Lang",
+        "description": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…"
+      }
+    },
+    {
+      "subject": "  ",
+      "text": " https://example.org ",
+      "result": {
+        "title": "https://example.org",
+        "description": null
+      }
+    }
+  ],
+  "templates": [
+    {
+      "tasks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000324",
+          "title": "Geburtstag feiern",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [
+            "20000000-0000-4000-8000-000000000001"
+          ],
+          "due_date": "2026-12-12",
+          "due_time": "15:00",
+          "duration_min": null,
+          "location": "Zuhause",
+          "priority": 2,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": "FREQ=YEARLY",
+          "series_id": null,
+          "postpone_count": 2,
+          "sort_key": "c",
+          "created_at": "2026-11-01T00:00:24.000Z",
+          "deleted_at": null,
+          "seq": 324,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000325",
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-28",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:25.000Z",
+          "deleted_at": null,
+          "seq": 325,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000326",
+          "title": "Kuchen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:26.000Z",
+          "deleted_at": null,
+          "seq": 326,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000327",
+          "title": "Weg",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-12-30",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a7",
+          "created_at": "2026-11-01T00:00:27.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 327,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000328",
+          "title": "Kerzen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "done",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:28.000Z",
+          "deleted_at": null,
+          "seq": 328,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000329",
+          "title": "Mehl",
+          "description": "1 kg",
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:29.000Z",
+          "deleted_at": null,
+          "seq": 329,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000330",
+          "title": "Alt",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a0",
+          "created_at": "2026-11-01T00:00:30.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 330,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000331",
+          "title": "Koffer packen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a1",
+          "created_at": "2026-11-01T00:00:31.000Z",
+          "deleted_at": null,
+          "seq": 331,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000332",
+          "title": "Pass",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000331",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a2",
+          "created_at": "2026-11-01T00:00:32.000Z",
+          "deleted_at": null,
+          "seq": 332,
+          "access": "full"
+        }
+      ],
+      "roots": [
+        "10000000-0000-4000-8000-000000000324",
+        "10000000-0000-4000-8000-000000000325",
+        "10000000-0000-4000-8000-000000000326",
+        "10000000-0000-4000-8000-000000000327"
+      ],
+      "active": [
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000b"
+      ],
+      "items": [
+        {
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "day": -14,
+          "due_time": null,
+          "location": null,
+          "priority": 0,
+          "label_ids": [],
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "subtasks": []
+        },
+        {
+          "title": "Kuchen",
+          "description": null,
+          "day": null,
+          "due_time": null,
+          "location": null,
+          "priority": 0,
+          "label_ids": [],
+          "assignee_id": null,
+          "subtasks": [
+            {
+              "title": "Mehl",
+              "description": "1 kg",
+              "day": null
+            },
+            {
+              "title": "Kerzen",
+              "description": null,
+              "day": -1
+            }
+          ]
+        },
+        {
+          "title": "Geburtstag feiern",
+          "description": null,
+          "day": 0,
+          "due_time": "15:00",
+          "location": "Zuhause",
+          "priority": 2,
+          "label_ids": [
+            "20000000-0000-4000-8000-000000000001"
+          ],
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "subtasks": []
+        }
+      ],
+      "has_dates": true,
+      "plans": [
+        {
+          "date": "2027-03-06",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2027-02-20",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            },
+            {
+              "fields": {
+                "title": "Kuchen",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Mehl",
+                  "description": "1 kg",
+                  "due_date": null
+                },
+                {
+                  "title": "Kerzen",
+                  "description": null,
+                  "due_date": "2027-03-05"
+                }
+              ]
+            },
+            {
+              "fields": {
+                "title": "Geburtstag feiern",
+                "description": null,
+                "due_date": "2027-03-06",
+                "due_time": "15:00",
+                "location": "Zuhause",
+                "priority": 2,
+                "label_ids": [
+                  "20000000-0000-4000-8000-000000000001"
+                ],
+                "assignee_id": "00000000-0000-4000-8000-00000000000b"
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": "2027-03-06",
+          "today": "2027-03-01",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2027-03-01",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            },
+            {
+              "fields": {
+                "title": "Kuchen",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Mehl",
+                  "description": "1 kg",
+                  "due_date": null
+                },
+                {
+                  "title": "Kerzen",
+                  "description": null,
+                  "due_date": "2027-03-05"
+                }
+              ]
+            },
+            {
+              "fields": {
+                "title": "Geburtstag feiern",
+                "description": null,
+                "due_date": "2027-03-06",
+                "due_time": "15:00",
+                "location": "Zuhause",
+                "priority": 2,
+                "label_ids": [
+                  "20000000-0000-4000-8000-000000000001"
+                ],
+                "assignee_id": "00000000-0000-4000-8000-00000000000b"
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": "2026-01-01",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2025-12-18",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            },
+            {
+              "fields": {
+                "title": "Kuchen",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Mehl",
+                  "description": "1 kg",
+                  "due_date": null
+                },
+                {
+                  "title": "Kerzen",
+                  "description": null,
+                  "due_date": "2025-12-31"
+                }
+              ]
+            },
+            {
+              "fields": {
+                "title": "Geburtstag feiern",
+                "description": null,
+                "due_date": "2026-01-01",
+                "due_time": "15:00",
+                "location": "Zuhause",
+                "priority": 2,
+                "label_ids": [
+                  "20000000-0000-4000-8000-000000000001"
+                ],
+                "assignee_id": "00000000-0000-4000-8000-00000000000b"
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": null,
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            },
+            {
+              "fields": {
+                "title": "Kuchen",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Mehl",
+                  "description": "1 kg",
+                  "due_date": null
+                },
+                {
+                  "title": "Kerzen",
+                  "description": null,
+                  "due_date": null
+                }
+              ]
+            },
+            {
+              "fields": {
+                "title": "Geburtstag feiern",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": "Zuhause",
+                "priority": 2,
+                "label_ids": [
+                  "20000000-0000-4000-8000-000000000001"
+                ],
+                "assignee_id": "00000000-0000-4000-8000-00000000000b"
+              },
+              "subtasks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tasks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000324",
+          "title": "Geburtstag feiern",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [
+            "20000000-0000-4000-8000-000000000001"
+          ],
+          "due_date": "2026-12-12",
+          "due_time": "15:00",
+          "duration_min": null,
+          "location": "Zuhause",
+          "priority": 2,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": "FREQ=YEARLY",
+          "series_id": null,
+          "postpone_count": 2,
+          "sort_key": "c",
+          "created_at": "2026-11-01T00:00:24.000Z",
+          "deleted_at": null,
+          "seq": 324,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000325",
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-28",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:25.000Z",
+          "deleted_at": null,
+          "seq": 325,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000326",
+          "title": "Kuchen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:26.000Z",
+          "deleted_at": null,
+          "seq": 326,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000327",
+          "title": "Weg",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-12-30",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a7",
+          "created_at": "2026-11-01T00:00:27.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 327,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000328",
+          "title": "Kerzen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "done",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:28.000Z",
+          "deleted_at": null,
+          "seq": 328,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000329",
+          "title": "Mehl",
+          "description": "1 kg",
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:29.000Z",
+          "deleted_at": null,
+          "seq": 329,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000330",
+          "title": "Alt",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a0",
+          "created_at": "2026-11-01T00:00:30.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 330,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000331",
+          "title": "Koffer packen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a1",
+          "created_at": "2026-11-01T00:00:31.000Z",
+          "deleted_at": null,
+          "seq": 331,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000332",
+          "title": "Pass",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000331",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a2",
+          "created_at": "2026-11-01T00:00:32.000Z",
+          "deleted_at": null,
+          "seq": 332,
+          "access": "full"
+        }
+      ],
+      "roots": [
+        "10000000-0000-4000-8000-000000000331"
+      ],
+      "active": [
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000b"
+      ],
+      "items": [
+        {
+          "title": "Koffer packen",
+          "description": null,
+          "day": null,
+          "due_time": null,
+          "location": null,
+          "priority": 0,
+          "label_ids": [],
+          "assignee_id": null,
+          "subtasks": [
+            {
+              "title": "Pass",
+              "description": null,
+              "day": null
+            }
+          ]
+        }
+      ],
+      "has_dates": false,
+      "plans": [
+        {
+          "date": "2027-03-06",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Koffer packen",
+                "description": null,
+                "due_date": "2027-03-06",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Pass",
+                  "description": null,
+                  "due_date": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "date": "2027-03-06",
+          "today": "2027-03-01",
+          "result": [
+            {
+              "fields": {
+                "title": "Koffer packen",
+                "description": null,
+                "due_date": "2027-03-06",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Pass",
+                  "description": null,
+                  "due_date": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "date": "2026-01-01",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Koffer packen",
+                "description": null,
+                "due_date": "2026-01-01",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Pass",
+                  "description": null,
+                  "due_date": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "date": null,
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Koffer packen",
+                "description": null,
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": [
+                {
+                  "title": "Pass",
+                  "description": null,
+                  "due_date": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tasks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000324",
+          "title": "Geburtstag feiern",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [
+            "20000000-0000-4000-8000-000000000001"
+          ],
+          "due_date": "2026-12-12",
+          "due_time": "15:00",
+          "duration_min": null,
+          "location": "Zuhause",
+          "priority": 2,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": "FREQ=YEARLY",
+          "series_id": null,
+          "postpone_count": 2,
+          "sort_key": "c",
+          "created_at": "2026-11-01T00:00:24.000Z",
+          "deleted_at": null,
+          "seq": 324,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000325",
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-28",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:25.000Z",
+          "deleted_at": null,
+          "seq": 325,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000326",
+          "title": "Kuchen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:26.000Z",
+          "deleted_at": null,
+          "seq": 326,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000327",
+          "title": "Weg",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-12-30",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a7",
+          "created_at": "2026-11-01T00:00:27.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 327,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000328",
+          "title": "Kerzen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "done",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:28.000Z",
+          "deleted_at": null,
+          "seq": 328,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000329",
+          "title": "Mehl",
+          "description": "1 kg",
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:29.000Z",
+          "deleted_at": null,
+          "seq": 329,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000330",
+          "title": "Alt",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a0",
+          "created_at": "2026-11-01T00:00:30.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 330,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000331",
+          "title": "Koffer packen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a1",
+          "created_at": "2026-11-01T00:00:31.000Z",
+          "deleted_at": null,
+          "seq": 331,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000332",
+          "title": "Pass",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000331",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a2",
+          "created_at": "2026-11-01T00:00:32.000Z",
+          "deleted_at": null,
+          "seq": 332,
+          "access": "full"
+        }
+      ],
+      "roots": [
+        "10000000-0000-4000-8000-000000000325"
+      ],
+      "active": [
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000b"
+      ],
+      "items": [
+        {
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "day": 0,
+          "due_time": null,
+          "location": null,
+          "priority": 0,
+          "label_ids": [],
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "subtasks": []
+        }
+      ],
+      "has_dates": true,
+      "plans": [
+        {
+          "date": "2027-03-06",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2027-03-06",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": "2027-03-06",
+          "today": "2027-03-01",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2027-03-06",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": "2026-01-01",
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": "2026-01-01",
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            }
+          ]
+        },
+        {
+          "date": null,
+          "today": "2027-01-10",
+          "result": [
+            {
+              "fields": {
+                "title": "Einladungen",
+                "description": "Zehn Stück",
+                "due_date": null,
+                "due_time": null,
+                "location": null,
+                "priority": 0,
+                "label_ids": [],
+                "assignee_id": null
+              },
+              "subtasks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tasks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000324",
+          "title": "Geburtstag feiern",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [
+            "20000000-0000-4000-8000-000000000001"
+          ],
+          "due_date": "2026-12-12",
+          "due_time": "15:00",
+          "duration_min": null,
+          "location": "Zuhause",
+          "priority": 2,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000b",
+          "recurrence": "FREQ=YEARLY",
+          "series_id": null,
+          "postpone_count": 2,
+          "sort_key": "c",
+          "created_at": "2026-11-01T00:00:24.000Z",
+          "deleted_at": null,
+          "seq": 324,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000325",
+          "title": "Einladungen",
+          "description": "Zehn Stück",
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-11-28",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": "00000000-0000-4000-8000-00000000000c",
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:25.000Z",
+          "deleted_at": null,
+          "seq": 325,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000326",
+          "title": "Kuchen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:26.000Z",
+          "deleted_at": null,
+          "seq": 326,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000327",
+          "title": "Weg",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": "2026-12-30",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a7",
+          "created_at": "2026-11-01T00:00:27.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 327,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000328",
+          "title": "Kerzen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": "2026-12-11",
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "done",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "b",
+          "created_at": "2026-11-01T00:00:28.000Z",
+          "deleted_at": null,
+          "seq": 328,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000329",
+          "title": "Mehl",
+          "description": "1 kg",
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a",
+          "created_at": "2026-11-01T00:00:29.000Z",
+          "deleted_at": null,
+          "seq": 329,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000330",
+          "title": "Alt",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000326",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a0",
+          "created_at": "2026-11-01T00:00:30.000Z",
+          "deleted_at": "2026-11-02T00:00:00.000Z",
+          "seq": 330,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000331",
+          "title": "Koffer packen",
+          "description": null,
+          "topic_id": null,
+          "parent_id": null,
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a1",
+          "created_at": "2026-11-01T00:00:31.000Z",
+          "deleted_at": null,
+          "seq": 331,
+          "access": "full"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000332",
+          "title": "Pass",
+          "description": null,
+          "topic_id": null,
+          "parent_id": "10000000-0000-4000-8000-000000000331",
+          "label_ids": [],
+          "due_date": null,
+          "due_time": null,
+          "duration_min": null,
+          "location": null,
+          "priority": 0,
+          "status": "open",
+          "done_at": null,
+          "creator_id": "00000000-0000-4000-8000-00000000000a",
+          "assignee_id": null,
+          "recurrence": null,
+          "series_id": null,
+          "postpone_count": 0,
+          "sort_key": "a2",
+          "created_at": "2026-11-01T00:00:32.000Z",
+          "deleted_at": null,
+          "seq": 332,
+          "access": "full"
+        }
+      ],
+      "roots": [],
+      "active": [
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000b"
+      ],
+      "items": [],
+      "has_dates": false,
+      "plans": [
+        {
+          "date": "2027-03-06",
+          "today": "2027-01-10",
+          "result": []
+        },
+        {
+          "date": "2027-03-06",
+          "today": "2027-03-01",
+          "result": []
+        },
+        {
+          "date": "2026-01-01",
+          "today": "2027-01-10",
+          "result": []
+        },
+        {
+          "date": null,
+          "today": "2027-01-10",
+          "result": []
+        }
+      ]
+    }
+  ],
+  "review": {
+    "time_zone": "Europe/Berlin",
+    "topics": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "shopping": true,
+        "archived": false
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "shopping": false,
+        "archived": true
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000003",
+        "shopping": false,
+        "archived": false
+      }
+    ],
+    "tasks": [
+      {
+        "id": "10000000-0000-4000-8000-000000000333",
+        "title": "Task 333",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-15T22:59:59.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a3",
+        "created_at": "2026-11-01T00:00:33.000Z",
+        "deleted_at": null,
+        "seq": 333,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000334",
+        "title": "Task 334",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-15T23:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a4",
+        "created_at": "2026-11-01T00:00:34.000Z",
+        "deleted_at": null,
+        "seq": 334,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000335",
+        "title": "Task 335",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000003",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-18T10:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a5",
+        "created_at": "2026-11-01T00:00:35.000Z",
+        "deleted_at": null,
+        "seq": 335,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000336",
+        "title": "Task 336",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000002",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-18T10:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a6",
+        "created_at": "2026-11-01T00:00:36.000Z",
+        "deleted_at": null,
+        "seq": 336,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000337",
+        "title": "Task 337",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000001",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-18T11:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a7",
+        "created_at": "2026-11-01T00:00:37.000Z",
+        "deleted_at": null,
+        "seq": 337,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000338",
+        "title": "Task 338",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-19T11:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": "00000000-0000-4000-8000-00000000000b",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a8",
+        "created_at": "2026-11-01T00:00:38.000Z",
+        "deleted_at": null,
+        "seq": 338,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000339",
+        "title": "Task 339",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-22T22:59:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000b",
+        "assignee_id": "00000000-0000-4000-8000-00000000000a",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a9",
+        "created_at": "2026-11-01T00:00:39.000Z",
+        "deleted_at": null,
+        "seq": 339,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000340",
+        "title": "Task 340",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-22T23:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a0",
+        "created_at": "2026-11-01T00:00:40.000Z",
+        "deleted_at": null,
+        "seq": 340,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000341",
+        "title": "Task 341",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-10T08:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a1",
+        "created_at": "2026-11-01T00:00:41.000Z",
+        "deleted_at": null,
+        "seq": 341,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000342",
+        "title": "Task 342",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a2",
+        "created_at": "2026-11-01T00:00:42.000Z",
+        "deleted_at": null,
+        "seq": 342,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000343",
+        "title": "Task 343",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-17",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a3",
+        "created_at": "2026-11-01T00:00:43.000Z",
+        "deleted_at": null,
+        "seq": 343,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000344",
+        "title": "Task 344",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-10",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 3,
+        "sort_key": "a4",
+        "created_at": "2026-11-01T00:00:44.000Z",
+        "deleted_at": null,
+        "seq": 344,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000345",
+        "title": "Task 345",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-20",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": "00000000-0000-4000-8000-00000000000b",
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 7,
+        "sort_key": "a5",
+        "created_at": "2026-11-01T00:00:45.000Z",
+        "deleted_at": null,
+        "seq": 345,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000346",
+        "title": "Task 346",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-22",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a6",
+        "created_at": "2026-11-01T00:00:46.000Z",
+        "deleted_at": null,
+        "seq": 346,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000347",
+        "title": "Task 347",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-23",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a7",
+        "created_at": "2026-11-01T00:00:47.000Z",
+        "deleted_at": null,
+        "seq": 347,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000348",
+        "title": "Task 348",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000002",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-12",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 5,
+        "sort_key": "a8",
+        "created_at": "2026-11-01T00:00:48.000Z",
+        "deleted_at": null,
+        "seq": 348,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000349",
+        "title": "Task 349",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-12-20",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 5,
+        "sort_key": "a9",
+        "created_at": "2026-11-01T00:00:49.000Z",
+        "deleted_at": null,
+        "seq": 349,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000350",
+        "title": "Task 350",
+        "description": null,
+        "topic_id": null,
+        "parent_id": "10000000-0000-4000-8000-000000000001",
+        "label_ids": [],
+        "due_date": "2026-11-18",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a0",
+        "created_at": "2026-11-01T00:00:50.000Z",
+        "deleted_at": null,
+        "seq": 350,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000351",
+        "title": "Task 351",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-11-18",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a1",
+        "created_at": "2026-11-01T00:00:51.000Z",
+        "deleted_at": "2026-11-19T00:00:00.000Z",
+        "seq": 351,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000352",
+        "title": "Task 352",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 2,
+        "sort_key": "a2",
+        "created_at": "2026-11-01T00:00:52.000Z",
+        "deleted_at": null,
+        "seq": 352,
+        "access": "full"
+      }
+    ],
+    "cases": [
+      {
+        "scope": "mine",
+        "start": "2026-11-16",
+        "today": "2026-11-21",
+        "end": "2026-11-22",
+        "done": [
+          "10000000-0000-4000-8000-000000000339",
+          "10000000-0000-4000-8000-000000000335",
+          "10000000-0000-4000-8000-000000000336",
+          "10000000-0000-4000-8000-000000000334"
+        ],
+        "days": [
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        "before": 2,
+        "left": [
+          "10000000-0000-4000-8000-000000000344",
+          "10000000-0000-4000-8000-000000000343"
+        ],
+        "postponed": [
+          "10000000-0000-4000-8000-000000000349",
+          "10000000-0000-4000-8000-000000000344"
+        ]
+      },
+      {
+        "scope": "all",
+        "start": "2026-11-16",
+        "today": "2026-11-21",
+        "end": "2026-11-22",
+        "done": [
+          "10000000-0000-4000-8000-000000000339",
+          "10000000-0000-4000-8000-000000000338",
+          "10000000-0000-4000-8000-000000000335",
+          "10000000-0000-4000-8000-000000000336",
+          "10000000-0000-4000-8000-000000000334"
+        ],
+        "days": [
+          1,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1
+        ],
+        "before": 2,
+        "left": [
+          "10000000-0000-4000-8000-000000000344",
+          "10000000-0000-4000-8000-000000000343",
+          "10000000-0000-4000-8000-000000000345"
+        ],
+        "postponed": [
+          "10000000-0000-4000-8000-000000000345",
+          "10000000-0000-4000-8000-000000000349",
+          "10000000-0000-4000-8000-000000000344"
+        ]
+      },
+      {
+        "scope": "mine",
+        "start": "2026-11-16",
+        "today": "2026-11-25",
+        "end": "2026-11-22",
+        "done": [
+          "10000000-0000-4000-8000-000000000339",
+          "10000000-0000-4000-8000-000000000335",
+          "10000000-0000-4000-8000-000000000336",
+          "10000000-0000-4000-8000-000000000334"
+        ],
+        "days": [
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        "before": 2,
+        "left": [
+          "10000000-0000-4000-8000-000000000344",
+          "10000000-0000-4000-8000-000000000343",
+          "10000000-0000-4000-8000-000000000346"
+        ],
+        "postponed": [
+          "10000000-0000-4000-8000-000000000349",
+          "10000000-0000-4000-8000-000000000344"
+        ]
+      },
+      {
+        "scope": "all",
+        "start": "2026-11-09",
+        "today": "2026-11-25",
+        "end": "2026-11-15",
+        "done": [
+          "10000000-0000-4000-8000-000000000333",
+          "10000000-0000-4000-8000-000000000341"
+        ],
+        "days": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "before": 0,
+        "left": [
+          "10000000-0000-4000-8000-000000000344"
+        ],
+        "postponed": [
+          "10000000-0000-4000-8000-000000000345",
+          "10000000-0000-4000-8000-000000000349",
+          "10000000-0000-4000-8000-000000000344"
+        ]
+      },
+      {
+        "scope": "mine",
+        "start": "2026-11-23",
+        "today": "2026-11-23",
+        "end": "2026-11-29",
+        "done": [
+          "10000000-0000-4000-8000-000000000340"
+        ],
+        "days": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "before": 4,
+        "left": [
+          "10000000-0000-4000-8000-000000000344",
+          "10000000-0000-4000-8000-000000000343",
+          "10000000-0000-4000-8000-000000000346"
+        ],
+        "postponed": [
+          "10000000-0000-4000-8000-000000000349",
+          "10000000-0000-4000-8000-000000000344"
+        ]
       }
     ]
   },

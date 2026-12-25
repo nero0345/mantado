@@ -106,10 +106,10 @@ private val compareDoneFirst: Comparator<Task> = compareByDescending<Task> { it.
 
 /**
  * The "Aufgaben" list: top-level tasks matching preset, filters and text, split into open and
- * done. A match in a subtask finds its parent. Inbox in manual order, other open tasks by date,
+ * done. A match in a subtask finds its parent, one in a comment its task (D-212). Inbox in manual order, other open tasks by date,
  * done ones newest first.
  */
-fun searchTasks(tasks: List<Task>, s: TaskSearch, visibleTopicIds: Set<String>, me: String, today: String): SearchResult {
+fun searchTasks(tasks: List<Task>, s: TaskSearch, visibleTopicIds: Set<String>, me: String, today: String, comments: List<Comment> = emptyList()): SearchResult {
     val words = searchWords(s.text)
     val haystack = HashMap<String, StringBuilder>()
     if (words.isNotEmpty()) {
@@ -125,6 +125,8 @@ fun searchTasks(tasks: List<Task>, s: TaskSearch, visibleTopicIds: Set<String>, 
                 add(owner, t.location)
             }
         }
+        val owners = tasks.associate { it.id to (it.parentId ?: it.id) }
+        for (c in comments) if (c.deletedAt == null) owners[c.taskId]?.let { add(it, c.body) }
     }
     val open = mutableListOf<Task>()
     val done = mutableListOf<Task>()

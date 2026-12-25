@@ -30,7 +30,14 @@ export function getSession(): Session | null {
 }
 
 export function setSession(session: Session | null): void {
+  const stored = read();
+  // Another tab signed someone else in meanwhile: that session is not ours to remove (D-201).
+  const foreign = !session && !!current && !!stored && stored.token !== current.token;
   current = session;
+  if (foreign) {
+    for (const l of listeners) l(session);
+    return;
+  }
   try {
     if (session) localStorage.setItem(KEY, JSON.stringify(session));
     else localStorage.removeItem(KEY);
@@ -39,6 +46,16 @@ export function setSession(session: Session | null): void {
   }
   mirrorForServiceWorker(session);
   for (const l of listeners) l(session);
+}
+
+/**
+ * All tabs of a browser share one session and one local database. When another tab signs in or
+ * out, this one starts over with what is stored now; with its old token it would mix two accounts.
+ */
+export function followOtherTabs(reload: () => void): void {
+  window.addEventListener('storage', (e) => {
+    if ((e.key === KEY || e.key === null) && read()?.token !== current?.token) reload();
+  });
 }
 
 /** The service worker cannot read localStorage: it finds token and device id in IndexedDB. */

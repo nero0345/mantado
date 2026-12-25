@@ -1,7 +1,7 @@
 // "Aufgaben" view (D-100): every task I can see, narrowed by a quick filter (preset), finer
 // filters and a text search. The Inbox is one of the presets: no project, no date.
 import { addDays } from './dates.ts';
-import type { LocalDate, Task, Uuid } from './types.ts';
+import type { Comment, LocalDate, Task, Uuid } from './types.ts';
 import { compareByDate, compareManual, isListable, isRelevantForMe } from './views.ts';
 
 /**
@@ -15,7 +15,7 @@ export type DueFilter = 'any' | 'none' | 'today' | 'next7' | 'range';
 
 export interface TaskSearch {
   preset: TaskPreset;
-  /** Words that all have to appear in title, description, place or a subtask. */
+  /** Words that all have to appear in title, description, place, a subtask or a comment. */
   text: string;
   /** null = every project, 'none' = without project. */
   topic: Uuid | 'none' | null;
@@ -113,7 +113,8 @@ function compareDoneAt(a: Task, b: Task): number {
 
 /**
  * The "Aufgaben" list: top-level tasks matching preset, filters and text, split into open
- * and done. Subtasks are not listed themselves; a match in a subtask finds its parent.
+ * and done. Subtasks are not listed themselves; a match in a subtask finds its parent, a match
+ * in a comment the task it belongs to (D-212).
  * Inbox in manual order, other open tasks by date, done ones newest first.
  */
 export function searchTasks(
@@ -122,6 +123,7 @@ export function searchTasks(
   visibleTopicIds: ReadonlySet<Uuid>,
   me: Uuid,
   today: LocalDate,
+  comments: Iterable<Pick<Comment, 'task_id' | 'body' | 'deleted_at'>> = [],
 ): { open: Task[]; done: Task[] } {
   const words = searchWords(s.text);
   const haystack = new Map<Uuid, string>();
@@ -137,6 +139,11 @@ export function searchTasks(
         add(owner, t.description);
         add(owner, t.location);
       }
+    }
+    const owners = new Map(tasks.map((t) => [t.id, t.parent_id ?? t.id]));
+    for (const c of comments) {
+      const owner = owners.get(c.task_id);
+      if (owner && !c.deleted_at) add(owner, c.body);
     }
   }
   const open: Task[] = [];

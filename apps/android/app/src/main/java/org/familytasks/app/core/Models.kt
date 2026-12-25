@@ -51,8 +51,12 @@ data class Task(
     val creatorId: String,
     val assigneeId: String? = null,
     val recurrence: String? = null,
+    /** Recurring tasks: who takes turns, in this order (D-208); fewer than two = nobody does. */
+    val rotationIds: List<String> = emptyList(),
     val seriesId: String? = null,
     val postponeCount: Int = 0,
+    /** Dates of a series that were left out (D-209). */
+    val skipCount: Int = 0,
     val sortKey: String = "",
     val createdAt: String,
     val deletedAt: String? = null,
@@ -79,6 +83,10 @@ data class Topic(
     val shoppingSections: Map<String, String> = emptyMap(),
     /** Grouped by department; false keeps the order items were added, e.g. for a DIY store (D-159). */
     val shoppingSorted: Boolean = true,
+    /** Items the list had before, newest first, for suggestions (D-210). */
+    val shoppingKnown: List<String> = emptyList(),
+    /** Put away by its owner: hidden everywhere but in the archive (D-211). */
+    val archived: Boolean = false,
     val sortKey: String = "",
     val createdAt: String,
     val deletedAt: String? = null,
@@ -127,7 +135,65 @@ object ReminderItemSerializer : JsonContentPolymorphicSerializer<ReminderItem>(R
 
 /** My reminders for one task (id = task id). items null = my defaults, [] = none. */
 @Serializable
-data class Reminder(val id: String, val items: List<ReminderItem>? = null, val seq: Long = 0)
+data class Reminder(
+    val id: String,
+    val items: List<ReminderItem>? = null,
+    /** After the last reminder again every so many minutes until the task is done (D-218); null = once. */
+    val repeatMin: Int? = null,
+    val seq: Long = 0,
+)
+
+/** Subtask of a template (D-217); [day]: days from the day the template is about, null = no date. */
+@Serializable
+data class TemplateSubtask(val title: String, val description: String? = null, val day: Int? = null)
+
+/** Task of a template (D-217). */
+@Serializable
+data class TemplateItem(
+    val title: String,
+    val description: String? = null,
+    val day: Int? = null,
+    val dueTime: String? = null,
+    val location: String? = null,
+    val priority: Int = 0,
+    val labelIds: List<String> = emptyList(),
+    val assigneeId: String? = null,
+    val subtasks: List<TemplateSubtask> = emptyList(),
+)
+
+/** Tasks to create again later (D-217). Not part of the sync: the app fetches them and keeps a copy. */
+@Serializable
+data class Template(
+    val id: String,
+    /** Only the owner changes or deletes it. */
+    val ownerId: String,
+    val name: String,
+    /** Everyone on the server may use it. */
+    val shared: Boolean = false,
+    /** Project the tasks go to unless another one is chosen; null = Inbox, or not visible to me. */
+    val topicId: String? = null,
+    val items: List<TemplateItem> = emptyList(),
+    val updatedAt: String = "",
+)
+
+@Serializable
+data class TemplateInput(val name: String, val shared: Boolean, val topicId: String?, val items: List<TemplateItem>)
+
+/** Something deleted that the server can still bring back (D-216). */
+@Serializable
+data class TrashEntry(
+    /** task or topic */
+    val entity: String,
+    val id: String,
+    val title: String,
+    val deletedAt: String,
+    val expiresAt: String,
+    /** Project of a task, task of a subtask; null = none. */
+    val context: String? = null,
+    /** Subtasks or tasks that come back with it. */
+    val count: Int = 0,
+    val shopping: Boolean = false,
+)
 
 @Serializable
 data class Me(
@@ -193,16 +259,16 @@ object Entity {
 val WRITABLE_FIELDS: Map<String, List<String>> = mapOf(
     Entity.TASK to listOf(
         "title", "description", "topic_id", "parent_id", "label_ids", "due_date", "due_time", "duration_min",
-        "location", "priority", "status", "done_at", "assignee_id", "recurrence", "sort_key", "deleted_at",
+        "location", "priority", "status", "done_at", "assignee_id", "recurrence", "rotation_ids", "sort_key", "deleted_at",
     ),
     Entity.TOPIC to listOf("name", "color", "shared", "member_ids", "shopping", "shopping_sections", "shopping_sorted", "sort_key", "deleted_at"),
     Entity.LABEL to listOf("name", "color", "deleted_at"),
-    Entity.REMINDER to listOf("items"),
+    Entity.REMINDER to listOf("items", "repeat_min"),
     Entity.COMMENT to listOf("task_id", "body", "deleted_at"),
 )
 
 /** Fields the assignee may change without full access. */
-val TASK_ASSIGNEE_FIELDS = setOf("status", "done_at", "due_date", "due_time")
+val TASK_ASSIGNEE_FIELDS = setOf("status", "done_at", "due_date", "due_time", "skip_count")
 
 @Serializable
 data class Change(val opId: String, val entity: String, val id: String, val hlc: String, val fields: JsonObject)
@@ -248,6 +314,8 @@ data class NotificationMessage(
     val actions: Boolean = false,
     val timestamp: Long = 0,
     val tags: List<String>? = null,
+    /** A reminder that comes again (D-218): it makes itself heard although it replaces the one before. */
+    val repeat: Boolean = false,
 )
 
 @Serializable

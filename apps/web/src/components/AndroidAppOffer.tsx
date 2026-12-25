@@ -7,6 +7,7 @@ import { formatBytes } from '../lib/attachments.ts';
 import { useSession } from '../lib/hooks.ts';
 import { apiUrl, webOrigin } from '../lib/platform.ts';
 import { Dialog } from './common.tsx';
+import { ExternalLink } from './RichText.tsx';
 
 export function AndroidAppOffer() {
   const session = useSession();
@@ -31,9 +32,9 @@ export function AndroidAppOffer() {
       <ol className="offer-steps">
         <li>
           {t('App herunterladen und öffnen. Android fragt dabei einmal, ob du Apps aus dieser Quelle zulassen willst.')}
-          <a className="btn btn--primary offer-steps__action" href={apiUrl(release.url)} download>
+          <ExternalLink className="btn btn--primary offer-steps__action" href={apiUrl(release.url)} download>
             {t('App herunterladen ({size})', { size: formatBytes(release.size_bytes) })}
-          </a>
+          </ExternalLink>
         </li>
         <li>
           {t('Ist die App installiert, öffnet dieser Knopf sie mit Server-Adresse und Benutzernamen. Nur das Passwort gibst du noch ein.')}
