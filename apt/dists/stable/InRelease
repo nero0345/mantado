@@ -1,0 +1,39 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Fri, 25 Dec 2026 18:27:20 +0000
+Description: Mantado for Linux
+Label: Mantado
+Origin: Mantado
+Suite: stable
+MD5Sum:
+ c16140c1aa672f69c0edbec3c11ab0b3             3582 main/binary-amd64/Packages
+ b8eee757808a7be1bd39c1855036080e             1280 main/binary-amd64/Packages.gz
+SHA1:
+ 795ba544da7bc7175655588b97d8b7150670fb3c             3582 main/binary-amd64/Packages
+ 9d6d5e1e025599cb795ce142bab71174e0730dd3             1280 main/binary-amd64/Packages.gz
+SHA256:
+ a17cda2f6bc0d4ac7dd0a4d64cd37c640eee9054c57c0bced965ff98fbd86eb8             3582 main/binary-amd64/Packages
+ 61a7f4b170db11bd283ae5db5c4f56858ceb9e2c93571806a12e2857a8868c58             1280 main/binary-amd64/Packages.gz
+SHA512:
+ fff353d059c3f1da7af2cbd641870cfccbae0c551b56af92820c32686a7079dda0016a0ddf55db8e1031a659a05379089658b66c74dd597c426651ca0e906c7f             3582 main/binary-amd64/Packages
+ 4f6064585fd3b110e26b366d14950b098755a5e3f004c775b74da81cdc784b49351af63a2a80b6ed82fa841fc7f10eed1a4bf738a8ac69207da8e9086cd0af35             1280 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEE9gbH/Uash9XyuWUFcKcEb0e9C2cFAmsutYgACgkQcKcEb0e9
+C2f63hAA1t5JLWPCxYHATvSMwP8vDynRvl4PwR/KQoGI3s0SUHdCedbUNXtKgLhU
+ZkIt24vSxNcoFgIYFTR5pvwC4XOKemzGOkA5Da/z6lJUU90qSy+LKTQQgbUejl4Y
+GEuu8+s2Edkc3QURj7hIzsCudUozSw0WS6LViAzNLDusVHnbS5c/RI04WRQY+xQa
+FRjblMd+yjW+YGJMDQ/duEHyYMkf+QcJAmEmKvlpsGaSoKmzVtBOuAWsmSA65Cje
+G1g1zXC/OZKL4voRHy/I5FQnrtrHD8ddf1YuELAYOpGbkUAPfN6o7iIHrHTjsD54
+zGw7RLDSRTY4msdJeLNP8RSA3BG6voXxnfVHURhadSxLSpudop2gtTWasH471FdJ
+6tBK94PW+bkUzTi8XbCggp38kr1aM0LJmZlwoq98aucyv4vvMvIGfqggbTdPif/M
+S4ctK8IUYreCs4ip10vKU6gNL8JNK3mgXCNiMgOuUnJgyn8XJv4zCJPE5KX55eOd
+oXQBQ/empg/pq93MYcwQddyd5VZNH3BJXkldqpKWBksGcvBVN9YcQPQLoSuKuJNI
+Cu2Fe/c0Pfq8PhomBeisTI0jF7xnZAMof7VBrD/p/mWENaw0lXMcvxbQd49dHXqS
+Rvpn5wjsIuU0D/ofCmeWsqSoNjq2iVjT+0epb1K6iFQu75NfdOo=
+=j+nH
+-----END PGP SIGNATURE-----

@@ -1,0 +1,80 @@
+Package: mantado
+Architecture: amd64
+Version: 0.10.13
+Priority: optional
+Maintainer: familytasks
+Installed-Size: 12364
+Depends: libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/m/mantado/mantado_0.10.13_amd64.deb
+Size: 6147240
+MD5sum: 3048365d5fd446c875e624b10c19815b
+SHA1: 6be51c9c59b6093bcd91d7d8f327029082a4d110
+SHA256: c86949dbcdec12c5c49fabbfeb4ef85c827cd882c4d68c06f4476be461ab639e
+SHA512: 7c2f83d1bdc13dbced8ef2fcbbb01b61345af89f9bcee0761912dcf5be9a218e4e7be57db5d72040fcc0670c9a6442070d7da0d687308e82fab120fb32c928af
+Description: Teilen. Erinnern. Abhaken.
+ Mantado für Linux: gemeinsame Aufgaben, Kalender und Erinnerungen, auch offline. Braucht einen eigenen Mantado-Server.
+
+Package: mantado
+Architecture: amd64
+Version: 0.11.1
+Priority: optional
+Maintainer: familytasks
+Installed-Size: 12322
+Depends: libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/m/mantado/mantado_0.11.1_amd64.deb
+Size: 6200324
+MD5sum: d000fa28312fe6f1148be49d398d51a5
+SHA1: 99d9901527ff7ef99dfb26e481ac3d9649dbbbb6
+SHA256: 810726e274a71f1cf172db8c629a98f975a63272fc8964d9407a9736e7f66d60
+SHA512: 8473dd889bd8a0e07fcbbed352ee2ec42b47a3075814b19e7760e60894feec822495c25e78e0a0196586a472d584aab83474d9e5e651e3a2a1f2766f492b991a
+Description: Teilen. Erinnern. Abhaken.
+ Mantado für Linux: gemeinsame Aufgaben, Kalender und Erinnerungen, auch offline. Braucht einen eigenen Mantado-Server.
+
+Package: mantado
+Architecture: amd64
+Version: 0.11.2
+Priority: optional
+Maintainer: familytasks
+Installed-Size: 12323
+Depends: libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/m/mantado/mantado_0.11.2_amd64.deb
+Size: 6201370
+MD5sum: fbf0f854328777e96a8e7e24456fb113
+SHA1: 3a2285abb79a335975e181f6c6aad0bd4af7e72f
+SHA256: 48bccf8b0328bf4a9bac09e1833c39c8b07ae2d8864a2785fb16b83b3371d3a9
+SHA512: 7a3f9c192eaa811b445b10493023a7e900c20b89a73fdf8271a86e9a0f1670c3fa185fa3492e80066271d7a70be25fb95f60a24e78add6a2b74ca3b16ce03584
+Description: Teilen. Erinnern. Abhaken.
+ Mantado für Linux: gemeinsame Aufgaben, Kalender und Erinnerungen, auch offline. Braucht einen eigenen Mantado-Server.
+
+Package: mantado
+Architecture: amd64
+Version: 0.11.3
+Priority: optional
+Maintainer: familytasks
+Installed-Size: 12321
+Depends: libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/m/mantado/mantado_0.11.3_amd64.deb
+Size: 6199400
+MD5sum: b783f7e0e698db5fb871b2d805f935ed
+SHA1: 5717487b0f7b10a1ee85b63f65d248cf7225626e
+SHA256: 05990d9e4849deb1c789d4fcfe8a37e33bc7d18d9169deeccfa91c71dbee88d8
+SHA512: 9f718461e960906da1711c2ece9746c3ac4c65232ee825f7cb43cff4e34e29716346876c7e14c8c61413055272d0f8f9408066f3642a6306b292ae8962818723
+Description: Teilen. Erinnern. Abhaken.
+ Mantado für Linux: gemeinsame Aufgaben, Kalender und Erinnerungen, auch offline. Braucht einen eigenen Mantado-Server.
+
+Package: mantado
+Architecture: amd64
+Version: 0.12.0
+Priority: optional
+Maintainer: familytasks
+Installed-Size: 12408
+Depends: libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/m/mantado/mantado_0.12.0_amd64.deb
+Size: 6283782
+MD5sum: 3872540f7a6802faf8a60520aa0d7f6a
+SHA1: 00e34b59cbc035481148c0f2667f7bb38fc82f68
+SHA256: 8c8e379152964a39462f838a8f77d80d18bcf19b0bddf7eae514877420f27ece
+SHA512: 7209b20a9297765b89623b03b72bb5cc65d7707527c65ce5bd74cf6e3c54ed14a8e33278e9f7f7b750c973a9595b64bb73445d7a60e3df1f0620b624d410c744
+Description: Teilen. Erinnern. Abhaken.
+ Mantado für Linux: gemeinsame Aufgaben, Kalender und Erinnerungen, auch offline. Braucht einen eigenen Mantado-Server.
+
