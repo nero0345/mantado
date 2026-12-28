@@ -2,6 +2,10 @@
 
 All notable changes to Mantado. A release tag `v1.2.3` is the version of every part: server, web client, Linux app, phone and watch app. The section with the same number becomes the text of the release on GitHub. Why things are the way they are is recorded in [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) (German); the numbers in brackets point there.
 
+## 0.12.1
+
+- While you type a new task, Mantado shows open tasks that mean the same, also with other endings, word order or as one word (“Auto waschen”, “Waschen Auto”, “Autowäsche”), with a typo, or with an everyday word of the same meaning (“Wagen”, “Auto”). Confirming stops once and asks before a second one is added (web, Linux app and Android) (D-220).
+
 ## 0.12.0
 
 - **Security:** granting admin rights, re-enabling an admin, creating an admin invitation and resetting a password now need the admin's own password. Two people using the same invitation link at the same moment no longer both get an account. The history no longer names a project the reader cannot see (D-201).

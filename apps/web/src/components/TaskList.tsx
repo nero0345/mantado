@@ -6,6 +6,7 @@ import { useAttachmentCounts, useCommentCounts, useMaps, useSession, useTasks, u
 import { priorityLabels, shownColor } from '../lib/format.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { Popover } from './Popover.tsx';
+import { SameTaskHint, useSameTasks } from './SameTask.tsx';
 import { TaskRow, type RowContext } from './TaskRow.tsx';
 import { TopicMark } from './TopicIcon.tsx';
 import { useListMotion } from '../lib/list-motion.ts';
@@ -135,6 +136,7 @@ export function QuickAdd({
     [onAdd, title, today, topics, ignore],
   );
   const topic = topics.find((t) => t.id === (parsed?.topic_id ?? topicId));
+  const same = useSameTasks(parsed?.title ?? '', !onAdd);
 
   const change = (value: string) => {
     setTitle(value);
@@ -142,7 +144,8 @@ export function QuickAdd({
   };
   const submit = async () => {
     const text = title.trim();
-    if (!text) return;
+    if (!text || same.stop()) return;
+    same.reset();
     setTitle('');
     setIgnore(new Set());
     if (onAdd) return onAdd(text);
@@ -197,7 +200,7 @@ export function QuickAdd({
           </span>
         )}
         <button className="btn btn--primary quick-add__submit" type="submit" disabled={!title.trim()} onMouseDown={keepFocus}>
-          {t('Anlegen')}
+          {same.asked ? t('Trotzdem anlegen') : t('Anlegen')}
         </button>
         <button
           type="button"
@@ -210,6 +213,7 @@ export function QuickAdd({
           <X size={20} />
         </button>
       </div>
+      <SameTaskHint same={same} onOpen={() => change('')} />
       {offers && (offers.open || offers.items.length > 0) && (
         <div className="quick-add__suggest">
           {offers.open && (

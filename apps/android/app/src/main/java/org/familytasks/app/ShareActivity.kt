@@ -54,11 +54,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.familytasks.app.core.SharedText
+import org.familytasks.app.core.Task
 import org.familytasks.app.data.field
 import org.familytasks.app.data.notAddedText
 import org.familytasks.app.ui.CardWaveHeader
 import org.familytasks.app.ui.MantadoTheme
+import org.familytasks.app.ui.SameTaskGuard
+import org.familytasks.app.ui.SameTaskHint
 import org.familytasks.app.ui.cardColor
+import org.familytasks.app.ui.rememberSameTasks
 import org.familytasks.app.ui.withAppLanguage
 import org.familytasks.wearlink.tr
 
@@ -98,9 +102,17 @@ class ShareActivity : ComponentActivity() {
         setContent {
             val saving by vm.saving.collectAsState()
             MantadoTheme {
-                ShareCard(title, shared.description, files.map { displayName(it).orEmpty() }, saving, onCancel = { if (!saving) finish() }) { finalTitle -> save(finalTitle, shared.description, files) }
+                ShareCard(title, shared.description, files.map { displayName(it).orEmpty() }, saving, onCancel = { if (!saving) finish() }, onOpen = ::openTask) { finalTitle -> save(finalTitle, shared.description, files) }
             }
         }
+    }
+
+    private fun openTask(task: Task) {
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_TASK_ID, task.id)
+        })
+        finish()
     }
 
     private fun save(title: String, description: String?, files: List<Uri>) {
@@ -138,9 +150,18 @@ class ShareActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ShareCard(initialTitle: String, description: String?, fileNames: List<String>, saving: Boolean, onCancel: () -> Unit, onSave: (String) -> Unit) {
+private fun ShareCard(initialTitle: String, description: String?, fileNames: List<String>, saving: Boolean, onCancel: () -> Unit, onOpen: (Task) -> Unit, onSave: (String) -> Unit) {
     val fileCount = fileNames.size
     var title by rememberSaveable { mutableStateOf(initialTitle) }
+    // The first "Speichern" stops when a task like this is already open (D-220).
+    val app = androidx.compose.ui.platform.LocalContext.current.app
+    val tasks by app.repo.tasks.collectAsState(emptyList())
+    val topics by app.repo.topics.collectAsState(emptyList())
+    val users by app.repo.users.collectAsState(emptyList())
+    val me = app.session.current?.me
+    val findSame = rememberSameTasks(tasks, topics)
+    val guard = remember { SameTaskGuard() }
+    val same = if (saving) emptyList() else remember(findSame, title) { findSame(title) }
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onCancel)
@@ -154,6 +175,10 @@ private fun ShareCard(initialTitle: String, description: String?, fileNames: Lis
             CardWaveHeader(tr("In die Inbox"))
             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(tr("Titel")) }, singleLine = true)
+                SameTaskHint(
+                    same, guard.asked(title, same), { id -> topics.firstOrNull { it.id == id }?.name },
+                    { id -> if (id == me?.id) null else users.firstOrNull { it.id == id }?.displayName }, me?.timezone ?: "Europe/Berlin", onOpen,
+                )
                 description?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
@@ -174,7 +199,9 @@ private fun ShareCard(initialTitle: String, description: String?, fileNames: Lis
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onCancel) { Text(tr("Abbrechen")) }
-                Button(onClick = { onSave(title.trim()) }, enabled = title.isNotBlank() && !saving) { Text(tr("Speichern")) }
+                Button(onClick = { if (!guard.stop(title, same)) onSave(title.trim()) }, enabled = title.isNotBlank() && !saving) {
+                    Text(if (guard.asked(title, same)) tr("Trotzdem anlegen") else tr("Speichern"))
+                }
             }
         }
     }

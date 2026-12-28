@@ -1170,5 +1170,9 @@
   "Hier liegt nichts.": "Nothing here.",
   "„{title}“ zurückholen": "Bring back “{title}”",
   "{actor} hat die Aufgabe wiederhergestellt": "{actor} brought the task back",
-  "{actor} hat die Aufgabe wiederhergestellt.": "{actor} brought the task back."
+  "{actor} hat die Aufgabe wiederhergestellt.": "{actor} brought the task back.",
+  "Schon offen:": "Already open:",
+  "Schon offen. Trotzdem anlegen? Dann noch einmal bestätigen.": "Already open. Add it anyway? Then confirm once more.",
+  "Trotzdem anlegen": "Add anyway",
+  "„{title}“ öffnen": "Open “{title}”"
 }

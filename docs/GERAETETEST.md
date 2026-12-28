@@ -88,6 +88,7 @@ Der Server muss vorher aktualisiert sein.
 - [ ] Eine Aufgabe als Vorlage speichern und unter Projekte › Vorlagen für einen anderen Tag starten, einmal auch im Flugmodus (D-217).
 - [ ] Erinnerung mit „Wiederholen, bis erledigt: alle 10 Minuten“: Bei gesperrtem Handy meldet sie sich hörbar immer wieder und hört nach „Erledigt“ auf. Nach „1 Std. später“ bleibt es eine Stunde still (D-218).
 - [ ] Wochenrückblick über das Balkensymbol auf „Heute“ (D-219).
+- [ ] „Auto waschen“ anlegen, danach „Autowäsche“ eintippen und bestätigen: Mantado fragt nach. Einmal auch diktieren (D-220).
 
 ## Uhr (OnePlus Watch 3)
 

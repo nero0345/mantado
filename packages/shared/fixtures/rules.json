@@ -18641,6 +18641,684 @@
       }
     ]
   },
+  "sameTask": {
+    "same_meaning": [
+      [
+        "auto",
+        "wagen",
+        "pkw"
+      ],
+      [
+        "putzen",
+        "reinigen",
+        "saubern"
+      ],
+      [
+        "kaufen",
+        "besorgen"
+      ],
+      [
+        "mull",
+        "abfall"
+      ],
+      [
+        "anrufen",
+        "telefonieren"
+      ],
+      [
+        "zahlen",
+        "bezahlen",
+        "uberweisen"
+      ],
+      [
+        "wechseln",
+        "tauschen",
+        "austauschen"
+      ],
+      [
+        "reparieren",
+        "reparatur"
+      ],
+      [
+        "giessen",
+        "wassern"
+      ],
+      [
+        "kehren",
+        "fegen"
+      ],
+      [
+        "arzt",
+        "doktor"
+      ],
+      [
+        "handy",
+        "smartphone"
+      ],
+      [
+        "fernseher",
+        "tv"
+      ],
+      [
+        "trash",
+        "garbage",
+        "rubbish"
+      ],
+      [
+        "repair",
+        "fix"
+      ]
+    ],
+    "own_words": {
+      "küche": "kueche",
+      "küchen": "kueche",
+      "schüler": "schueler",
+      "schülern": "schueler",
+      "kohle": "kohle",
+      "kohlen": "kohle",
+      "poster": "poster",
+      "rechner": "rechner",
+      "zeitung": "zeitung",
+      "zeitungen": "zeitung",
+      "leiter": "leiter",
+      "leitern": "leiter",
+      "messer": "messer",
+      "mauer": "mauer",
+      "christian": "christian",
+      "christina": "christina"
+    },
+    "pairs": [
+      {
+        "a": "Auto Waschen",
+        "b": "Autowäsche",
+        "same": true
+      },
+      {
+        "a": "Auto Waschen",
+        "b": "Waschen Auto",
+        "same": true
+      },
+      {
+        "a": "Autowäsche",
+        "b": "Waschen Auto",
+        "same": true
+      },
+      {
+        "a": "auto waschen!",
+        "b": "Das Auto waschen",
+        "same": true
+      },
+      {
+        "a": "Rasen mähen",
+        "b": "Rasenmähen",
+        "same": true
+      },
+      {
+        "a": "Müll rausbringen",
+        "b": "Den Müll raus bringen",
+        "same": true
+      },
+      {
+        "a": "Fenster putzen",
+        "b": "Fensterputzen",
+        "same": true
+      },
+      {
+        "a": "Reifenwechsel",
+        "b": "Reifen wechseln",
+        "same": true
+      },
+      {
+        "a": "Termin beim Zahnarzt",
+        "b": "Zahnarzttermin",
+        "same": true
+      },
+      {
+        "a": "Auto-Reinigung",
+        "b": "Auto reinigen",
+        "same": true
+      },
+      {
+        "a": "Geburtstagsfeier planen",
+        "b": "Geburtstag Feier planen",
+        "same": true
+      },
+      {
+        "a": "Ölwechsel",
+        "b": "Öl wechseln",
+        "same": true
+      },
+      {
+        "a": "Wash the car",
+        "b": "car washing",
+        "same": true
+      },
+      {
+        "a": "Straße kehren",
+        "b": "strasse kehren",
+        "same": true
+      },
+      {
+        "a": "Auto in der Garage waschen",
+        "b": "Autowäsche Garage",
+        "same": true
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Auto",
+        "same": false
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Auto putzen",
+        "same": false
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Wäsche waschen",
+        "same": false
+      },
+      {
+        "a": "Waschen",
+        "b": "Wäsche waschen",
+        "same": false
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Fahrrad waschen",
+        "same": false
+      },
+      {
+        "a": "Rate 1 zahlen",
+        "b": "Rate 2 zahlen",
+        "same": false
+      },
+      {
+        "a": "Oma anrufen",
+        "b": "Opa anrufen",
+        "same": false
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Auto waschen und saugen",
+        "same": false
+      },
+      {
+        "a": "Autowäsche",
+        "b": "Auto",
+        "same": false
+      },
+      {
+        "a": "An",
+        "b": "an",
+        "same": true
+      },
+      {
+        "a": "An",
+        "b": "Auf",
+        "same": false
+      },
+      {
+        "a": "",
+        "b": "",
+        "same": false
+      },
+      {
+        "a": "!!!",
+        "b": "???",
+        "same": false
+      },
+      {
+        "a": "🚗 waschen",
+        "b": "Waschen",
+        "same": true
+      },
+      {
+        "a": "a b c d e f g h",
+        "b": "abcdefgh",
+        "same": false
+      },
+      {
+        "a": "Auto waschen",
+        "b": "Auto wachsen",
+        "same": true
+      },
+      {
+        "a": "Müll rausbringen",
+        "b": "Müll rausbrigen",
+        "same": true
+      },
+      {
+        "a": "Zahnarzttermin",
+        "b": "Zahnarztermin",
+        "same": true
+      },
+      {
+        "a": "Fenster streichen",
+        "b": "Fenster streixhen",
+        "same": true
+      },
+      {
+        "a": "Kind anmelden",
+        "b": "Kind abmelden",
+        "same": false
+      },
+      {
+        "a": "Keller aufräumen",
+        "b": "Keller ausräumen",
+        "same": false
+      },
+      {
+        "a": "Kissen waschen",
+        "b": "Kisten waschen",
+        "same": false
+      },
+      {
+        "a": "Rechnung 1234567",
+        "b": "Rechnung 1234568",
+        "same": false
+      },
+      {
+        "a": "Christian schreiben",
+        "b": "Christina schreiben",
+        "same": false
+      },
+      {
+        "a": "Wagen waschen",
+        "b": "Autowäsche",
+        "same": true
+      },
+      {
+        "a": "Wagenwäsche",
+        "b": "Auto waschen",
+        "same": true
+      },
+      {
+        "a": "Bad putzen",
+        "b": "Badreinigung",
+        "same": true
+      },
+      {
+        "a": "Bad reinigen",
+        "b": "Bad säubern",
+        "same": true
+      },
+      {
+        "a": "Oma anrufen",
+        "b": "mit Oma telefonieren",
+        "same": true
+      },
+      {
+        "a": "Reifen tauschen",
+        "b": "Reifenwechsel",
+        "same": true
+      },
+      {
+        "a": "Rechnung bezahlen",
+        "b": "Rechnung überweisen",
+        "same": true
+      },
+      {
+        "a": "Austauschen",
+        "b": "aus tauschen",
+        "same": false
+      },
+      {
+        "a": "Milch kaufen",
+        "b": "Milch besorgen",
+        "same": true
+      },
+      {
+        "a": "Küche putzen",
+        "b": "Kuchen putzen",
+        "same": false
+      },
+      {
+        "a": "Küche putzen",
+        "b": "Küchen putzen",
+        "same": true
+      },
+      {
+        "a": "Küchenschrank",
+        "b": "Schrank Küche",
+        "same": true
+      },
+      {
+        "a": "Schule anrufen",
+        "b": "Schüler anrufen",
+        "same": false
+      },
+      {
+        "a": "Rechner bezahlen",
+        "b": "Rechnung bezahlen",
+        "same": false
+      },
+      {
+        "a": "Taschenrechner",
+        "b": "Taschen Rechner",
+        "same": true
+      },
+      {
+        "a": "Zeit nehmen",
+        "b": "Zeitung nehmen",
+        "same": false
+      },
+      {
+        "a": "constructor",
+        "b": "toString",
+        "same": false
+      }
+    ],
+    "words": [
+      {
+        "title": "Auto Waschen",
+        "words": [
+          {
+            "word": "auto",
+            "stem": "auto"
+          },
+          {
+            "word": "waschen",
+            "stem": "wasch"
+          }
+        ]
+      },
+      {
+        "title": "Die Küche",
+        "words": [
+          {
+            "word": "kuche",
+            "stem": "kueche"
+          }
+        ]
+      },
+      {
+        "title": "Küche",
+        "words": [
+          {
+            "word": "kuche",
+            "stem": "kueche"
+          }
+        ]
+      },
+      {
+        "title": "Wagen säubern",
+        "words": [
+          {
+            "word": "wagen",
+            "stem": "auto"
+          },
+          {
+            "word": "saubern",
+            "stem": "putz"
+          }
+        ]
+      },
+      {
+        "title": "Rechnung 12/2026 zahlen",
+        "words": [
+          {
+            "word": "rechnung",
+            "stem": "rechn"
+          },
+          {
+            "word": "12",
+            "stem": "12"
+          },
+          {
+            "word": "2026",
+            "stem": "2026"
+          },
+          {
+            "word": "zahlen",
+            "stem": "zahl"
+          }
+        ]
+      },
+      {
+        "title": "An",
+        "words": [
+          {
+            "word": "an",
+            "stem": "an"
+          }
+        ]
+      }
+    ],
+    "topics": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "shopping": true,
+        "archived": false
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "shopping": false,
+        "archived": true
+      }
+    ],
+    "tasks": [
+      {
+        "id": "10000000-0000-4000-8000-000000000353",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a3",
+        "created_at": "2026-11-01T00:00:53.000Z",
+        "deleted_at": null,
+        "seq": 353,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000354",
+        "title": "Autowäsche",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": "2026-12-30",
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a4",
+        "created_at": "2026-11-01T00:00:54.000Z",
+        "deleted_at": null,
+        "seq": 354,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000355",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "done",
+        "done_at": "2026-11-18T10:00:00.000Z",
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a5",
+        "created_at": "2026-11-01T00:00:55.000Z",
+        "deleted_at": null,
+        "seq": 355,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000356",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a6",
+        "created_at": "2026-11-01T00:00:56.000Z",
+        "deleted_at": "2026-11-18T10:00:00.000Z",
+        "seq": 356,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000357",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": "10000000-0000-4000-8000-000000000001",
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a7",
+        "created_at": "2026-11-01T00:00:57.000Z",
+        "deleted_at": null,
+        "seq": 357,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000358",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000001",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a8",
+        "created_at": "2026-11-01T00:00:58.000Z",
+        "deleted_at": null,
+        "seq": 358,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000359",
+        "title": "Auto waschen",
+        "description": null,
+        "topic_id": "30000000-0000-4000-8000-000000000002",
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a9",
+        "created_at": "2026-11-01T00:00:59.000Z",
+        "deleted_at": null,
+        "seq": 359,
+        "access": "full"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000360",
+        "title": "Einkaufen",
+        "description": null,
+        "topic_id": null,
+        "parent_id": null,
+        "label_ids": [],
+        "due_date": null,
+        "due_time": null,
+        "duration_min": null,
+        "location": null,
+        "priority": 0,
+        "status": "open",
+        "done_at": null,
+        "creator_id": "00000000-0000-4000-8000-00000000000a",
+        "assignee_id": null,
+        "recurrence": null,
+        "series_id": null,
+        "postpone_count": 0,
+        "sort_key": "a0",
+        "created_at": "2026-11-01T00:00:00.000Z",
+        "deleted_at": null,
+        "seq": 360,
+        "access": "full"
+      }
+    ],
+    "found": [
+      {
+        "title": "waschen auto",
+        "ids": [
+          "10000000-0000-4000-8000-000000000354",
+          "10000000-0000-4000-8000-000000000353"
+        ]
+      },
+      {
+        "title": "Einkauf",
+        "ids": [
+          "10000000-0000-4000-8000-000000000360"
+        ]
+      },
+      {
+        "title": "Garten",
+        "ids": []
+      }
+    ]
+  },
   "darkColors": [
     {
       "color": "#22706A",

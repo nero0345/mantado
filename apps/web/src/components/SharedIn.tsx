@@ -7,11 +7,13 @@ import { addFiles } from '../lib/attachments.ts';
 import { forgetShared, readShared, type SharedIn as Shared } from '../lib/shared-in.ts';
 import { showToast } from '../lib/ui-state.ts';
 import { Dialog } from './common.tsx';
+import { SameTaskHint, useSameTasks } from './SameTask.tsx';
 
 export function SharedIn() {
   const [shared, setShared] = useState<Shared | null>(null);
   const [title, setTitle] = useState('');
   const saving = useRef(false);
+  const same = useSameTasks(title, shared !== null);
   useEffect(() => {
     void readShared().then((s) => {
       if (!s) return;
@@ -46,13 +48,14 @@ export function SharedIn() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (title.trim()) void save();
+          if (title.trim() && !same.stop()) void save();
         }}
       >
         <label className="field">
           <span className="field__label">{t('Titel')}</span>
           <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={500} autoFocus required />
         </label>
+        <SameTaskHint same={same} onOpen={close} />
         {shared.description && <p className="hint shared-in__text">{shared.description}</p>}
         {shared.files.length > 0 && (
           <p className="hint">
@@ -65,7 +68,7 @@ export function SharedIn() {
             {t('Abbrechen')}
           </button>
           <button type="submit" className="btn btn--primary" disabled={!title.trim()}>
-            {t('Speichern')}
+            {same.asked ? t('Trotzdem anlegen') : t('Speichern')}
           </button>
         </div>
       </form>

@@ -43,7 +43,7 @@ class HelpTest {
         assertTrue("postpone" in found("SCHLUMMERN"))
         assertEquals(listOf("watch"), found("uhr komplikationen"))
         assertEquals(listOf("battery"), found("akku-optimierung zuverlassigkeit"))
-        assertEquals(emptyList<String>(), found("gibt es nicht"))
+        assertEquals(emptyList<String>(), found("ubersicht gibt es nicht"))
         assertEquals(all, Help.search(all, "  "))
     }
 

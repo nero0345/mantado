@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { CalendarDays, ChartColumn, CircleHelp, Folder, Keyboard, LayoutTemplate, ListTodo, Plus, Search, Settings, Sun, SquareCheck, Trash2 } from 'lucide-react';
-import { DEFAULT_TASK_SEARCH, searchTasks, t } from '@family-tasks/shared';
+import { DEFAULT_TASK_SEARCH, openTitles, sameOpenTasks, searchTasks, t } from '@family-tasks/shared';
 import { useActiveTasks, useActiveTopics, useSearchComments, useSession, useToday } from '../lib/hooks.ts';
 import { openTask } from '../lib/ui-state.ts';
 import { createTask } from '../lib/actions.ts';
@@ -40,6 +40,8 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
+  const typing = query.trim() !== '';
+  const open = useMemo(() => (typing ? openTitles(tasks, topics) : []), [typing, tasks, topics]);
   const items = useMemo(() => {
     const pages = [
       { kind: 'page' as const, id: 'start', label: t('Start'), href: '/' },
@@ -58,7 +60,9 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
     const found = query.trim()
       ? searchTasks(tasks, { ...DEFAULT_TASK_SEARCH, preset: 'all', text: query }, new Set(topicName.keys()), me, today, comments)
       : { open: [], done: [] };
-    const taskItems = [...found.open, ...found.done].map((task) => ({
+    // Tasks that mean the same come first, so Enter opens the one that exists instead of adding another (D-220).
+    const same = query.trim() ? sameOpenTasks(query, open) : [];
+    const taskItems = [...new Set([...same, ...found.open, ...found.done])].map((task) => ({
       kind: 'task' as const,
       id: task.id,
       label: task.title,
@@ -66,7 +70,7 @@ export function CommandPalette({ onClose, onShortcuts }: { onClose: () => void; 
       done: task.status === 'done',
     }));
     return paletteItems(query, pages, topicItems, taskItems, (title) => t('Neue Aufgabe „{title}“', { title }));
-  }, [query, tasks, topics, comments, me, today]);
+  }, [query, tasks, open, topics, comments, me, today]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {

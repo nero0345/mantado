@@ -203,6 +203,26 @@ class SharedFixturesTest {
     }
 
     @Test
+    fun sameTask() {
+        val r = root.obj("sameTask")
+        assertEquals(r.arr("same_meaning").map { strings(it) }, SAME_MEANING)
+        assertEquals(r.obj("own_words").mapValues { it.value.jsonPrimitive.content }, OWN_WORDS)
+        for (c in r.arr("pairs").map { it.jsonObject }) {
+            val (a, b) = titleWords(c.s("a")!!) to titleWords(c.s("b")!!)
+            assertEquals(c.toString(), c.getValue("same").jsonPrimitive.boolean, sameWords(a, b))
+            assertEquals(c.toString(), c.getValue("same").jsonPrimitive.boolean, sameWords(b, a))
+        }
+        for (c in r.arr("words").map { it.jsonObject }) {
+            assertEquals(c.arr("words").map { it.jsonObject }.map { TitleWord(it.s("word")!!, it.s("stem")!!) }, titleWords(c.s("title")!!))
+        }
+        val topics = r.arr("topics").map { it.jsonObject }.map {
+            Topic(id = it.s("id")!!, name = "", ownerId = "me", createdAt = "", shopping = it.getValue("shopping").jsonPrimitive.boolean, archived = it.getValue("archived").jsonPrimitive.boolean)
+        }
+        val open = openTitles(r.arr("tasks").map { it.jsonObject.decode<Task>() }, topics)
+        for (c in r.arr("found").map { it.jsonObject }) assertEquals(c.toString(), strings(c.getValue("ids")), sameOpenTasks(c.s("title")!!, open).map { it.id })
+    }
+
+    @Test
     fun postpone() {
         for (c in root.arr("postpone").map { it.jsonObject }) {
             val t = c.getValue("target")

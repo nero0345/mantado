@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEven
 import { useLocation } from 'wouter';
 import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-react';
 import { addDays, calendarWeeks, daysFrom, parseLocalDate, periodRange, shiftPeriod, tasksByDate, weekRows, type CalendarMode, type CalendarScope, type LocalDate, textOn, type Task, t, intlLocale, language } from '@family-tasks/shared';
+import { SameTaskHint, useSameTasks } from '../components/SameTask.tsx';
 import { Avatar, Dialog, Segmented } from '../components/common.tsx';
 import { TaskRow, type RowContext } from '../components/TaskRow.tsx';
 import { MotionList, useRowContext } from '../components/TaskList.tsx';
@@ -400,6 +401,7 @@ function WeeksView({
 function CreateDialog({ draft, today, onClose }: { draft: Draft; today: LocalDate; onClose: () => void }) {
   const [title, setTitle] = useState('');
   const [time, setTime] = useState(draft.time ?? '');
+  const same = useSameTasks(title);
   const input = useRef<HTMLInputElement>(null);
   // showModal() focuses the first button; the title field is what you want to type into.
   useEffect(() => {
@@ -414,7 +416,7 @@ function CreateDialog({ draft, today, onClose }: { draft: Draft; today: LocalDat
         onSubmit={(e) => {
           e.preventDefault();
           const value = title.trim();
-          if (!value) return;
+          if (!value || same.stop()) return;
           void createTask({ title: value, due_date: draft.date, due_time: time || null }).then((t) => openTask(t.id));
           onClose();
         }}
@@ -429,6 +431,7 @@ function CreateDialog({ draft, today, onClose }: { draft: Draft; today: LocalDat
           aria-label={t('Titel')}
           maxLength={500}
         />
+        <SameTaskHint same={same} onOpen={onClose} />
         <label className="field">
           <span className="field__label">{t('Uhrzeit (leer = ganztägig)')}</span>
           <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
@@ -438,7 +441,7 @@ function CreateDialog({ draft, today, onClose }: { draft: Draft; today: LocalDat
             {t('Abbrechen')}
           </button>
           <button className="btn btn--primary" disabled={!title.trim()}>
-            {t('Anlegen')}
+            {same.asked ? t('Trotzdem anlegen') : t('Anlegen')}
           </button>
         </div>
       </form>

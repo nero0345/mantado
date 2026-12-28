@@ -256,6 +256,14 @@
           }
         },
         {
+          "id": "same-task",
+          "title": { "de": "Gibt es die Aufgabe schon?", "en": "Is the task already there?" },
+          "body": {
+            "de": "Tippst du eine Aufgabe ein, die schon offen ist, steht sie unter dem Eingabefeld bei „Schon offen“. Ein Tipp darauf öffnet sie. Bestätigst du trotzdem, hält Mantado einmal an und fragt nach. Erst beim zweiten Bestätigen legt es die Aufgabe an.\n\nGroß- und Kleinschreibung, Reihenfolge und Endungen spielen keine Rolle: „Auto waschen“, „Waschen Auto“ und „Autowäsche“ sind für Mantado dasselbe. Auch ein Tippfehler in einem längeren Wort stört nicht, und einige Alltagswörter mit gleicher Bedeutung kennt es, etwa Auto und Wagen oder putzen und reinigen. Eine ganz andere Formulierung wie „Tonne an die Straße“ für „Müll rausbringen“ erkennt es nicht.\n\nVerglichen wird mit allen offenen Aufgaben, die du sehen darfst, auch in anderen Projekten. Unteraufgaben, Einkaufslisten und archivierte Projekte zählen nicht mit. Auf der Uhr und über Zugangsschlüssel, etwa aus Home Assistant, wird nicht nachgefragt.",
+            "en": "If you type a task that is already open, it shows below the input field at “Already open”. Tap it to open it. If you confirm anyway, Mantado stops once and asks. Only the second time does it add the task.\n\nCase, word order and endings do not matter: “Wash the car” and “car washing” are the same to Mantado. A typo in a longer word does not matter either, and it knows a few everyday words with the same meaning, such as trash and garbage or repair and fix. A completely different wording, such as “bins to the kerb” for “take out the trash”, is not recognised.\n\nIt compares with all open tasks you may see, in other projects too. Subtasks, shopping lists and archived projects do not count. On the watch and through access keys, for example from Home Assistant, it does not ask."
+          }
+        },
+        {
           "id": "templates",
           "title": { "de": "Vorlagen", "en": "Templates" },
           "body": {

@@ -48,6 +48,7 @@ The interface is available in German and English.
 - Projects, private or shared with selected people, as a list or as a Kanban board, with an archive for finished ones
 - Shopping lists: type item after item with suggestions from earlier trips, tap to tick off
 - Inbox for quick capture, a "Today / Tomorrow" start page and a calendar
+- A hint when a new task is already open, even if worded slightly differently
 - Recurring tasks (daily, weekly on chosen days, monthly, yearly, counted from the due date or from completion), taking turns if you like, with dates you can skip
 - Templates for whatever always goes the same way, with dates at the right distance
 - Reminders with sensible defaults per person, quiet hours and weekdays, repeating until done if you like

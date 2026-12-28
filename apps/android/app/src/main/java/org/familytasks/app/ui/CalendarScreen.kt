@@ -234,7 +234,7 @@ fun CalendarScreen(vm: AppViewModel, data: AppData, me: String, state: CalendarS
     }
 
     state.draft?.let { draft ->
-        CalendarCreateDialog(draft, data.today, onDismiss = { state.draft = null }) { title, time ->
+        CalendarCreateDialog(draft, data, me, vm.app.session.current?.me?.timezone ?: "Europe/Berlin", onDismiss = { state.draft = null }, onOpen = { state.draft = null; openTask(it.id) }) { title, time ->
             state.draft = null
             vm.launch {
                 val task = vm.repo.createTask(title, dueDate = draft.date, dueTime = time)
@@ -369,9 +369,15 @@ private fun CellTask(task: Task, data: AppData, onClick: () -> Unit) {
 // ---------------------------------------------------------------- create
 
 @Composable
-private fun CalendarCreateDialog(draft: CalendarDraft, today: String, onDismiss: () -> Unit, onCreate: (String, String?) -> Unit) {
+private fun CalendarCreateDialog(draft: CalendarDraft, data: AppData, me: String, zone: String, onDismiss: () -> Unit, onOpen: (Task) -> Unit, onCreate: (String, String?) -> Unit) {
     var title by remember { mutableStateOf("") }
     var time by remember { mutableStateOf(draft.time) }
+    val today = data.today
+    // The first "Anlegen" stops when a task like this is already open (D-220).
+    val findSame = rememberSameTasks(data.tasks, data.topics)
+    val guard = remember { SameTaskGuard() }
+    val same = remember(findSame, title) { findSame(title) }
+    val asked = guard.asked(title, same)
     var picking by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -385,6 +391,7 @@ private fun CalendarCreateDialog(draft: CalendarDraft, today: String, onDismiss:
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth().padding(top = 8.dp).focusRequester(focus), label = { Text(tr("Titel")) }, singleLine = true)
+                SameTaskHint(same, asked, { data.topicsById[it]?.name }, { id -> if (id == me) null else data.userName(id) }, zone, onOpen)
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FilterChip(time == null, { time = null }, label = { Text(tr("Ganztägig")) })
                     Spacer(Modifier.width(6.dp))
@@ -392,7 +399,7 @@ private fun CalendarCreateDialog(draft: CalendarDraft, today: String, onDismiss:
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onCreate(title, time) }, enabled = title.isNotBlank()) { Text(tr("Anlegen")) } },
+        confirmButton = { TextButton(onClick = { if (!guard.stop(title, same)) onCreate(title, time) }, enabled = title.isNotBlank()) { Text(if (asked) tr("Trotzdem anlegen") else tr("Anlegen")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen")) } },
     )
     if (picking) TimePickDialog(time ?: "09:00", onDismiss = { picking = false }) { picked -> picking = false; if (picked != null) time = picked }

@@ -48,6 +48,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - Projekte, privat oder mit ausgewählten Personen geteilt, als Liste oder Kanban-Board, mit einem Archiv für fertige
 - Einkaufslisten: Eintrag um Eintrag tippen, mit Vorschlägen aus früheren Einkäufen, mit einem Tipp abhaken
 - Inbox für schnell Notiertes, Startseite „Heute / Morgen“ und Kalender
+- Hinweis, wenn eine neue Aufgabe schon offen ist, auch bei anderer Schreibweise
 - Wiederkehrende Aufgaben (täglich, wöchentlich an bestimmten Tagen, monatlich, jährlich, ab Fälligkeit oder ab Erledigung gezählt), auf Wunsch reihum, mit Terminen zum Überspringen
 - Vorlagen für alles, was immer gleich abläuft, mit Terminen im richtigen Abstand
 - Erinnerungen mit Standardwerten pro Person, Ruhezeiten und Wochentagen, auf Wunsch so lange, bis es erledigt ist

@@ -437,6 +437,9 @@ private fun Main(vm: AppViewModel, session: SessionState, openTask: StateFlow<St
         allTopics = data.activeTopics,
         topicState = quickTopic,
         onDismiss = { quickAdd = false },
+        data = data, me = me.id, zone = me.timezone,
+        askSame = data.topicsById[topicId]?.shopping != true,
+        onOpen = { quickAdd = false; nav.openTask(it.id) },
     ) { text, date, picked, ignore ->
         vm.launch { vm.repo.createQuickTask(text, topicId = topicId ?: picked, dueDate = date, ignore = ignore, today = data.today) }
     }
@@ -492,6 +495,11 @@ private fun QuickAddDialog(
     allTopics: List<Topic>,
     topicState: androidx.compose.runtime.MutableState<String?>,
     onDismiss: () -> Unit,
+    data: AppData,
+    me: String,
+    zone: String,
+    askSame: Boolean,
+    onOpen: (org.familytasks.app.core.Task) -> Unit,
     onAdd: (String, String?, String?, Set<QuickPartKind>) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
@@ -507,8 +515,14 @@ private fun QuickAddDialog(
     LaunchedEffect(Unit) { focus.requestFocus() }
     // Stays open after "Anlegen" so several tasks can be entered in a row, like the web (D-108).
     var added by remember { mutableStateOf<String?>(null) }
+    // The first "Anlegen" stops when a task like this is already open (D-220).
+    val findSame = rememberSameTasks(if (askSame) data.tasks else emptyList(), data.topics)
+    val guard = remember { SameTaskGuard() }
+    val same = remember(findSame, parsed.title) { findSame(parsed.title) }
+    val asked = guard.asked(parsed.title, same)
     val submit = {
-        if (text.isNotBlank()) {
+        if (text.isNotBlank() && !guard.stop(parsed.title, same)) {
+            guard.reset()
             onAdd(text.trim(), date, topic?.id, ignore)
             added = parsed.title
             text = ""
@@ -520,8 +534,16 @@ private fun QuickAddDialog(
     val speak = rememberSpeechInput(topic?.let { tr("Neu in „{name}“", "name" to it.name) } ?: tr("Neue Aufgabe")) { heard ->
         val title = org.familytasks.app.core.SpokenText.title(heard)
         if (title.isNotEmpty()) {
-            onAdd(title, date, topic?.id, emptySet())
-            added = QuickParser.parse(title, today, allTopics.map { it.id to it.name }).title
+            val spoken = QuickParser.parse(title, today, allTopics.map { it.id to it.name }).title
+            if (guard.stop(spoken, findSame(spoken))) {
+                // Already open: what was heard goes into the field, with the question below it.
+                text = title
+                ignore = emptySet()
+            } else {
+                guard.reset()
+                onAdd(title, date, topic?.id, emptySet())
+                added = spoken
+            }
         }
     }
     AlertDialog(
@@ -560,7 +582,8 @@ private fun QuickAddDialog(
                         )
                     }
                 }
-                added?.let {
+                SameTaskHint(same, asked, { data.topicsById[it]?.name }, { id -> if (id == me) null else data.userName(id) }, zone, onOpen)
+                added?.takeIf { same.isEmpty() }?.let {
                     Text(
                         tr("„{title}“ angelegt", "title" to it), Modifier.padding(top = 4.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium, color = LocalExtraColors.current.success,
@@ -590,7 +613,7 @@ private fun QuickAddDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = submit, enabled = text.isNotBlank()) { Text(tr("Anlegen")) } },
+        confirmButton = { TextButton(onClick = submit, enabled = text.isNotBlank()) { Text(if (asked) tr("Trotzdem anlegen") else tr("Anlegen")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(if (added != null) tr("Fertig") else tr("Abbrechen")) } },
     )
 }
